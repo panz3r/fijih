@@ -26,3 +26,7 @@ bash test/test-projection.sh
 ```
 
 The repository does not yet contain BMAD-derived agents or skills. Add provenance and the applicable upstream notice before introducing derived material.
+
+## License
+
+FIJI is licensed under the [MIT License](LICENSE). Copied or substantially derived BMAD material also retains the upstream notice in [LICENSES/BMAD-METHOD-MIT.txt](LICENSES/BMAD-METHOD-MIT.txt).

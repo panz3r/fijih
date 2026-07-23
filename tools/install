@@ -37,6 +37,7 @@ trap cleanup EXIT HUP INT TERM
 
 mkdir -p "$STAGE"
 cp "$FIJI_ROOT/VERSION" "$STAGE/VERSION"
+cp "$FIJI_ROOT/LICENSE" "$STAGE/LICENSE"
 cp -R "$FIJI_ROOT/_config" "$STAGE/_config"
 cp -R "$FIJI_ROOT/core" "$STAGE/core"
 cp -R "$FIJI_ROOT/tools" "$STAGE/tools"

@@ -23,6 +23,10 @@ fiji_require_command cmp
 fiji_require_command grep
 fiji_read_version "$FIJI_ROOT"
 
+[ -s "$FIJI_ROOT/LICENSE" ] || fiji_die "FIJI LICENSE is missing or empty"
+grep -F 'MIT License' "$FIJI_ROOT/LICENSE" >/dev/null || fiji_die "FIJI LICENSE is not MIT"
+[ -s "$FIJI_ROOT/LICENSES/BMAD-METHOD-MIT.txt" ] || fiji_die "BMAD upstream notice is missing or empty"
+
 MANIFEST="$FIJI_ROOT/_config/projections.tsv"
 [ -f "$MANIFEST" ] || fiji_die "projection manifest is missing"
 TAB=$(printf '\t')
@@ -60,6 +64,8 @@ if [ -n "$TARGET" ]; then
   [ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
   TARGET=$(CDPATH= cd -- "$TARGET" && pwd)
   [ -s "$TARGET/_fiji/VERSION" ] || fiji_die "target has no installed _fiji/VERSION"
+  [ -s "$TARGET/_fiji/LICENSE" ] || fiji_die "target has no installed _fiji/LICENSE"
+  [ -s "$TARGET/_fiji/LICENSES/BMAD-METHOD-MIT.txt" ] || fiji_die "target has no BMAD upstream notice"
   for policy in README.md project-policy.md workflow-policy.md provider-policy.md; do
     [ -s "$TARGET/docs/fiji/$policy" ] || fiji_die "target policy is missing: docs/fiji/$policy"
   done

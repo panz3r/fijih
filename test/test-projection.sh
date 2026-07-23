@@ -32,6 +32,8 @@ git -C "$CONSUMER" init -q
 /bin/bash "$ROOT/tools/install" --target "$CONSUMER"
 
 assert_file "$CONSUMER/_fiji/VERSION"
+assert_file "$CONSUMER/_fiji/LICENSE"
+assert_file "$CONSUMER/_fiji/LICENSES/BMAD-METHOD-MIT.txt"
 assert_file "$CONSUMER/.github/agents/fiji-diagnostic.agent.md"
 assert_file "$CONSUMER/.agents/skills/fiji-diagnostic/SKILL.md"
 assert_file "$CONSUMER/.github/prompts/fiji-diagnostic.prompt.md"
