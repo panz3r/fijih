@@ -1,0 +1,4 @@
+# source<TAB>destination
+core/agents/fiji-diagnostic.agent.md	.github/agents/fiji-diagnostic.agent.md
+core/skills/fiji-diagnostic/SKILL.md	.agents/skills/fiji-diagnostic/SKILL.md
+core/prompts/fiji-diagnostic.prompt.md	.github/prompts/fiji-diagnostic.prompt.md

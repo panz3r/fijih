@@ -1,0 +1,28 @@
+# FIJI
+
+FIJI is an IDE-native, contract-driven harness for AI-assisted story delivery.
+
+The current foundation has no runtime dependencies beyond Bash 3.2-compatible shell, standard POSIX utilities, and git.
+
+## Validate The Source
+
+```sh
+bash tools/validate
+```
+
+## Install Into A Project
+
+```sh
+bash tools/install --target /path/to/project
+bash /path/to/project/_fiji/tools/validate --target /path/to/project
+```
+
+Installation copies a gitignored snapshot to `_fiji/`, projects generated IDE artifacts, seeds project-owned policy under `docs/fiji/` without overwriting existing files, and prepares `_plans/fiji-work-items/` for committed active work items.
+
+## Run The Foundation Test
+
+```sh
+bash test/test-projection.sh
+```
+
+The repository does not yet contain BMAD-derived agents or skills. Add provenance and the applicable upstream notice before introducing derived material.

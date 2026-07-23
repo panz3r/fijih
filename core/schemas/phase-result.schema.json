@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fijih.dev/schemas/phase-result-v1.schema.json",
+  "title": "FIJI Phase Result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "phase", "outcome", "transition", "summary", "artifacts", "validations", "risks", "next_recommended_phase"],
+  "properties": {
+    "schema": { "const": "fiji/phase-result/v1" },
+    "phase": { "type": "string", "minLength": 1 },
+    "outcome": { "enum": ["success", "blocked", "failed"] },
+    "transition": { "type": ["string", "null"] },
+    "summary": { "type": "string", "minLength": 1 },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changed_files", "commits"],
+      "properties": {
+        "changed_files": { "type": "array", "items": { "type": "string" } },
+        "commits": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "validations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "outcome"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "outcome": { "enum": ["passed", "failed", "not-run"] },
+          "details": { "type": "string" }
+        }
+      }
+    },
+    "risks": { "type": "array", "items": { "type": "string" } },
+    "next_recommended_phase": { "type": ["string", "null"] }
+  }
+}

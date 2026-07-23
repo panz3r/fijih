@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TOOLS_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+FIJI_ROOT=$(CDPATH= cd -- "$TOOLS_DIR/.." && pwd)
+# shellcheck source=tools/lib.sh
+. "$TOOLS_DIR/lib.sh"
+
+TARGET=''
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --target)
+      [ "$#" -ge 2 ] || fiji_die "--target requires a path"
+      TARGET=$2
+      shift 2
+      ;;
+    *) fiji_die "unknown argument: $1" ;;
+  esac
+done
+
+fiji_require_command cksum
+fiji_require_command cmp
+fiji_require_command grep
+fiji_read_version "$FIJI_ROOT"
+
+MANIFEST="$FIJI_ROOT/_config/projections.tsv"
+[ -f "$MANIFEST" ] || fiji_die "projection manifest is missing"
+TAB=$(printf '\t')
+entries=0
+
+while IFS="$TAB" read -r source_relative destination_relative extra || [ -n "${source_relative:-}" ]; do
+  case "${source_relative:-}" in
+    ''|'#'*) continue ;;
+  esac
+  [ -n "${destination_relative:-}" ] || fiji_die "projection destination is missing for $source_relative"
+  [ -z "${extra:-}" ] || fiji_die "projection entry has too many columns: $source_relative"
+  fiji_assert_safe_relative_path "$source_relative"
+  fiji_assert_safe_relative_path "$destination_relative"
+  fiji_projection_destination_is_allowed "$destination_relative" || \
+    fiji_die "unsupported projection destination: $destination_relative"
+  [ -f "$FIJI_ROOT/$source_relative" ] || fiji_die "projection source is missing: $source_relative"
+  first_line=''
+  IFS= read -r first_line < "$FIJI_ROOT/$source_relative" || true
+  [ "$first_line" = "---" ] || fiji_die "projection source lacks YAML frontmatter: $source_relative"
+  entries=$((entries + 1))
+done < "$MANIFEST"
+
+[ "$entries" -gt 0 ] || fiji_die "projection manifest contains no entries"
+
+for policy in README.md project-policy.md workflow-policy.md provider-policy.md; do
+  [ -s "$FIJI_ROOT/core/templates/docs/fiji/$policy" ] || fiji_die "policy template is missing: $policy"
+done
+
+grep -F '## Checkpoint Policy' "$FIJI_ROOT/core/templates/docs/fiji/workflow-policy.md" >/dev/null || \
+  fiji_die "workflow policy template lacks Checkpoint Policy"
+grep -F '## Jira Mutation Allowlist' "$FIJI_ROOT/core/templates/docs/fiji/provider-policy.md" >/dev/null || \
+  fiji_die "provider policy template lacks Jira Mutation Allowlist"
+
+if [ -n "$TARGET" ]; then
+  [ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
+  TARGET=$(CDPATH= cd -- "$TARGET" && pwd)
+  [ -s "$TARGET/_fiji/VERSION" ] || fiji_die "target has no installed _fiji/VERSION"
+  for policy in README.md project-policy.md workflow-policy.md provider-policy.md; do
+    [ -s "$TARGET/docs/fiji/$policy" ] || fiji_die "target policy is missing: docs/fiji/$policy"
+  done
+  bash "$TARGET/_fiji/tools/verify-projections" --target "$TARGET"
+fi
+
+printf 'Validated FIJI source %s (%s projections)\n' "$FIJI_VERSION" "$entries"
