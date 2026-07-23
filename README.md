@@ -25,7 +25,7 @@ Installation copies a gitignored snapshot to `_fiji/`, projects generated IDE ar
 bash test/test-projection.sh
 ```
 
-The repository does not yet contain BMAD-derived agents or skills. Add provenance and the applicable upstream notice before introducing derived material.
+FIJI agents and skills are independently maintained. Conceptual or substantial BMAD influences are recorded per artifact in `_config/provenance.tsv`, with the applicable upstream notice retained under `LICENSES/`.
 
 ## License
 

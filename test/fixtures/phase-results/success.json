@@ -1,0 +1,23 @@
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "implementation",
+  "outcome": "success",
+  "transition": "implementation-complete",
+  "summary": "Implemented and verified the fixture task.",
+  "artifacts": {
+    "changed_files": ["src/example.ts"],
+    "commits": ["0123456789abcdef"]
+  },
+  "validations": [
+    {
+      "name": "unit",
+      "outcome": "passed",
+      "details": "Focused unit test passed."
+    }
+  ],
+  "risks": [],
+  "evidence": {
+    "acceptance_criteria_verified": ["AC-1"]
+  },
+  "next_recommended_phase": "quality-review"
+}

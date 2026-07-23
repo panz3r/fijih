@@ -40,6 +40,8 @@ cp "$FIJI_ROOT/VERSION" "$STAGE/VERSION"
 cp "$FIJI_ROOT/LICENSE" "$STAGE/LICENSE"
 cp -R "$FIJI_ROOT/_config" "$STAGE/_config"
 cp -R "$FIJI_ROOT/core" "$STAGE/core"
+cp -R "$FIJI_ROOT/providers" "$STAGE/providers"
+cp -R "$FIJI_ROOT/test" "$STAGE/test"
 cp -R "$FIJI_ROOT/tools" "$STAGE/tools"
 if [ -d "$FIJI_ROOT/LICENSES" ]; then
   cp -R "$FIJI_ROOT/LICENSES" "$STAGE/LICENSES"

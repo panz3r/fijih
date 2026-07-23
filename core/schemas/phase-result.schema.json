@@ -4,7 +4,7 @@
   "title": "FIJI Phase Result v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "phase", "outcome", "transition", "summary", "artifacts", "validations", "risks", "next_recommended_phase"],
+  "required": ["schema", "phase", "outcome", "transition", "summary", "artifacts", "validations", "risks", "evidence", "next_recommended_phase"],
   "properties": {
     "schema": { "const": "fiji/phase-result/v1" },
     "phase": { "type": "string", "minLength": 1 },
@@ -34,6 +34,13 @@
       }
     },
     "risks": { "type": "array", "items": { "type": "string" } },
+    "evidence": {
+      "type": "object",
+      "description": "Phase-specific, JSON-compatible evidence such as gates, findings, provider IDs, dispositions, or adopted differences.",
+      "additionalProperties": {
+        "type": ["string", "number", "integer", "boolean", "null", "array", "object"]
+      }
+    },
     "next_recommended_phase": { "type": ["string", "null"] }
   }
 }

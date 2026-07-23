@@ -4,7 +4,7 @@ description: Inspect and troubleshoot a FIJI installation, generated projections
 ---
 # FIJI Diagnostic
 
-Use the installed `tools/validate --target <project-root>` and `tools/verify-projections --target <project-root>` commands when available. Otherwise inspect the same surfaces read-only.
+Inspect the installed version, projection markers, project policy, provider contracts, and work-item directory using read and search tools only. If the user supplies output from `tools/validate --target <project-root>` or `tools/verify-projections --target <project-root>`, incorporate it as evidence; do not execute those commands yourself.
 
 Report:
 

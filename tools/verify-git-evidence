@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TOOLS_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# shellcheck source=tools/lib.sh
+. "$TOOLS_DIR/lib.sh"
+
+TARGET=''
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --target)
+      [ "$#" -ge 2 ] || fiji_die "--target requires a path"
+      TARGET=$2
+      shift 2
+      ;;
+    *) fiji_die "unknown argument: $1" ;;
+  esac
+done
+
+[ -n "$TARGET" ] || fiji_die "usage: tools/verify-git-evidence --target <project-root>"
+[ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
+TARGET=$(CDPATH= cd -- "$TARGET" && pwd)
+
+fiji_require_command git
+git -C "$TARGET" rev-parse --git-dir >/dev/null 2>&1 || fiji_die "target is not a git repository: $TARGET"
+
+branch=$(git -C "$TARGET" symbolic-ref --quiet --short HEAD 2>/dev/null || printf 'DETACHED')
+head=$(git -C "$TARGET" rev-parse --verify HEAD 2>/dev/null || printf 'UNBORN')
+if [ -z "$(git -C "$TARGET" status --porcelain)" ]; then
+  clean=true
+else
+  clean=false
+fi
+upstream=$(git -C "$TARGET" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || printf 'NONE')
+
+printf 'repository_root\t%s\n' "$TARGET"
+printf 'branch\t%s\n' "$branch"
+printf 'head\t%s\n' "$head"
+printf 'worktree_clean\t%s\n' "$clean"
+printf 'upstream\t%s\n' "$upstream"
+
+if [ "$upstream" != "NONE" ]; then
+  ahead_behind=$(git -C "$TARGET" rev-list --left-right --count "$upstream...HEAD")
+  printf 'upstream_ahead_behind\t%s\n' "$ahead_behind"
+fi

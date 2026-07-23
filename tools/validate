@@ -43,9 +43,23 @@ while IFS="$TAB" read -r source_relative destination_relative extra || [ -n "${s
   fiji_projection_destination_is_allowed "$destination_relative" || \
     fiji_die "unsupported projection destination: $destination_relative"
   [ -f "$FIJI_ROOT/$source_relative" ] || fiji_die "projection source is missing: $source_relative"
-  first_line=''
-  IFS= read -r first_line < "$FIJI_ROOT/$source_relative" || true
-  [ "$first_line" = "---" ] || fiji_die "projection source lacks YAML frontmatter: $source_relative"
+  case "$source_relative" in
+    core/agents/*.agent.md)
+      fiji_validate_frontmatter "$FIJI_ROOT/$source_relative" agent
+      ;;
+    core/skills/*/SKILL.md)
+      fiji_validate_frontmatter "$FIJI_ROOT/$source_relative" skill
+      skill_relative=${source_relative#core/skills/}
+      expected_skill_name=${skill_relative%%/*}
+      actual_skill_name=$(fiji_frontmatter_value "$FIJI_ROOT/$source_relative" name)
+      [ "$actual_skill_name" = "$expected_skill_name" ] || \
+        fiji_die "skill name does not match its folder: $source_relative"
+      ;;
+    core/prompts/*.prompt.md)
+      fiji_validate_frontmatter "$FIJI_ROOT/$source_relative" prompt
+      ;;
+    *) fiji_die "unsupported projection source: $source_relative" ;;
+  esac
   entries=$((entries + 1))
 done < "$MANIFEST"
 
@@ -55,10 +69,74 @@ for policy in README.md project-policy.md workflow-policy.md provider-policy.md;
   [ -s "$FIJI_ROOT/core/templates/docs/fiji/$policy" ] || fiji_die "policy template is missing: $policy"
 done
 
+for provider in jira github git figma local; do
+  [ -s "$FIJI_ROOT/providers/$provider/PROVIDER.md" ] || fiji_die "provider contract is missing: $provider"
+done
+
 grep -F '## Checkpoint Policy' "$FIJI_ROOT/core/templates/docs/fiji/workflow-policy.md" >/dev/null || \
   fiji_die "workflow policy template lacks Checkpoint Policy"
 grep -F '## Jira Mutation Allowlist' "$FIJI_ROOT/core/templates/docs/fiji/provider-policy.md" >/dev/null || \
   fiji_die "provider policy template lacks Jira Mutation Allowlist"
+
+grep -F 'tools: [read, search, agent]' "$FIJI_ROOT/core/agents/fiji-orchestrator.agent.md" >/dev/null || \
+  fiji_die "FIJI orchestrator must retain its read-only tool boundary"
+grep -F 'evidence.provider_capabilities' \
+  "$FIJI_ROOT/core/workflows/full-story-development/references/lifecycle.md" >/dev/null || \
+  fiji_die "full-story lifecycle lacks provider capability preflight evidence"
+grep -F 'Expected absence after verified cleanup always takes precedence' \
+  "$FIJI_ROOT/core/workflows/full-story-development/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol lacks cleanup precedence"
+
+for skill in \
+  fiji-draft-work-item \
+  fiji-reconcile-source \
+  fiji-implement-work-item \
+  fiji-quality-review \
+  fiji-finalize-work-item \
+  fiji-deliver-change \
+  fiji-address-pr-review
+do
+  grep -F 'fiji/phase-result/v1' "$FIJI_ROOT/core/skills/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill lacks the FIJI result contract: $skill"
+done
+
+PROVENANCE="$FIJI_ROOT/_config/provenance.tsv"
+[ -f "$PROVENANCE" ] || fiji_die "provenance manifest is missing"
+provenance_entries=0
+while IFS="$TAB" read -r artifact upstream upstream_version source license extra || [ -n "${artifact:-}" ]; do
+  case "${artifact:-}" in
+    ''|'#'*) continue ;;
+  esac
+  [ -n "${upstream:-}" ] || fiji_die "provenance upstream is missing for $artifact"
+  [ -n "${upstream_version:-}" ] || fiji_die "provenance version is missing for $artifact"
+  [ -n "${source:-}" ] || fiji_die "provenance source is missing for $artifact"
+  [ "$license" = "MIT" ] || fiji_die "unsupported provenance license for $artifact: $license"
+  [ -z "${extra:-}" ] || fiji_die "provenance entry has too many columns: $artifact"
+  fiji_assert_safe_relative_path "$artifact"
+  [ -f "$FIJI_ROOT/$artifact" ] || fiji_die "provenance artifact is missing: $artifact"
+  provenance_entries=$((provenance_entries + 1))
+done < "$PROVENANCE"
+
+[ "$provenance_entries" -gt 0 ] || fiji_die "provenance manifest contains no entries"
+
+fiji_validate_phase_result_fixture "$FIJI_ROOT/test/fixtures/phase-results/success.json"
+
+WORK_ITEM_FIXTURE="$FIJI_ROOT/test/fixtures/work-items/active.md"
+[ -s "$WORK_ITEM_FIXTURE" ] || fiji_die "active work-item fixture is missing"
+for required_line in \
+  'schema: fiji/work-item/v1' \
+  'workflow: fiji/full-story-development/v1' \
+  '  status: active' \
+  '  phase: implementation' \
+  '  jira_archive_comment_id: null' \
+  '## Acceptance Criteria' \
+  '## Validation Evidence' \
+  '## Quality Gate' \
+  '## Review Record'
+do
+  grep -F "$required_line" "$WORK_ITEM_FIXTURE" >/dev/null || \
+    fiji_die "active work-item fixture lacks required contract content: $required_line"
+done
 
 if [ -n "$TARGET" ]; then
   [ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
@@ -69,7 +147,12 @@ if [ -n "$TARGET" ]; then
   for policy in README.md project-policy.md workflow-policy.md provider-policy.md; do
     [ -s "$TARGET/docs/fiji/$policy" ] || fiji_die "target policy is missing: docs/fiji/$policy"
   done
+  for provider in jira github git figma local; do
+    [ -s "$TARGET/_fiji/providers/$provider/PROVIDER.md" ] || \
+      fiji_die "target provider contract is missing: $provider"
+  done
   bash "$TARGET/_fiji/tools/verify-projections" --target "$TARGET"
 fi
 
-printf 'Validated FIJI source %s (%s projections)\n' "$FIJI_VERSION" "$entries"
+printf 'Validated FIJI source %s (%s projections, %s provenance entries)\n' \
+  "$FIJI_VERSION" "$entries" "$provenance_entries"
