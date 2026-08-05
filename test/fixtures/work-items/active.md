@@ -3,7 +3,7 @@ schema: fiji/work-item/v1
 id: FIJI-TEST-1
 workflow: fiji/full-story-development/v1
 source:
-  provider: local
+  provider: jira
   key: FIJI-TEST-1
   revision: fixture-1
 lifecycle:

@@ -43,7 +43,6 @@ if [ -d "$FIJI_ROOT/.apm" ]; then
   cp -R "$FIJI_ROOT/.apm" "$STAGE/.apm"
 fi
 cp -R "$FIJI_ROOT/core" "$STAGE/core"
-cp -R "$FIJI_ROOT/providers" "$STAGE/providers"
 cp -R "$FIJI_ROOT/test" "$STAGE/test"
 cp -R "$FIJI_ROOT/tools" "$STAGE/tools"
 if [ -d "$FIJI_ROOT/LICENSES" ]; then

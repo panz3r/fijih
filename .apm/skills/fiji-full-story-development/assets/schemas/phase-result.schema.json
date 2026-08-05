@@ -36,7 +36,7 @@
     "risks": { "type": "array", "items": { "type": "string" } },
     "evidence": {
       "type": "object",
-      "description": "Phase-specific, JSON-compatible evidence such as gates, findings, provider IDs, dispositions, or adopted differences.",
+      "description": "Phase-specific, JSON-compatible evidence such as gates, findings, Jira/GitHub IDs, dispositions, or adopted differences.",
       "additionalProperties": {
         "type": ["string", "number", "integer", "boolean", "null", "array", "object"]
       }

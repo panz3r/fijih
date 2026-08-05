@@ -14,7 +14,7 @@
       "additionalProperties": false,
       "required": ["provider", "key", "revision"],
       "properties": {
-        "provider": { "enum": ["jira", "local"] },
+        "provider": { "const": "jira" },
         "key": { "type": "string", "minLength": 1 },
         "revision": { "type": "string", "minLength": 1 }
       }

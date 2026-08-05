@@ -1,11 +1,11 @@
 ---
 name: fiji-reconcile-source
-description: Detect and reconcile drift between approved FIJI execution intent and its Jira or local product source. Use when the source revision changed after drafting.
+description: Detect and reconcile drift between approved FIJI execution intent and its Jira product source. Use when the source revision changed after drafting.
 ---
 # Reconcile FIJI Source
 
 1. Read the approved work item and its recorded source revision.
-2. Fetch the current source without mutating it.
+2. Fetch the current Jira issue without mutating it.
 3. Compare product intent only: title, description, acceptance criteria, priority, links, and design references.
 4. Classify each difference as editorial, additive, conflicting, or scope-removing.
 5. Present conflicting or scope-changing differences at a required checkpoint.

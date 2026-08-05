@@ -23,4 +23,4 @@
 
 ## Optional Phases
 
-List disabled optional phases here. FIJI safety phases, Jira archival for Jira-backed work, cleanup, and required checkpoints cannot be disabled.
+List disabled optional phases here. FIJI safety phases, Jira archival, cleanup, and required checkpoints cannot be disabled.

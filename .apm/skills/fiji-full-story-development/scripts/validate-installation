@@ -31,8 +31,7 @@ for file in \
   .agents/skills/fiji-full-story-development/references/lifecycle.md \
   .agents/skills/fiji-full-story-development/assets/licenses/FIJI-MIT.txt \
   docs/fiji/project-policy.md \
-  docs/fiji/workflow-policy.md \
-  docs/fiji/provider-policy.md
+  docs/fiji/workflow-policy.md
 do
   [ -s "$TARGET/$file" ] || fiji_die "required installed file is missing: $file"
 done

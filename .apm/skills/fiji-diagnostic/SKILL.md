@@ -14,4 +14,4 @@ Report:
 - Work-item directory status.
 - Any blocking mismatch and its narrowest wrapper command.
 
-Do not edit files, run installation, or mutate provider state.
+Do not edit files, run installation, or mutate deployed FIJI state.

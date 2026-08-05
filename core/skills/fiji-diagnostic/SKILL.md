@@ -4,7 +4,7 @@ description: Inspect and troubleshoot a FIJI installation, generated projections
 ---
 # FIJI Diagnostic
 
-Inspect the installed version, projection markers, project policy, provider contracts, and work-item directory using read and search tools only. If the user supplies output from `tools/validate --target <project-root>` or `tools/verify-projections --target <project-root>`, incorporate it as evidence; do not execute those commands yourself.
+Inspect the installed version, projection markers, project policy, and work-item directory using read and search tools only. If the user supplies output from `tools/validate --target <project-root>` or `tools/verify-projections --target <project-root>`, incorporate it as evidence; do not execute those commands yourself.
 
 Report:
 
@@ -14,4 +14,4 @@ Report:
 - Work-item directory status.
 - Any blocking mismatch and its narrowest remediation.
 
-Do not edit files, run installation, or mutate provider state.
+Do not edit files, run installation, or mutate deployed FIJI state.

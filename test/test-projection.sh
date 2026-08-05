@@ -35,11 +35,6 @@ git -C "$CONSUMER" init -q
 assert_file "$CONSUMER/_fiji/VERSION"
 assert_file "$CONSUMER/_fiji/LICENSE"
 assert_file "$CONSUMER/_fiji/LICENSES/BMAD-METHOD-MIT.txt"
-assert_file "$CONSUMER/_fiji/providers/jira/PROVIDER.md"
-assert_file "$CONSUMER/_fiji/providers/github/PROVIDER.md"
-assert_file "$CONSUMER/_fiji/providers/git/PROVIDER.md"
-assert_file "$CONSUMER/_fiji/providers/figma/PROVIDER.md"
-assert_file "$CONSUMER/_fiji/providers/local/PROVIDER.md"
 assert_file "$CONSUMER/.github/agents/fiji-diagnostic.agent.md"
 assert_file "$CONSUMER/.github/agents/fiji-orchestrator.agent.md"
 assert_file "$CONSUMER/.github/agents/fiji-evidence-verifier.agent.md"
@@ -72,9 +67,9 @@ grep -F 'fiji/phase-result/v1' "$CONSUMER/.agents/skills/fiji-deliver-change/SKI
 grep -F '_fiji/core/workflows/full-story-development/references/lifecycle.md' \
   "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md" >/dev/null || \
   fail "full-story skill does not reference installed lifecycle guidance"
-grep -F 'evidence.provider_capabilities' \
+grep -F 'evidence.tool_availability' \
   "$CONSUMER/_fiji/core/workflows/full-story-development/references/lifecycle.md" >/dev/null || \
-  fail "installed lifecycle lacks provider capability preflight"
+  fail "installed lifecycle lacks capability preflight"
 grep -F 'Expected absence after verified cleanup always takes precedence' \
   "$CONSUMER/_fiji/core/workflows/full-story-development/references/resume.md" >/dev/null || \
   fail "installed resume protocol lacks cleanup precedence"

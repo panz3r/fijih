@@ -58,7 +58,7 @@ done < "$MANIFEST"
 POLICY_SOURCE="$FIJI_ROOT/core/templates/docs/fiji"
 POLICY_TARGET="$TARGET/docs/fiji"
 mkdir -p "$POLICY_TARGET"
-for template in README.md project-policy.md workflow-policy.md provider-policy.md; do
+for template in README.md project-policy.md workflow-policy.md; do
   [ -f "$POLICY_SOURCE/$template" ] || fiji_die "policy template is missing: $template"
   if [ ! -e "$POLICY_TARGET/$template" ]; then
     temporary="$POLICY_TARGET/$template.fiji.$$"

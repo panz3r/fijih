@@ -3,7 +3,7 @@ schema: fiji/work-item/v1
 id: WORK-ITEM-ID
 workflow: fiji/full-story-development/v1
 source:
-  provider: local
+  provider: jira
   key: WORK-ITEM-ID
   revision: initial
 lifecycle:

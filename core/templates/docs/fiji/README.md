@@ -6,4 +6,3 @@ FIJI common artifacts are installed under `_fiji/` and projected into the IDE's 
 
 - [Project policy](project-policy.md)
 - [Workflow policy](workflow-policy.md)
-- [Provider policy](provider-policy.md)
