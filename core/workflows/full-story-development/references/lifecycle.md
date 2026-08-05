@@ -19,7 +19,7 @@
 
 - Preflight is read-only and checks policy, repository state, source identity, active work items, and runtime availability of every required Jira, GitHub, and Figma tool.
 - Source drift always enters Source reconciliation before another mutating phase.
-- A quality gate of `FAIL` enters Targeted remediation. `CONCERNS` follows workflow policy. `PASS` may proceed to Finalization after approval.
+- A quality gate of `FAIL` enters Targeted remediation. `CONCERNS` follows the Quality review row's default checkpoint above. `PASS` may proceed to Finalization after approval.
 - Targeted remediation returns to Quality review; it does not skip re-review.
 - Delivery must request GitHub review before Review remediation.
 - Jira archival requires final implementation or review-remediation evidence plus the original issue identity.

@@ -6,7 +6,7 @@ Every phase invocation must include:
 - Work-item path and source identity.
 - Current lifecycle state and accepted `from` states.
 - Expected success and blocked transitions.
-- Applicable project and workflow policy.
+- Applicable `AGENTS.md`/project instructions and the phase's default checkpoint.
 - Required inputs and prior evidence.
 - The verified Jira/GitHub/Figma tool availability produced by Preflight.
 - Exact mutation systems and work-item sections owned by the phase.

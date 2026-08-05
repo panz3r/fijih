@@ -55,21 +55,6 @@ while IFS="$TAB" read -r source_relative destination_relative extra || [ -n "${s
   mv "$temporary" "$destination_path"
 done < "$MANIFEST"
 
-POLICY_SOURCE="$FIJI_ROOT/core/templates/docs/fiji"
-POLICY_TARGET="$TARGET/docs/fiji"
-mkdir -p "$POLICY_TARGET"
-for template in README.md project-policy.md workflow-policy.md; do
-  [ -f "$POLICY_SOURCE/$template" ] || fiji_die "policy template is missing: $template"
-  if [ ! -e "$POLICY_TARGET/$template" ]; then
-    temporary="$POLICY_TARGET/$template.fiji.$$"
-    while IFS= read -r line || [ -n "$line" ]; do
-      line=${line//'{{FIJI_VERSION}}'/$FIJI_VERSION}
-      printf '%s\n' "$line" >> "$temporary"
-    done < "$POLICY_SOURCE/$template"
-    mv "$temporary" "$POLICY_TARGET/$template"
-  fi
-done
-
 mkdir -p "$TARGET/_plans/fiji-work-items"
 fiji_write_managed_ignore_block "$TARGET/_plans/fiji-work-items/.gitignore" '*.tmp' '.cache/' '.drafts/'
 fiji_write_managed_ignore_block "$TARGET/.agents/skills/.gitignore" '/fiji-*/'

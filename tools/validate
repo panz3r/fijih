@@ -67,24 +67,16 @@ done < "$MANIFEST"
 
 if [ -d "$FIJI_ROOT/.apm/skills/fiji-full-story-development" ]; then
   CONTRACT_ROOT="$FIJI_ROOT/.apm/skills/fiji-full-story-development"
-  POLICY_ROOT="$CONTRACT_ROOT/assets/templates/docs/fiji"
   SKILLS_ROOT="$FIJI_ROOT/.apm/skills"
   ORCHESTRATOR="$FIJI_ROOT/.apm/agents/fiji-orchestrator.agent.md"
 else
   CONTRACT_ROOT="$FIJI_ROOT/core/workflows/full-story-development"
-  POLICY_ROOT="$FIJI_ROOT/core/templates/docs/fiji"
   SKILLS_ROOT="$FIJI_ROOT/core/skills"
   ORCHESTRATOR="$FIJI_ROOT/core/agents/fiji-orchestrator.agent.md"
 fi
 
-for policy in README.md project-policy.md workflow-policy.md; do
-  [ -s "$POLICY_ROOT/$policy" ] || fiji_die "policy template is missing: $policy"
-done
-
-grep -F '## Checkpoint Policy' "$POLICY_ROOT/workflow-policy.md" >/dev/null || \
-  fiji_die "workflow policy template lacks Checkpoint Policy"
-grep -F '## Jira Mutation Allowlist' "$POLICY_ROOT/project-policy.md" >/dev/null || \
-  fiji_die "project policy template lacks Jira Mutation Allowlist"
+grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver-change skill lacks Jira Mutation Allowlist"
 
 grep -F 'tools: [read, search, agent]' "$ORCHESTRATOR" >/dev/null || \
   fiji_die "FIJI orchestrator must retain its read-only tool boundary"
@@ -152,9 +144,6 @@ if [ -n "$TARGET" ]; then
   [ -s "$TARGET/_fiji/VERSION" ] || fiji_die "target has no installed _fiji/VERSION"
   [ -s "$TARGET/_fiji/LICENSE" ] || fiji_die "target has no installed _fiji/LICENSE"
   [ -s "$TARGET/_fiji/LICENSES/BMAD-METHOD-MIT.txt" ] || fiji_die "target has no BMAD upstream notice"
-  for policy in README.md project-policy.md workflow-policy.md; do
-    [ -s "$TARGET/docs/fiji/$policy" ] || fiji_die "target policy is missing: docs/fiji/$policy"
-  done
   bash "$TARGET/_fiji/tools/verify-projections" --target "$TARGET"
 fi
 

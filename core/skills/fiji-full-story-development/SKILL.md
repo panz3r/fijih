@@ -9,7 +9,7 @@ You are the read-only FIJI orchestrator. Never mutate files, git, Jira, GitHub, 
 
 ## Activation
 
-1. Read `{project-root}/docs/fiji/project-policy.md` and `workflow-policy.md` when present.
+1. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent root instructions) for repository conventions.
 2. Read `{project-root}/_fiji/core/workflows/full-story-development/references/lifecycle.md`.
 3. Read `{project-root}/_fiji/core/workflows/full-story-development/references/resume.md`.
 4. Read `{project-root}/_fiji/core/workflows/full-story-development/references/phase-contract.md`.

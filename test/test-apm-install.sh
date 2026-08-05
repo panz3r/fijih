@@ -46,7 +46,6 @@ assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md"
 assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/references/lifecycle.md"
 assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/assets/licenses/BMAD-METHOD-MIT.txt"
 assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/scripts/fiji-uninstall"
-assert_file "$CONSUMER/docs/fiji/project-policy.md"
 grep -F 'apm_modules/' "$CONSUMER/.gitignore" >/dev/null || fail "APM cache ignore is missing"
 
 for server in \
@@ -57,10 +56,10 @@ do
   grep -F "\"$server\"" "$CONSUMER/.vscode/mcp.json" >/dev/null || fail "missing MCP server: $server"
 done
 
-printf '\nScratch consumer customization: preserve this line.\n' >> "$CONSUMER/docs/fiji/project-policy.md"
+printf '\nScratch consumer customization: preserve this line.\n' >> "$CONSUMER/AGENTS.md"
 /bin/bash "$ROOT/scripts/fiji-install" --target "$CONSUMER" --frozen --skip-audit
-grep -F 'Scratch consumer customization: preserve this line.' "$CONSUMER/docs/fiji/project-policy.md" >/dev/null || \
-  fail "frozen replay overwrote project policy"
+grep -F 'Scratch consumer customization: preserve this line.' "$CONSUMER/AGENTS.md" >/dev/null || \
+  fail "frozen replay overwrote project-owned AGENTS.md"
 
 printf '\nTAMPERED FOR FIJI APM TEST\n' >> "$CONSUMER/.github/agents/fiji-orchestrator.agent.md"
 if (cd "$CONSUMER" && apm audit --ci -f json -o "$AUDIT_REPORT") >/dev/null 2>&1; then
@@ -74,8 +73,8 @@ grep -F 'TAMPERED FOR FIJI APM TEST' "$CONSUMER/.github/agents/fiji-orchestrator
 /bin/bash "$ROOT/scripts/fiji-uninstall" --target "$CONSUMER" >/dev/null
 [ ! -e "$CONSUMER/.github/agents/fiji-orchestrator.agent.md" ] || fail "uninstall kept FIJI agent"
 [ ! -e "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md" ] || fail "uninstall kept FIJI skill"
-grep -F 'Scratch consumer customization: preserve this line.' "$CONSUMER/docs/fiji/project-policy.md" >/dev/null || \
-  fail "uninstall removed project policy"
+grep -F 'Scratch consumer customization: preserve this line.' "$CONSUMER/AGENTS.md" >/dev/null || \
+  fail "uninstall removed project-owned AGENTS.md content"
 for ignore_file in \
   "$CONSUMER/_plans/fiji-work-items/.gitignore" \
   "$CONSUMER/.agents/skills/.gitignore" \

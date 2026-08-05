@@ -1,6 +1,6 @@
 ---
 name: FIJI Diagnostic
-description: Inspect a FIJI installation, projected artifacts, and project policy without modifying the workspace. Use when validating or troubleshooting FIJI setup.
+description: Inspect a FIJI installation and projected artifacts without modifying the workspace. Use when validating or troubleshooting FIJI setup.
 tools: [read, search]
 user-invocable: true
 ---

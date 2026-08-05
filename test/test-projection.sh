@@ -48,13 +48,12 @@ assert_file "$CONSUMER/.github/prompts/fiji-full-story-development.prompt.md"
 assert_file "$CONSUMER/_fiji/core/workflows/full-story-development/references/lifecycle.md"
 assert_file "$CONSUMER/_fiji/core/workflows/full-story-development/references/resume.md"
 assert_file "$CONSUMER/_fiji/core/workflows/full-story-development/references/phase-contract.md"
-assert_file "$CONSUMER/docs/fiji/project-policy.md"
 
 grep -F '# FIJI-GENERATED source=' "$CONSUMER/.github/agents/fiji-diagnostic.agent.md" >/dev/null || \
   fail "generated marker is missing"
 grep -F 'tools: [read, search, agent]' "$CONSUMER/.github/agents/fiji-orchestrator.agent.md" >/dev/null || \
   fail "orchestrator tool boundary changed"
-grep -F 'atlassian-mcp/getJiraIssue' "$CONSUMER/.github/agents/fiji-evidence-verifier.agent.md" >/dev/null || \
+grep -F 'com.atlassian/atlassian-mcp-server/getJiraIssue' "$CONSUMER/.github/agents/fiji-evidence-verifier.agent.md" >/dev/null || \
   fail "evidence verifier lacks read-only Jira access"
 if grep -E 'editJiraIssue|transitionJiraIssue|create_pull_request|update_pull_request' \
   "$CONSUMER/.github/agents/fiji-evidence-verifier.agent.md" >/dev/null; then
@@ -83,17 +82,13 @@ assert_ignored '.agents/skills/fiji-draft-work-item/SKILL.md'
 assert_ignored '.agents/skills/fiji-full-story-development/SKILL.md'
 assert_ignored '.github/prompts/fiji-diagnostic.prompt.md'
 assert_ignored '.github/prompts/fiji-full-story-development.prompt.md'
-assert_trackable 'docs/fiji/project-policy.md'
 
 printf '# Active work item\n' > "$CONSUMER/_plans/fiji-work-items/FIJI-TEST-1.md"
 printf 'scratch\n' > "$CONSUMER/_plans/fiji-work-items/example.tmp"
 assert_trackable '_plans/fiji-work-items/FIJI-TEST-1.md'
 assert_ignored '_plans/fiji-work-items/example.tmp'
 
-printf '# Project-owned customization\n' > "$CONSUMER/docs/fiji/project-policy.md"
 /bin/bash "$CONSUMER/_fiji/tools/project" --target "$CONSUMER"
-grep -F '# Project-owned customization' "$CONSUMER/docs/fiji/project-policy.md" >/dev/null || \
-  fail "project policy was overwritten"
 
 [ "$(grep -c '^# BEGIN FIJI MANAGED$' "$CONSUMER/.github/agents/.gitignore")" -eq 1 ] || \
   fail "managed ignore block is not idempotent"

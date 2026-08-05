@@ -1,7 +1,7 @@
 ---
 name: FIJI Evidence Verifier
 description: Independently verify FIJI workspace, Jira, and GitHub evidence without mutating files, Jira, or GitHub. Use only when the FIJI orchestrator validates a phase result or resume state.
-tools: [read, search, execute, "atlassian-mcp/getJiraIssue", "atlassian-mcp/getTransitionsForJiraIssue", "github/pull_request_read", "github/get_commit"]
+tools: [read, search, execute, "com.atlassian/atlassian-mcp-server/getJiraIssue", "com.atlassian/atlassian-mcp-server/getTransitionsForJiraIssue", "io.github.github/github-mcp-server/pull_request_read", "io.github.github/github-mcp-server/get_commit"]
 user-invocable: false
 agents: []
 ---

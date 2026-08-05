@@ -1,6 +1,6 @@
 ---
 name: FIJI Diagnostic
-description: Inspect FIJI APM deployment, managed artifacts, MCP server configuration, and project policy without modifying the workspace. Use when validating or troubleshooting FIJI setup.
+description: Inspect FIJI APM deployment, managed artifacts, and MCP server configuration without modifying the workspace. Use when validating or troubleshooting FIJI setup.
 tools: [read, search]
 user-invocable: true
 ---

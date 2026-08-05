@@ -4,7 +4,7 @@ description: Reconcile a FIJI work item's tasks, files, implementation evidence,
 ---
 # Finalize FIJI Work Item
 
-1. Require an approved quality gate according to workflow policy.
+1. Require an approved quality gate per the quality-review phase contract.
 2. Reconcile every task and acceptance criterion against committed evidence.
 3. Correct stale File List, Implementation Record, Validation Evidence, Review Record, and Change Log entries.
 4. Record residual risks, follow-ups, leftovers, deferred scope, and operational or documentation actions explicitly.

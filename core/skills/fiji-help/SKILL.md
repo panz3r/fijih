@@ -7,7 +7,7 @@ description: Inspect FIJI project policy and active work-item state to explain t
 Read-only procedure:
 
 1. Locate active work items under `_plans/fiji-work-items/`.
-2. Read applicable `docs/fiji/` policy and the installed FIJI version.
+2. Read the project's `AGENTS.md`/applicable instructions and the installed FIJI version.
 3. Validate the selected work item's lifecycle fields and durable evidence.
 4. Identify source drift, missing prerequisites, pending checkpoints, or contradictory state.
 5. Recommend one next valid phase, checkpoint decision, or recovery action.

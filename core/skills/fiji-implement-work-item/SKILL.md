@@ -6,7 +6,7 @@ description: Implement or remediate an approved FIJI work item with focused test
 
 ## Entry Gate
 
-Require an approved work item, a clean or understood worktree, and project validation commands. Set lifecycle phase to `implementation` or `targeted-remediation` and apply the policy-mapped work-started transition when configured.
+Require an approved work item and a clean or understood worktree. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for lint, type-check, and test commands per affected package. Set lifecycle phase to `implementation` or `targeted-remediation`, then transition the Jira issue to whichever available status best matches active work starting (discover via `getTransitionsForJiraIssue`, matching on status name; ask once if ambiguous and reuse that choice for later phases).
 
 ## Procedure
 

@@ -30,7 +30,7 @@ bash /path/to/project/.agents/skills/fiji-full-story-development/scripts/fiji-in
 	--frozen
 ```
 
-Installation deploys FIJI agents, prompts, and complete skills; configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`; seeds project-owned policy under `docs/fiji/` without overwriting it; prepares `_plans/fiji-work-items/`; validates ownership; and runs `apm audit --ci`.
+Installation deploys FIJI agents, prompts, and complete skills; configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`; prepares `_plans/fiji-work-items/`; validates ownership; and runs `apm audit --ci`. FIJI reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file.
 
 The wrapper refuses to install while a legacy `_fiji/` fallback snapshot exists. Remove the fallback installation first so APM becomes the sole owner of deployed FIJI artifacts.
 
