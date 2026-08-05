@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fijih.dev/schemas/work-item-v1.schema.json",
+  "title": "FIJI Work Item v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "workflow", "source", "lifecycle", "quality", "artifacts"],
+  "properties": {
+    "schema": { "const": "fiji/work-item/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "workflow": { "type": "string", "pattern": "^fiji/[a-z0-9-]+/v[0-9]+$" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "key", "revision"],
+      "properties": {
+        "provider": { "enum": ["jira", "local"] },
+        "key": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "phase", "checkpoint", "attempt"],
+      "properties": {
+        "status": { "enum": ["draft", "active", "blocked", "complete"] },
+        "phase": {
+          "enum": [
+            "preflight",
+            "source-reconciliation",
+            "draft",
+            "implementation",
+            "quality-review",
+            "targeted-remediation",
+            "finalization",
+            "delivery",
+            "review-remediation",
+            "jira-archival",
+            "work-item-cleanup",
+            "ready-transition"
+          ]
+        },
+        "checkpoint": { "type": ["string", "null"] },
+        "attempt": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate"],
+      "properties": {
+        "gate": { "enum": ["pending", "pass", "concerns", "fail"] }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branch", "pull_request", "jira_archive_comment_id"],
+      "properties": {
+        "branch": { "type": "string", "minLength": 1 },
+        "pull_request": { "type": ["string", "null"] },
+        "jira_archive_comment_id": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

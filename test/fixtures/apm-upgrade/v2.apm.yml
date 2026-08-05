@@ -1,0 +1,17 @@
+name: fiji-upgrade-fixture
+version: 0.2.0
+description: FIJI MCP upgrade fixture with three providers.
+author: FIJI contributors
+license: MIT
+targets:
+  - copilot
+type: hybrid
+includes:
+  - .apm/agents/
+  - .apm/skills/
+  - .apm/prompts/
+dependencies:
+  mcp:
+    - io.github.github/github-mcp-server
+    - com.atlassian/atlassian-mcp-server
+    - com.figma.mcp/mcp

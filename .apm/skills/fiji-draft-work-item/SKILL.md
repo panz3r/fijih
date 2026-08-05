@@ -1,0 +1,28 @@
+---
+name: fiji-draft-work-item
+description: Create an execution-ready, committed FIJI work item from Jira or local product intent. Use during the FIJI Draft phase.
+---
+# Draft FIJI Work Item
+
+## Inputs
+
+- Source issue ID or local intent.
+- `docs/fiji/` policy and applicable project instructions.
+- `_plans/fiji-work-items/` destination.
+
+## Procedure
+
+1. Read the full source intent and record its provider revision.
+2. Inspect only the project context needed to identify controlling code, conventions, tests, dependencies, and design constraints.
+3. Create the branch according to project policy.
+4. Populate every required work-item section from the installed template.
+5. Make acceptance criteria measurable and map each task to one or more criteria.
+6. Include required happy, unhappy, integration, migration, design, and release work from project policy.
+7. Mark unresolved scope explicitly; never invent product decisions.
+8. Commit the draft work item and return its path and commit SHA.
+
+Do not implement source code or approve the draft checkpoint.
+
+## Result
+
+Return `fiji/phase-result/v1` with phase `draft`, changed work-item path, commit SHA, validations performed, risks, and next recommended phase `implementation` only after draft approval.

@@ -65,26 +65,45 @@ done < "$MANIFEST"
 
 [ "$entries" -gt 0 ] || fiji_die "projection manifest contains no entries"
 
+if [ -d "$FIJI_ROOT/.apm/skills/fiji-full-story-development" ]; then
+  CONTRACT_MODE=apm
+  CONTRACT_ROOT="$FIJI_ROOT/.apm/skills/fiji-full-story-development"
+  POLICY_ROOT="$CONTRACT_ROOT/assets/templates/docs/fiji"
+  SKILLS_ROOT="$FIJI_ROOT/.apm/skills"
+  ORCHESTRATOR="$FIJI_ROOT/.apm/agents/fiji-orchestrator.agent.md"
+else
+  CONTRACT_MODE=fallback
+  CONTRACT_ROOT="$FIJI_ROOT/core/workflows/full-story-development"
+  POLICY_ROOT="$FIJI_ROOT/core/templates/docs/fiji"
+  SKILLS_ROOT="$FIJI_ROOT/core/skills"
+  ORCHESTRATOR="$FIJI_ROOT/core/agents/fiji-orchestrator.agent.md"
+fi
+
 for policy in README.md project-policy.md workflow-policy.md provider-policy.md; do
-  [ -s "$FIJI_ROOT/core/templates/docs/fiji/$policy" ] || fiji_die "policy template is missing: $policy"
+  [ -s "$POLICY_ROOT/$policy" ] || fiji_die "policy template is missing: $policy"
 done
 
 for provider in jira github git figma local; do
-  [ -s "$FIJI_ROOT/providers/$provider/PROVIDER.md" ] || fiji_die "provider contract is missing: $provider"
+  if [ "$CONTRACT_MODE" = apm ]; then
+    provider_path="$CONTRACT_ROOT/references/providers/$provider.md"
+  else
+    provider_path="$FIJI_ROOT/providers/$provider/PROVIDER.md"
+  fi
+  [ -s "$provider_path" ] || fiji_die "provider contract is missing: $provider"
 done
 
-grep -F '## Checkpoint Policy' "$FIJI_ROOT/core/templates/docs/fiji/workflow-policy.md" >/dev/null || \
+grep -F '## Checkpoint Policy' "$POLICY_ROOT/workflow-policy.md" >/dev/null || \
   fiji_die "workflow policy template lacks Checkpoint Policy"
-grep -F '## Jira Mutation Allowlist' "$FIJI_ROOT/core/templates/docs/fiji/provider-policy.md" >/dev/null || \
+grep -F '## Jira Mutation Allowlist' "$POLICY_ROOT/provider-policy.md" >/dev/null || \
   fiji_die "provider policy template lacks Jira Mutation Allowlist"
 
-grep -F 'tools: [read, search, agent]' "$FIJI_ROOT/core/agents/fiji-orchestrator.agent.md" >/dev/null || \
+grep -F 'tools: [read, search, agent]' "$ORCHESTRATOR" >/dev/null || \
   fiji_die "FIJI orchestrator must retain its read-only tool boundary"
 grep -F 'evidence.provider_capabilities' \
-  "$FIJI_ROOT/core/workflows/full-story-development/references/lifecycle.md" >/dev/null || \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "full-story lifecycle lacks provider capability preflight evidence"
 grep -F 'Expected absence after verified cleanup always takes precedence' \
-  "$FIJI_ROOT/core/workflows/full-story-development/references/resume.md" >/dev/null || \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks cleanup precedence"
 
 for skill in \
@@ -96,7 +115,7 @@ for skill in \
   fiji-deliver-change \
   fiji-address-pr-review
 do
-  grep -F 'fiji/phase-result/v1' "$FIJI_ROOT/core/skills/$skill/SKILL.md" >/dev/null || \
+  grep -F 'fiji/phase-result/v1' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill lacks the FIJI result contract: $skill"
 done
 

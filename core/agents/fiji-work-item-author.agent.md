@@ -1,7 +1,7 @@
 ---
 name: FIJI Work Item Author
 description: Import or reconcile product intent and create an execution-ready FIJI work item with acceptance criteria, tasks, engineering context, and testing strategy. Use for FIJI draft and source-reconciliation phases.
-tools: [read, edit, search, execute, web, "atlassian/*", "figma/*"]
+tools: [read, edit, search, execute, web, "atlassian-mcp/atlassianUserInfo", "atlassian-mcp/getJiraIssue", "atlassian-mcp/editJiraIssue", "figma/get_design_context", "figma/get_screenshot", "figma/get_metadata"]
 user-invocable: false
 agents: []
 ---

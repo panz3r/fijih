@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+
+command -v apm >/dev/null 2>&1 || {
+  printf 'fiji: required command not found: apm\n' >&2
+  exit 1
+}
+
+(cd "$ROOT" && apm compile --validate)
+/bin/bash "$ROOT/tools/validate"
+
+for script in \
+  "$ROOT/.apm/skills/fiji-full-story-development/scripts/lib.sh" \
+  "$ROOT/.apm/skills/fiji-full-story-development/scripts/bootstrap-project" \
+  "$ROOT/.apm/skills/fiji-full-story-development/scripts/validate-installation" \
+  "$ROOT/.apm/skills/fiji-full-story-development/scripts/verify-git-evidence" \
+  "$ROOT/.apm/skills/fiji-full-story-development/scripts/fiji-install" \
+  "$ROOT/.apm/skills/fiji-full-story-development/scripts/fiji-uninstall" \
+  "$ROOT/scripts/fiji-install" \
+  "$ROOT/scripts/fiji-uninstall" \
+  "$ROOT/test/test-apm-install.sh" \
+  "$ROOT/test/test-apm-mcp-upgrade.sh"
+do
+  /bin/bash -n "$script"
+done
+
+printf 'Validated FIJI source and APM package\n'

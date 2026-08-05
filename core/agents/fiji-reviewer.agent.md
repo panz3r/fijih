@@ -1,7 +1,7 @@
 ---
 name: FIJI Reviewer
 description: Triage and remediate findings on an active FIJI pull request, validate targeted fixes, reply to comments, resolve threads, and request re-review. Use only during FIJI review-remediation.
-tools: [read, edit, search, execute, "github/*"]
+tools: [read, edit, search, execute, "github/pull_request_read", "github/add_reply_to_pull_request_comment", "github/resolve_review_thread", "github/request_copilot_review"]
 user-invocable: false
 agents: []
 ---

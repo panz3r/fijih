@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPTS_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SKILL_ROOT=$(CDPATH= cd -- "$SCRIPTS_DIR/.." && pwd)
+# shellcheck source=scripts/lib.sh
+. "$SCRIPTS_DIR/lib.sh"
+
+TARGET=''
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --target)
+      [ "$#" -ge 2 ] || fiji_die "--target requires a path"
+      TARGET=$2
+      shift 2
+      ;;
+    *) fiji_die "unknown argument: $1" ;;
+  esac
+done
+
+[ -n "$TARGET" ] || fiji_die "usage: bootstrap-project --target <project-root>"
+[ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
+TARGET=$(CDPATH= cd -- "$TARGET" && pwd)
+
+POLICY_SOURCE="$SKILL_ROOT/assets/templates/docs/fiji"
+POLICY_TARGET="$TARGET/docs/fiji"
+mkdir -p "$POLICY_TARGET"
+
+for template in README.md project-policy.md workflow-policy.md provider-policy.md; do
+  [ -s "$POLICY_SOURCE/$template" ] || fiji_die "policy template is missing: $template"
+  if [ ! -e "$POLICY_TARGET/$template" ]; then
+    cp "$POLICY_SOURCE/$template" "$POLICY_TARGET/$template"
+  fi
+done
+
+mkdir -p "$TARGET/_plans/fiji-work-items"
+fiji_write_managed_ignore_block "$TARGET/_plans/fiji-work-items/.gitignore" '*.tmp' '.cache/' '.drafts/'
+fiji_write_managed_ignore_block "$TARGET/.agents/skills/.gitignore" '/fiji-*/'
+fiji_write_managed_ignore_block "$TARGET/.github/agents/.gitignore" '/fiji-*.agent.md'
+fiji_write_managed_ignore_block "$TARGET/.github/prompts/.gitignore" '/fiji-*.prompt.md'
+
+printf 'Bootstrapped FIJI project policy in %s\n' "$TARGET"

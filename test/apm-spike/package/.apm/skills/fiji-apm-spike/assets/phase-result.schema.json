@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FIJI APM spike evidence",
+  "type": "object",
+  "required": ["installed"],
+  "properties": {
+    "installed": { "const": true }
+  }
+}

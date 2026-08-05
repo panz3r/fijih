@@ -39,6 +39,9 @@ mkdir -p "$STAGE"
 cp "$FIJI_ROOT/VERSION" "$STAGE/VERSION"
 cp "$FIJI_ROOT/LICENSE" "$STAGE/LICENSE"
 cp -R "$FIJI_ROOT/_config" "$STAGE/_config"
+if [ -d "$FIJI_ROOT/.apm" ]; then
+  cp -R "$FIJI_ROOT/.apm" "$STAGE/.apm"
+fi
 cp -R "$FIJI_ROOT/core" "$STAGE/core"
 cp -R "$FIJI_ROOT/providers" "$STAGE/providers"
 cp -R "$FIJI_ROOT/test" "$STAGE/test"

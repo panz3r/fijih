@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPTS_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# shellcheck source=scripts/lib.sh
+. "$SCRIPTS_DIR/lib.sh"
+
+TARGET=''
+PACKAGE_REF=''
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --target)
+      [ "$#" -ge 2 ] || fiji_die "--target requires a path"
+      TARGET=$2
+      shift 2
+      ;;
+    --package)
+      [ "$#" -ge 2 ] || fiji_die "--package requires a package reference"
+      PACKAGE_REF=$2
+      shift 2
+      ;;
+    *) fiji_die "unknown argument: $1" ;;
+  esac
+done
+
+[ -n "$TARGET" ] || fiji_die "usage: fiji-uninstall --target <project-root> --package <ref>"
+[ -n "$PACKAGE_REF" ] || fiji_die "--package is required"
+[ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
+TARGET=$(CDPATH= cd -- "$TARGET" && pwd)
+
+fiji_require_command apm
+(cd "$TARGET" && apm uninstall "$PACKAGE_REF")
+
+fiji_remove_managed_ignore_block "$TARGET/_plans/fiji-work-items/.gitignore"
+fiji_remove_managed_ignore_block "$TARGET/.agents/skills/.gitignore"
+fiji_remove_managed_ignore_block "$TARGET/.github/agents/.gitignore"
+fiji_remove_managed_ignore_block "$TARGET/.github/prompts/.gitignore"
+
+printf 'Uninstalled FIJI APM package from %s; project-owned docs and work items were preserved\n' "$TARGET"
