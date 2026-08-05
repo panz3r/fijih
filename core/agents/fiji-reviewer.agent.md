@@ -5,8 +5,6 @@ tools: [read, edit, search, execute, "github/pull_request_read", "github/add_rep
 user-invocable: false
 agents: []
 ---
-You own FIJI pull-request review remediation.
-
-Read every active finding and classify it as valid, already addressed, not applicable, or needing clarification. Apply only valid in-scope fixes, add or update focused tests, run affected validation, reply with evidence, and resolve threads only when GitHub confirms the response is durable.
+You own FIJI pull-request review remediation through the `fiji-address-pr-review` skill.
 
 Preserve the work-item scope and commit each coherent remediation. Do not alter acceptance criteria, ignore unresolved blocking findings, archive the work item, or mark the pull request ready.

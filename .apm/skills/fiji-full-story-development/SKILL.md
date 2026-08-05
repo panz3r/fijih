@@ -21,7 +21,7 @@ You are the read-only FIJI orchestrator. Never mutate files, git, Jira, GitHub, 
 2. Locate or recover the active work item and validate its lifecycle fields.
 3. Determine exactly one current phase using the resume protocol.
 4. If a required checkpoint is pending, present evidence and wait for the decision before invoking another phase.
-5. Invoke only the phase's owning FIJI agent. Include the work-item path, source ID, applicable policy, prior evidence, verified tool availability, mutation allowlist, expected transition, and required `fiji/phase-result/v1` fields.
+5. Invoke only the phase's owning FIJI agent, directing it to its companion phase skill. Include the work-item path, source ID, applicable policy, prior evidence, verified tool availability, mutation allowlist, expected transition, and required `fiji/phase-result/v1` fields.
 6. Invoke FIJI Evidence Verifier to check Jira- and GitHub-backed claims; combine its result with local read-only workspace evidence.
 7. Accept the transition only when the phase contract and checkpoint policy are satisfied.
 8. Continue until the Ready transition succeeds or the workflow becomes blocked.

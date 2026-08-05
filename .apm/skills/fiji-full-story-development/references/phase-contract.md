@@ -2,6 +2,7 @@
 
 Every phase invocation must include:
 
+- The owning agent's companion phase skill to follow.
 - Work-item path and source identity.
 - Current lifecycle state and accepted `from` states.
 - Expected success and blocked transitions.

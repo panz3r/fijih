@@ -10,7 +10,7 @@ Report:
 
 - Locked FIJI package identity.
 - Managed-artifact and MCP ownership status.
-- Policy-document status.
+- Policy-document status, including expected headings and no secrets.
 - Work-item directory status.
 - Any blocking mismatch and its narrowest wrapper command.
 
