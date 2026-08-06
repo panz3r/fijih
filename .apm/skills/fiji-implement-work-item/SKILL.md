@@ -17,9 +17,10 @@ For each task in order:
 3. Add or adjust the focused test when practical.
 4. Make the smallest task-scoped edit.
 5. Run focused validation immediately; repair the same slice before expanding.
-6. Run broader required validation when the task is complete.
-7. Update task state, File List, Implementation Record, Validation Evidence, and Change Log.
-8. Commit the logical code/test unit with its work-item evidence.
+6. Check the task off in the work item's Tasks and Subtasks list immediately, before starting the next task. Track progress this way as each task completes, not as one edit deferred to the end of the phase.
+7. Run broader required validation when the task is complete.
+8. Update File List, Implementation Record, Validation Evidence, and Change Log.
+9. Commit the logical code/test unit with its work-item evidence.
 
 Stop as `blocked` when requirements conflict, a required dependency needs approval, validation cannot run, or repeated local repair does not converge. Do not mark incomplete or unverified work complete, approve your own quality gate, create or ready the pull request, resolve unrelated review findings, or broaden scope without an explicit work-item decision.
 

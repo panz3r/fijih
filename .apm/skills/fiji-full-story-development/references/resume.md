@@ -23,8 +23,8 @@ Expected absence after verified cleanup always takes precedence over restoration
 | Quality review with `PASS` or policy-accepted `CONCERNS` | Present Quality checkpoint or Finalization |
 | Finalized with no delivery evidence | Delivery |
 | GitHub draft pull request with pending findings | Review remediation |
-| Review clear with no archive comment ID | Jira archival |
-| Jira archive verified | Work-item cleanup |
+| Review clear with no recorded archival decision | Jira archival |
+| Jira archival decision recorded (verified comment or no-archival-needed rationale) | Work-item cleanup |
 | Work item absent and cleanup commit verified | Ready transition |
 | Ready GitHub pull request, plus required Jira status | Complete |
 | Contradictory or unverifiable state | Block and present evidence |

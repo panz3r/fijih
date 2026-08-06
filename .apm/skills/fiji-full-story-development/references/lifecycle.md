@@ -22,8 +22,8 @@
 - A quality gate of `FAIL` enters Targeted remediation. `CONCERNS` follows the Quality review row's default checkpoint above. `PASS` may proceed to Finalization after approval.
 - Targeted remediation returns to Quality review; it does not skip re-review.
 - Delivery must request GitHub review before Review remediation.
-- Jira archival requires final implementation or review-remediation evidence plus the original issue identity.
-- Cleanup requires a verified Jira archive comment ID and exact archive marker.
+- Jira archival requires final implementation or review-remediation evidence plus the original issue identity; it results in either a verified archive comment or an explicit recorded decision that no comment is needed because nothing significant is deferred.
+- Cleanup requires the Jira archival decision to be recorded: either a verified Jira archive comment ID and exact archive marker, or an explicit no-archival-needed rationale in the Change Log.
 - Ready transition uses post-cleanup checks, approvals, threads, branch state, and reviewer evidence.
 - Any missing or contradictory required evidence transitions to `blocked`, not success.
 
