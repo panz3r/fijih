@@ -2,7 +2,7 @@
 
 FIJI is an IDE-native, contract-driven harness for AI-assisted story delivery.
 
-APM 0.26.0 is the primary package installer. FIJI's bootstrap, validation, and read-only git helpers require only Bash 3.2-compatible shell, standard POSIX utilities, and git.
+APM 0.26.0 is the sole installer. FIJI ships no custom installation scripts, so any APM-supported target (not just VS Code/Copilot) can install it directly.
 
 ## Validate The Source
 
@@ -13,42 +13,41 @@ bash scripts/validate
 ## Install Into A Project
 
 ```sh
-bash scripts/fiji-install --target /path/to/project
+cd /path/to/project
+apm install /path/to/fijih --target vscode
 ```
 
-The source wrapper defaults to this local checkout. Shared consumers pass a pinned Git package reference:
+Shared consumers pass a pinned Git package reference instead of a local path:
 
 ```sh
-bash scripts/fiji-install --target /path/to/project --package owner/fiji#v0.1.0
+apm install owner/fiji#v0.1.0 --target vscode
 ```
 
-Frozen replay uses the consumer's committed `apm.lock.yaml` and always pins VS Code scope:
+Frozen replay uses the consumer's committed `apm.lock.yaml`:
 
 ```sh
-bash /path/to/project/.agents/skills/fiji-diagnostic/scripts/fiji-install \
-	--target /path/to/project \
-	--frozen
+apm install --frozen --target vscode
 ```
 
-Installation deploys FIJI prompts and complete skills; configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`; prepares `_plans/fiji-work-items/`; validates ownership; and runs `apm audit --ci`. FIJI reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file. There are no FIJI-owned custom agent personas: the built-in general-purpose agent mode runs the orchestrator skill and spawns subagents per phase as needed.
-
-The wrapper refuses to install while a legacy `_fiji/` fallback snapshot exists. Remove the fallback installation first so APM becomes the sole owner of deployed FIJI artifacts.
+Installation deploys FIJI prompts and complete skills and configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`. FIJI reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file. There are no FIJI-owned custom agent personas: the built-in general-purpose agent mode runs the orchestrator skill and spawns subagents per phase as needed.
 
 ## Upgrade And Uninstall
 
-When changing to a FIJI release with a different MCP set, use upgrade mode so the wrapper verifies actual `.vscode/mcp.json` convergence and repairs through uninstall/reinstall when APM's incremental reconciliation diverges:
-
 ```sh
-bash scripts/fiji-install \
-	--target /path/to/project \
-	--package owner/fiji#v0.2.0 \
-	--upgrade
+apm install owner/fiji#v0.2.0 --target vscode
+apm audit --ci
 ```
 
-Remove FIJI-managed package artifacts and ignore blocks while preserving project policy and work items:
+If `apm audit --ci` reports drift after an upgrade, repair with a frozen reinstall:
 
 ```sh
-bash scripts/fiji-uninstall --target /path/to/project --package owner/fiji#v0.2.0
+apm install --frozen --target vscode
+```
+
+Remove FIJI:
+
+```sh
+apm uninstall owner/fiji#v0.2.0
 ```
 
 ## Run The Foundation Test

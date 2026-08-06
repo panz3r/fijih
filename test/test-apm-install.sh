@@ -28,14 +28,7 @@ mkdir -p "$CONSUMER"
 git -C "$CONSUMER" init -q
 before_copilot=$(copilot_checksum)
 
-mkdir -p "$CONSUMER/_fiji"
-printf 'legacy\n' > "$CONSUMER/_fiji/VERSION"
-if /bin/bash "$ROOT/scripts/fiji-install" --target "$CONSUMER" --skip-audit >/dev/null 2>&1; then
-  fail "APM wrapper accepted a legacy fallback snapshot"
-fi
-rm -rf "$CONSUMER/_fiji"
-
-/bin/bash "$ROOT/scripts/fiji-install" --target "$CONSUMER" --skip-audit
+(cd "$CONSUMER" && apm install "$ROOT" --target vscode)
 
 assert_file "$CONSUMER/apm.yml"
 assert_file "$CONSUMER/apm.lock.yaml"
@@ -46,7 +39,6 @@ assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/references/lif
 assert_file "$CONSUMER/.agents/skills/fiji-verify-evidence/SKILL.md"
 assert_file "$CONSUMER/.agents/skills/fiji-verify-evidence/scripts/verify-git-evidence"
 assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/assets/licenses/FIJI-MIT.txt"
-assert_file "$CONSUMER/.agents/skills/fiji-diagnostic/scripts/fiji-uninstall"
 grep -F 'apm_modules/' "$CONSUMER/.gitignore" >/dev/null || fail "APM cache ignore is missing"
 
 for server in \
@@ -58,7 +50,7 @@ do
 done
 
 printf '\nScratch consumer customization: preserve this line.\n' >> "$CONSUMER/AGENTS.md"
-/bin/bash "$ROOT/scripts/fiji-install" --target "$CONSUMER" --frozen --skip-audit
+(cd "$CONSUMER" && apm install --frozen --target vscode)
 grep -F 'Scratch consumer customization: preserve this line.' "$CONSUMER/AGENTS.md" >/dev/null || \
   fail "frozen replay overwrote project-owned AGENTS.md"
 
@@ -66,23 +58,16 @@ printf '\nTAMPERED FOR FIJI APM TEST\n' >> "$CONSUMER/.agents/skills/fiji-full-s
 if (cd "$CONSUMER" && apm audit --ci -f json -o "$AUDIT_REPORT") >/dev/null 2>&1; then
   fail "APM audit accepted a tampered FIJI skill"
 fi
-/bin/bash "$ROOT/scripts/fiji-install" --target "$CONSUMER" --frozen --skip-audit
+(cd "$CONSUMER" && apm install --frozen --target vscode)
 grep -F 'TAMPERED FOR FIJI APM TEST' "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md" >/dev/null 2>&1 && \
   fail "frozen replay did not repair the tampered skill"
 (cd "$CONSUMER" && apm audit --ci -f json -o "$AUDIT_REPORT") >/dev/null
 
-/bin/bash "$ROOT/scripts/fiji-uninstall" --target "$CONSUMER" >/dev/null
+(cd "$CONSUMER" && apm uninstall "$ROOT") >/dev/null
 [ ! -e "$CONSUMER/.github/prompts/fiji-full-story-development.prompt.md" ] || fail "uninstall kept FIJI prompt"
 [ ! -e "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md" ] || fail "uninstall kept FIJI skill"
 grep -F 'Scratch consumer customization: preserve this line.' "$CONSUMER/AGENTS.md" >/dev/null || \
   fail "uninstall removed project-owned AGENTS.md content"
-for ignore_file in \
-  "$CONSUMER/_plans/fiji-work-items/.gitignore" \
-  "$CONSUMER/.agents/skills/.gitignore" \
-  "$CONSUMER/.github/prompts/.gitignore"
-do
-  [ ! -e "$ignore_file" ] || fail "uninstall kept FIJI-managed ignore file: $ignore_file"
-done
 grep -F 'apm_modules/' "$CONSUMER/.gitignore" >/dev/null || fail "uninstall removed APM-owned cache ignore"
 
 after_copilot=$(copilot_checksum)

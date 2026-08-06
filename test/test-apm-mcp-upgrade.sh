@@ -34,11 +34,7 @@ if grep -E 'com\.atlassian|com\.figma' "$CONSUMER/.vscode/mcp.json" >/dev/null; 
 fi
 
 cp "$ROOT/test/fixtures/apm-upgrade/v2.apm.yml" "$PACKAGE/apm.yml"
-/bin/bash "$ROOT/scripts/fiji-install" \
-  --target "$CONSUMER" \
-  --package "$PACKAGE" \
-  --upgrade \
-  --skip-audit
+(cd "$CONSUMER" && apm install "$PACKAGE" --target vscode)
 
 for server in \
   io.github.github/github-mcp-server \
@@ -49,7 +45,7 @@ do
   grep -F "$server" "$CONSUMER/apm.lock.yaml" >/dev/null || fail "upgraded lockfile lacks MCP: $server"
 done
 
-/bin/bash "$ROOT/scripts/fiji-uninstall" --target "$CONSUMER" --package "$PACKAGE"
+(cd "$CONSUMER" && apm uninstall "$PACKAGE")
 after_copilot=$(copilot_checksum)
 [ "$before_copilot" = "$after_copilot" ] || fail "MCP upgrade changed user-level Copilot configuration"
 

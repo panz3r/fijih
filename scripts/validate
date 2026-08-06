@@ -11,14 +11,7 @@ command -v apm >/dev/null 2>&1 || {
 /bin/bash "$ROOT/tools/validate"
 
 for script in \
-  "$ROOT/.apm/skills/fiji-diagnostic/scripts/lib.sh" \
-  "$ROOT/.apm/skills/fiji-diagnostic/scripts/bootstrap-project" \
-  "$ROOT/.apm/skills/fiji-diagnostic/scripts/validate-installation" \
-  "$ROOT/.apm/skills/fiji-diagnostic/scripts/fiji-install" \
-  "$ROOT/.apm/skills/fiji-diagnostic/scripts/fiji-uninstall" \
   "$ROOT/.apm/skills/fiji-verify-evidence/scripts/verify-git-evidence" \
-  "$ROOT/scripts/fiji-install" \
-  "$ROOT/scripts/fiji-uninstall" \
   "$ROOT/test/test-apm-install.sh" \
   "$ROOT/test/test-apm-mcp-upgrade.sh"
 do
