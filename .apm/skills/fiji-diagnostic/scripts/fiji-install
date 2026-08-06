@@ -68,8 +68,8 @@ else
   (cd "$TARGET" && apm install "$PACKAGE_REF" --target vscode)
 fi
 
-INSTALLED_SCRIPTS="$TARGET/.agents/skills/fiji-full-story-development/scripts"
-[ -d "$INSTALLED_SCRIPTS" ] || fiji_die "full-story skill scripts were not installed"
+INSTALLED_SCRIPTS="$TARGET/.agents/skills/fiji-diagnostic/scripts"
+[ -d "$INSTALLED_SCRIPTS" ] || fiji_die "diagnostic skill scripts were not installed"
 /bin/bash "$INSTALLED_SCRIPTS/bootstrap-project" --target "$TARGET"
 
 if ! /bin/bash "$INSTALLED_SCRIPTS/validate-installation" --target "$TARGET"; then
@@ -77,7 +77,7 @@ if ! /bin/bash "$INSTALLED_SCRIPTS/validate-installation" --target "$TARGET"; th
   printf 'FIJI upgrade did not converge; repairing through uninstall and reinstall\n' >&2
   (cd "$TARGET" && apm uninstall "$PACKAGE_REF")
   (cd "$TARGET" && apm install "$PACKAGE_REF" --target vscode)
-  INSTALLED_SCRIPTS="$TARGET/.agents/skills/fiji-full-story-development/scripts"
+  INSTALLED_SCRIPTS="$TARGET/.agents/skills/fiji-diagnostic/scripts"
   /bin/bash "$INSTALLED_SCRIPTS/bootstrap-project" --target "$TARGET"
   /bin/bash "$INSTALLED_SCRIPTS/validate-installation" --target "$TARGET"
 fi

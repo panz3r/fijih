@@ -25,7 +25,7 @@ bash scripts/fiji-install --target /path/to/project --package owner/fiji#v0.1.0
 Frozen replay uses the consumer's committed `apm.lock.yaml` and always pins VS Code scope:
 
 ```sh
-bash /path/to/project/.agents/skills/fiji-full-story-development/scripts/fiji-install \
+bash /path/to/project/.agents/skills/fiji-diagnostic/scripts/fiji-install \
 	--target /path/to/project \
 	--frozen
 ```

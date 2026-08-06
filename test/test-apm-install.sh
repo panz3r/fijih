@@ -44,8 +44,9 @@ assert_file "$CONSUMER/.github/prompts/fiji-full-story-development.prompt.md"
 assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md"
 assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/references/lifecycle.md"
 assert_file "$CONSUMER/.agents/skills/fiji-verify-evidence/SKILL.md"
+assert_file "$CONSUMER/.agents/skills/fiji-verify-evidence/scripts/verify-git-evidence"
 assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/assets/licenses/FIJI-MIT.txt"
-assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/scripts/fiji-uninstall"
+assert_file "$CONSUMER/.agents/skills/fiji-diagnostic/scripts/fiji-uninstall"
 grep -F 'apm_modules/' "$CONSUMER/.gitignore" >/dev/null || fail "APM cache ignore is missing"
 
 for server in \

@@ -28,6 +28,7 @@ for file in \
   .agents/skills/fiji-full-story-development/SKILL.md \
   .agents/skills/fiji-full-story-development/references/lifecycle.md \
   .agents/skills/fiji-verify-evidence/SKILL.md \
+  .agents/skills/fiji-verify-evidence/scripts/verify-git-evidence \
   .agents/skills/fiji-full-story-development/assets/licenses/FIJI-MIT.txt
 do
   [ -s "$TARGET/$file" ] || fiji_die "required installed file is missing: $file"

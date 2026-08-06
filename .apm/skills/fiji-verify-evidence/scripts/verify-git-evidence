@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPTS_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-# shellcheck source=scripts/lib.sh
-. "$SCRIPTS_DIR/lib.sh"
+fiji_die() {
+  printf 'fiji: %s\n' "$*" >&2
+  exit 1
+}
+
+fiji_require_command() {
+  command -v "$1" >/dev/null 2>&1 || fiji_die "required command not found: $1"
+}
 
 TARGET=''
 while [ "$#" -gt 0 ]; do
@@ -38,8 +43,3 @@ printf 'branch\t%s\n' "$branch"
 printf 'head\t%s\n' "$head"
 printf 'worktree_clean\t%s\n' "$clean"
 printf 'upstream\t%s\n' "$upstream"
-
-if [ "$upstream" != "NONE" ]; then
-  ahead_behind=$(git -C "$TARGET" rev-list --left-right --count "$upstream...HEAD")
-  printf 'upstream_ahead_behind\t%s\n' "$ahead_behind"
-fi
