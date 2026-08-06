@@ -16,7 +16,3 @@ dependencies:
     - com.figma.mcp/mcp
 scripts:
   validate: bash scripts/validate
-compilation:
-  exclude:
-    - core/**
-    - test/apm-spike/**

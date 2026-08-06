@@ -54,14 +54,11 @@ bash scripts/fiji-uninstall --target /path/to/project --package owner/fiji#v0.2.
 ## Run The Foundation Test
 
 ```sh
-bash test/test-projection.sh
 bash test/test-apm-install.sh
 ```
 
-`test/test-projection.sh` covers the migration fallback. `test/test-apm-install.sh` covers the primary APM install, frozen replay, drift repair, project-policy preservation, MCP scope, audit, and uninstall.
-
-FIJI skills are independently maintained. Conceptual or substantial BMAD influences are recorded per artifact in `_config/provenance.tsv`, with the applicable upstream notice retained under `LICENSES/`.
+`test/test-apm-install.sh` covers the primary APM install, frozen replay, drift repair, project-file preservation, MCP scope, audit, and uninstall.
 
 ## License
 
-FIJI is licensed under the [MIT License](LICENSE). Copied or substantially derived BMAD material also retains the upstream notice in [LICENSES/BMAD-METHOD-MIT.txt](LICENSES/BMAD-METHOD-MIT.txt).
+FIJI is licensed under the [MIT License](LICENSE).

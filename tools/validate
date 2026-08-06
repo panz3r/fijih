@@ -6,71 +6,35 @@ FIJI_ROOT=$(CDPATH= cd -- "$TOOLS_DIR/.." && pwd)
 # shellcheck source=tools/lib.sh
 . "$TOOLS_DIR/lib.sh"
 
-TARGET=''
-while [ "$#" -gt 0 ]; do
-  case "$1" in
-    --target)
-      [ "$#" -ge 2 ] || fiji_die "--target requires a path"
-      TARGET=$2
-      shift 2
-      ;;
-    *) fiji_die "unknown argument: $1" ;;
-  esac
-done
-
-fiji_require_command cksum
-fiji_require_command cmp
 fiji_require_command grep
 fiji_read_version "$FIJI_ROOT"
 
 [ -s "$FIJI_ROOT/LICENSE" ] || fiji_die "FIJI LICENSE is missing or empty"
 grep -F 'MIT License' "$FIJI_ROOT/LICENSE" >/dev/null || fiji_die "FIJI LICENSE is not MIT"
-[ -s "$FIJI_ROOT/LICENSES/BMAD-METHOD-MIT.txt" ] || fiji_die "BMAD upstream notice is missing or empty"
 
-MANIFEST="$FIJI_ROOT/_config/projections.tsv"
-[ -f "$MANIFEST" ] || fiji_die "projection manifest is missing"
-TAB=$(printf '\t')
+SKILLS_ROOT="$FIJI_ROOT/.apm/skills"
+PROMPTS_ROOT="$FIJI_ROOT/.apm/prompts"
+CONTRACT_ROOT="$SKILLS_ROOT/fiji-full-story-development"
+ORCHESTRATOR_PROMPT="$PROMPTS_ROOT/fiji-full-story-development.prompt.md"
+
 entries=0
-
-while IFS="$TAB" read -r source_relative destination_relative extra || [ -n "${source_relative:-}" ]; do
-  case "${source_relative:-}" in
-    ''|'#'*) continue ;;
-  esac
-  [ -n "${destination_relative:-}" ] || fiji_die "projection destination is missing for $source_relative"
-  [ -z "${extra:-}" ] || fiji_die "projection entry has too many columns: $source_relative"
-  fiji_assert_safe_relative_path "$source_relative"
-  fiji_assert_safe_relative_path "$destination_relative"
-  fiji_projection_destination_is_allowed "$destination_relative" || \
-    fiji_die "unsupported projection destination: $destination_relative"
-  [ -f "$FIJI_ROOT/$source_relative" ] || fiji_die "projection source is missing: $source_relative"
-  case "$source_relative" in
-    core/skills/*/SKILL.md)
-      fiji_validate_frontmatter "$FIJI_ROOT/$source_relative" skill
-      skill_relative=${source_relative#core/skills/}
-      expected_skill_name=${skill_relative%%/*}
-      actual_skill_name=$(fiji_frontmatter_value "$FIJI_ROOT/$source_relative" name)
-      [ "$actual_skill_name" = "$expected_skill_name" ] || \
-        fiji_die "skill name does not match its folder: $source_relative"
-      ;;
-    core/prompts/*.prompt.md)
-      fiji_validate_frontmatter "$FIJI_ROOT/$source_relative" prompt
-      ;;
-    *) fiji_die "unsupported projection source: $source_relative" ;;
-  esac
+for skill_dir in "$SKILLS_ROOT"/*/; do
+  skill_file="${skill_dir}SKILL.md"
+  [ -f "$skill_file" ] || fiji_die "skill directory lacks SKILL.md: $skill_dir"
+  fiji_validate_frontmatter "$skill_file" skill
+  expected_skill_name=$(basename "$skill_dir")
+  actual_skill_name=$(fiji_frontmatter_value "$skill_file" name)
+  [ "$actual_skill_name" = "$expected_skill_name" ] || \
+    fiji_die "skill name does not match its folder: $skill_file"
   entries=$((entries + 1))
-done < "$MANIFEST"
+done
+[ "$entries" -gt 0 ] || fiji_die "no skills found under $SKILLS_ROOT"
 
-[ "$entries" -gt 0 ] || fiji_die "projection manifest contains no entries"
-
-if [ -d "$FIJI_ROOT/.apm/skills/fiji-full-story-development" ]; then
-  CONTRACT_ROOT="$FIJI_ROOT/.apm/skills/fiji-full-story-development"
-  SKILLS_ROOT="$FIJI_ROOT/.apm/skills"
-  ORCHESTRATOR_PROMPT="$FIJI_ROOT/.apm/prompts/fiji-full-story-development.prompt.md"
-else
-  CONTRACT_ROOT="$FIJI_ROOT/core/workflows/full-story-development"
-  SKILLS_ROOT="$FIJI_ROOT/core/skills"
-  ORCHESTRATOR_PROMPT="$FIJI_ROOT/core/prompts/fiji-full-story-development.prompt.md"
-fi
+for prompt_file in "$PROMPTS_ROOT"/*.prompt.md; do
+  [ -f "$prompt_file" ] || fiji_die "no prompts found under $PROMPTS_ROOT"
+  fiji_validate_frontmatter "$prompt_file" prompt
+  entries=$((entries + 1))
+done
 
 grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver-change skill lacks Jira Mutation Allowlist"
@@ -100,25 +64,6 @@ do
     fiji_die "phase skill lacks the FIJI result contract: $skill"
 done
 
-PROVENANCE="$FIJI_ROOT/_config/provenance.tsv"
-[ -f "$PROVENANCE" ] || fiji_die "provenance manifest is missing"
-provenance_entries=0
-while IFS="$TAB" read -r artifact upstream upstream_version source license extra || [ -n "${artifact:-}" ]; do
-  case "${artifact:-}" in
-    ''|'#'*) continue ;;
-  esac
-  [ -n "${upstream:-}" ] || fiji_die "provenance upstream is missing for $artifact"
-  [ -n "${upstream_version:-}" ] || fiji_die "provenance version is missing for $artifact"
-  [ -n "${source:-}" ] || fiji_die "provenance source is missing for $artifact"
-  [ "$license" = "MIT" ] || fiji_die "unsupported provenance license for $artifact: $license"
-  [ -z "${extra:-}" ] || fiji_die "provenance entry has too many columns: $artifact"
-  fiji_assert_safe_relative_path "$artifact"
-  [ -f "$FIJI_ROOT/$artifact" ] || fiji_die "provenance artifact is missing: $artifact"
-  provenance_entries=$((provenance_entries + 1))
-done < "$PROVENANCE"
-
-[ "$provenance_entries" -gt 0 ] || fiji_die "provenance manifest contains no entries"
-
 fiji_validate_phase_result_fixture "$FIJI_ROOT/test/fixtures/phase-results/success.json"
 
 WORK_ITEM_FIXTURE="$FIJI_ROOT/test/fixtures/work-items/active.md"
@@ -138,14 +83,4 @@ do
     fiji_die "active work-item fixture lacks required contract content: $required_line"
 done
 
-if [ -n "$TARGET" ]; then
-  [ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
-  TARGET=$(CDPATH= cd -- "$TARGET" && pwd)
-  [ -s "$TARGET/_fiji/VERSION" ] || fiji_die "target has no installed _fiji/VERSION"
-  [ -s "$TARGET/_fiji/LICENSE" ] || fiji_die "target has no installed _fiji/LICENSE"
-  [ -s "$TARGET/_fiji/LICENSES/BMAD-METHOD-MIT.txt" ] || fiji_die "target has no BMAD upstream notice"
-  bash "$TARGET/_fiji/tools/verify-projections" --target "$TARGET"
-fi
-
-printf 'Validated FIJI source %s (%s projections, %s provenance entries)\n' \
-  "$FIJI_VERSION" "$entries" "$provenance_entries"
+printf 'Validated FIJI source %s (%s primitives)\n' "$FIJI_VERSION" "$entries"
