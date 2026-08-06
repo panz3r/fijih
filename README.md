@@ -30,7 +30,7 @@ bash /path/to/project/.agents/skills/fiji-full-story-development/scripts/fiji-in
 	--frozen
 ```
 
-Installation deploys FIJI agents, prompts, and complete skills; configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`; prepares `_plans/fiji-work-items/`; validates ownership; and runs `apm audit --ci`. FIJI reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file.
+Installation deploys FIJI prompts and complete skills; configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`; prepares `_plans/fiji-work-items/`; validates ownership; and runs `apm audit --ci`. FIJI reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file. There are no FIJI-owned custom agent personas: the built-in general-purpose agent mode runs the orchestrator skill and spawns subagents per phase as needed.
 
 The wrapper refuses to install while a legacy `_fiji/` fallback snapshot exists. Remove the fallback installation first so APM becomes the sole owner of deployed FIJI artifacts.
 
@@ -60,7 +60,7 @@ bash test/test-apm-install.sh
 
 `test/test-projection.sh` covers the migration fallback. `test/test-apm-install.sh` covers the primary APM install, frozen replay, drift repair, project-policy preservation, MCP scope, audit, and uninstall.
 
-FIJI agents and skills are independently maintained. Conceptual or substantial BMAD influences are recorded per artifact in `_config/provenance.tsv`, with the applicable upstream notice retained under `LICENSES/`.
+FIJI skills are independently maintained. Conceptual or substantial BMAD influences are recorded per artifact in `_config/provenance.tsv`, with the applicable upstream notice retained under `LICENSES/`.
 
 ## License
 

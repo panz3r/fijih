@@ -44,9 +44,6 @@ while IFS="$TAB" read -r source_relative destination_relative extra || [ -n "${s
     fiji_die "unsupported projection destination: $destination_relative"
   [ -f "$FIJI_ROOT/$source_relative" ] || fiji_die "projection source is missing: $source_relative"
   case "$source_relative" in
-    core/agents/*.agent.md)
-      fiji_validate_frontmatter "$FIJI_ROOT/$source_relative" agent
-      ;;
     core/skills/*/SKILL.md)
       fiji_validate_frontmatter "$FIJI_ROOT/$source_relative" skill
       skill_relative=${source_relative#core/skills/}
@@ -68,18 +65,21 @@ done < "$MANIFEST"
 if [ -d "$FIJI_ROOT/.apm/skills/fiji-full-story-development" ]; then
   CONTRACT_ROOT="$FIJI_ROOT/.apm/skills/fiji-full-story-development"
   SKILLS_ROOT="$FIJI_ROOT/.apm/skills"
-  ORCHESTRATOR="$FIJI_ROOT/.apm/agents/fiji-orchestrator.agent.md"
+  ORCHESTRATOR_PROMPT="$FIJI_ROOT/.apm/prompts/fiji-full-story-development.prompt.md"
 else
   CONTRACT_ROOT="$FIJI_ROOT/core/workflows/full-story-development"
   SKILLS_ROOT="$FIJI_ROOT/core/skills"
-  ORCHESTRATOR="$FIJI_ROOT/core/agents/fiji-orchestrator.agent.md"
+  ORCHESTRATOR_PROMPT="$FIJI_ROOT/core/prompts/fiji-full-story-development.prompt.md"
 fi
 
 grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver-change skill lacks Jira Mutation Allowlist"
 
-grep -F 'tools: [read, search, agent]' "$ORCHESTRATOR" >/dev/null || \
-  fiji_die "FIJI orchestrator must retain its read-only tool boundary"
+[ -s "$SKILLS_ROOT/fiji-verify-evidence/SKILL.md" ] || \
+  fiji_die "fiji-verify-evidence skill is missing"
+
+grep -F 'agent: agent' "$ORCHESTRATOR_PROMPT" >/dev/null || \
+  fiji_die "FIJI orchestrator prompt must run in the generic built-in agent mode"
 grep -F 'evidence.tool_availability' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "full-story lifecycle lacks capability preflight evidence"

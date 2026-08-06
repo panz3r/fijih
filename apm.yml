@@ -7,7 +7,6 @@ targets:
   - copilot
 type: hybrid
 includes:
-  - .apm/agents/
   - .apm/skills/
   - .apm/prompts/
 dependencies:

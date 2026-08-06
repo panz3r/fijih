@@ -26,6 +26,6 @@ No other Jira field may be written by any phase.
 
 Marker: `FIJI-ARCHIVE:<work-item-id>:<workflow-version>`. The comment includes implementation outcome, validation, durable links, follow-ups, leftovers, residual risks, and remaining operational or documentation work. Empty categories state `None identified`.
 
-Any failed or ambiguous Jira or GitHub mutation is `blocked`. Never duplicate the archival comment, delete before archival verifies, implement product changes, or mark ready on pre-cleanup evidence.
+Any failed or ambiguous Jira or GitHub mutation is `blocked`. Never duplicate the archival comment, delete before archival verifies, implement product changes, decide the quality gate, or mark ready on pre-cleanup evidence.
 
 Return `fiji/phase-result/v1` for the completed subphase. Put Jira comment and PR IDs and URLs under `evidence`, commits under `artifacts.commits`, and use `next_recommended_phase` for the next valid subphase.

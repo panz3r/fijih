@@ -1,19 +1,19 @@
 # Full Story Lifecycle
 
-| Phase | Owning agent | Success transition | Default checkpoint |
+| Phase | Owning skill | Success transition | Default checkpoint |
 |---|---|---|---|
-| Preflight | FIJI Orchestrator | `preflight-complete` | Automatic unless blocked |
-| Source reconciliation | FIJI Work Item Author | `source-reconciled` | On risk |
-| Draft | FIJI Work Item Author | `draft-complete` | Required approval |
-| Implementation | FIJI Developer | `implementation-complete` | Required approval |
-| Quality review | FIJI Quality Advisor | `quality-reviewed` | Required approval |
-| Targeted remediation | FIJI Developer | `remediation-complete` | On risk |
-| Finalization | FIJI Developer | `finalization-complete` | Automatic |
-| Delivery | FIJI Delivery Manager | `delivery-complete` | Automatic |
-| Review remediation | FIJI Reviewer | `review-remediation-complete` | On risk |
-| Jira archival | FIJI Delivery Manager | `jira-archived` | Automatic |
-| Work-item cleanup | FIJI Delivery Manager | `work-item-cleaned` | Automatic |
-| Ready transition | FIJI Delivery Manager | `ready` | Required approval |
+| Preflight | `fiji-full-story-development` | `preflight-complete` | Automatic unless blocked |
+| Source reconciliation | `fiji-reconcile-source` | `source-reconciled` | On risk |
+| Draft | `fiji-draft-work-item` | `draft-complete` | Required approval |
+| Implementation | `fiji-implement-work-item` | `implementation-complete` | Required approval |
+| Quality review | `fiji-quality-review` | `quality-reviewed` | Required approval |
+| Targeted remediation | `fiji-implement-work-item` | `remediation-complete` | On risk |
+| Finalization | `fiji-finalize-work-item` | `finalization-complete` | Automatic |
+| Delivery | `fiji-deliver-change` | `delivery-complete` | Automatic |
+| Review remediation | `fiji-address-pr-review` | `review-remediation-complete` | On risk |
+| Jira archival | `fiji-deliver-change` | `jira-archived` | Automatic |
+| Work-item cleanup | `fiji-deliver-change` | `work-item-cleaned` | Automatic |
+| Ready transition | `fiji-deliver-change` | `ready` | Required approval |
 
 ## Transition Rules
 

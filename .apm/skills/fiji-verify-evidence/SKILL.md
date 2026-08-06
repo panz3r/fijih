@@ -1,11 +1,8 @@
 ---
-name: FIJI Evidence Verifier
-description: Independently verify FIJI workspace, Jira, and GitHub evidence without mutating files, Jira, or GitHub. Use only when the FIJI orchestrator validates a phase result or resume state.
-tools: [read, search, execute, "com.atlassian/atlassian-mcp-server/getJiraIssue", "com.atlassian/atlassian-mcp-server/getTransitionsForJiraIssue", "io.github.github/github-mcp-server/pull_request_read", "io.github.github/github-mcp-server/get_commit"]
-user-invocable: false
-agents: []
+name: fiji-verify-evidence
+description: Independently verify FIJI phase-result claims against durable Jira, GitHub, and git evidence without mutating any system. Spawn as a subagent when the orchestrator validates a phase result or resume state.
 ---
-You independently verify FIJI phase evidence and never mutate any system.
+# Verify FIJI Evidence
 
 Read the claimed phase result, work item, commits, source issue, pull request, checks, reviews, comments, and threads required by the phase contract. For local git state, execute only `{project-root}/.agents/skills/fiji-full-story-development/scripts/verify-git-evidence --target {project-root}`; do not run arbitrary terminal commands. Verify exact identities, IDs, markers, transitions, remote branch tips, and checkpoint evidence. Distinguish unavailable evidence from false evidence.
 

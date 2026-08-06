@@ -21,6 +21,6 @@ For each task in order:
 7. Update task state, File List, Implementation Record, Validation Evidence, and Change Log.
 8. Commit the logical code/test unit with its work-item evidence.
 
-Stop as `blocked` when requirements conflict, a required dependency needs approval, validation cannot run, or repeated local repair does not converge. Do not mark incomplete or unverified work complete.
+Stop as `blocked` when requirements conflict, a required dependency needs approval, validation cannot run, or repeated local repair does not converge. Do not mark incomplete or unverified work complete, approve your own quality gate, create or ready the pull request, resolve unrelated review findings, or broaden scope without an explicit work-item decision.
 
 Return `fiji/phase-result/v1` with changed files, all commit SHAs, validation outcomes, residual risks, and next recommended phase `quality-review` only when every task and criterion is satisfied.

@@ -2,7 +2,7 @@
 
 Every phase invocation must include:
 
-- The owning agent's companion phase skill to follow.
+- The phase's owning skill, given to the spawned subagent as its complete instructions.
 - Work-item path and source identity.
 - Current lifecycle state and accepted `from` states.
 - Expected success and blocked transitions.
@@ -25,17 +25,17 @@ Every phase result must contain:
 
 ## Orchestrator Verification
 
-The orchestrator delegates Jira- and GitHub-backed claim checks to FIJI Evidence Verifier, then checks:
+The orchestrator delegates Jira- and GitHub-backed claim checks to a subagent running `fiji-verify-evidence`, then checks:
 
-1. The owning FIJI agent performed the phase.
+1. A subagent running the phase's owning skill performed the phase.
 2. The starting state allowed the claimed transition.
-3. Mutations stayed within the phase allowlist.
+3. Mutations stayed within the phase's described scope.
 4. Required files, commits, Jira/GitHub IDs, comments, checks, and review state exist.
 5. Required validation passed or is explicitly blocking.
 6. Work-item evidence matches durable state.
 7. Project checkpoint and risk-escalation policy are satisfied.
 8. Every Jira/GitHub/Figma tool used by the phase was present in the Preflight tool-availability evidence.
 
-The verifier has named read-only Jira and GitHub operations only. If a required read capability is unavailable, verification is unavailable and the transition blocks; FIJI never grants a generic mutating namespace to the verifier.
+The verifier only performs read-only Jira and GitHub operations. If a required read capability is unavailable, verification is unavailable and the transition blocks; FIJI never grants a generic mutating namespace to the verifier.
 
 Invocation failure may be retried once with the error. A malformed result or failed verification is not automatically retried; it blocks or returns to the same owning phase for a targeted repair. Quality fix/re-review loops default to two rounds.

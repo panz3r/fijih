@@ -35,30 +35,24 @@ git -C "$CONSUMER" init -q
 assert_file "$CONSUMER/_fiji/VERSION"
 assert_file "$CONSUMER/_fiji/LICENSE"
 assert_file "$CONSUMER/_fiji/LICENSES/BMAD-METHOD-MIT.txt"
-assert_file "$CONSUMER/.github/agents/fiji-diagnostic.agent.md"
-assert_file "$CONSUMER/.github/agents/fiji-orchestrator.agent.md"
-assert_file "$CONSUMER/.github/agents/fiji-evidence-verifier.agent.md"
-assert_file "$CONSUMER/.github/agents/fiji-developer.agent.md"
 assert_file "$CONSUMER/.agents/skills/fiji-diagnostic/SKILL.md"
 assert_file "$CONSUMER/.agents/skills/fiji-draft-work-item/SKILL.md"
 assert_file "$CONSUMER/.agents/skills/fiji-deliver-change/SKILL.md"
 assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md"
+assert_file "$CONSUMER/.agents/skills/fiji-verify-evidence/SKILL.md"
 assert_file "$CONSUMER/.github/prompts/fiji-diagnostic.prompt.md"
 assert_file "$CONSUMER/.github/prompts/fiji-full-story-development.prompt.md"
 assert_file "$CONSUMER/_fiji/core/workflows/full-story-development/references/lifecycle.md"
 assert_file "$CONSUMER/_fiji/core/workflows/full-story-development/references/resume.md"
 assert_file "$CONSUMER/_fiji/core/workflows/full-story-development/references/phase-contract.md"
 
-grep -F '# FIJI-GENERATED source=' "$CONSUMER/.github/agents/fiji-diagnostic.agent.md" >/dev/null || \
+grep -F '# FIJI-GENERATED source=' "$CONSUMER/.agents/skills/fiji-diagnostic/SKILL.md" >/dev/null || \
   fail "generated marker is missing"
-grep -F 'tools: [read, search, agent]' "$CONSUMER/.github/agents/fiji-orchestrator.agent.md" >/dev/null || \
-  fail "orchestrator tool boundary changed"
-grep -F 'com.atlassian/atlassian-mcp-server/getJiraIssue' "$CONSUMER/.github/agents/fiji-evidence-verifier.agent.md" >/dev/null || \
-  fail "evidence verifier lacks read-only Jira access"
-if grep -E 'editJiraIssue|transitionJiraIssue|create_pull_request|update_pull_request' \
-  "$CONSUMER/.github/agents/fiji-evidence-verifier.agent.md" >/dev/null; then
-  fail "evidence verifier declares a mutating provider tool"
-fi
+grep -F 'agent: agent' "$CONSUMER/.github/prompts/fiji-full-story-development.prompt.md" >/dev/null || \
+  fail "orchestrator prompt no longer runs in the generic built-in agent mode"
+grep -F 'Do not edit files, execute any command except the installed read-only git verifier, call mutating Jira or GitHub operations' \
+  "$CONSUMER/.agents/skills/fiji-verify-evidence/SKILL.md" >/dev/null || \
+  fail "verify-evidence skill lacks its no-mutation boundary"
 grep -F $'worktree_clean\tfalse' "$TEMPORARY_ROOT/git-evidence.tsv" >/dev/null || \
   fail "read-only git verifier did not report the uncommitted installation state"
 grep -F 'fiji/phase-result/v1' "$CONSUMER/.agents/skills/fiji-deliver-change/SKILL.md" >/dev/null || \
@@ -74,9 +68,6 @@ grep -F 'Expected absence after verified cleanup always takes precedence' \
   fail "installed resume protocol lacks cleanup precedence"
 
 assert_ignored '_fiji/VERSION'
-assert_ignored '.github/agents/fiji-diagnostic.agent.md'
-assert_ignored '.github/agents/fiji-orchestrator.agent.md'
-assert_ignored '.github/agents/fiji-evidence-verifier.agent.md'
 assert_ignored '.agents/skills/fiji-diagnostic/SKILL.md'
 assert_ignored '.agents/skills/fiji-draft-work-item/SKILL.md'
 assert_ignored '.agents/skills/fiji-full-story-development/SKILL.md'
@@ -90,11 +81,11 @@ assert_ignored '_plans/fiji-work-items/example.tmp'
 
 /bin/bash "$CONSUMER/_fiji/tools/project" --target "$CONSUMER"
 
-[ "$(grep -c '^# BEGIN FIJI MANAGED$' "$CONSUMER/.github/agents/.gitignore")" -eq 1 ] || \
+[ "$(grep -c '^# BEGIN FIJI MANAGED$' "$CONSUMER/.agents/skills/.gitignore")" -eq 1 ] || \
   fail "managed ignore block is not idempotent"
 
 /bin/bash "$CONSUMER/_fiji/tools/verify-projections" --target "$CONSUMER"
-printf '\nTampered\n' >> "$CONSUMER/.github/agents/fiji-diagnostic.agent.md"
+printf '\nTampered\n' >> "$CONSUMER/.agents/skills/fiji-diagnostic/SKILL.md"
 if /bin/bash "$CONSUMER/_fiji/tools/verify-projections" --target "$CONSUMER" >/dev/null 2>&1; then
   fail "tampered projection passed verification"
 fi

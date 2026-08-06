@@ -23,7 +23,6 @@ fiji_assert_safe_relative_path() {
 
 fiji_projection_destination_is_allowed() {
   case "$1" in
-    .github/agents/fiji-*.agent.md) return 0 ;;
     .github/prompts/fiji-*.prompt.md) return 0 ;;
     .agents/skills/fiji-*/SKILL.md) return 0 ;;
     *) return 1 ;;
@@ -174,13 +173,8 @@ fiji_validate_frontmatter() {
     fiji_frontmatter_value "$file" "$key" >/dev/null || fiji_die "$kind frontmatter lacks $key: $file"
   done
   case "$kind" in
-    agent)
-      fiji_frontmatter_value "$file" tools >/dev/null || fiji_die "agent frontmatter lacks tools: $file"
-      fiji_frontmatter_value "$file" user-invocable >/dev/null || fiji_die "agent frontmatter lacks user-invocable: $file"
-      ;;
     prompt)
       fiji_frontmatter_value "$file" agent >/dev/null || fiji_die "prompt frontmatter lacks agent: $file"
-      fiji_frontmatter_value "$file" tools >/dev/null || fiji_die "prompt frontmatter lacks tools: $file"
       ;;
     skill) ;;
     *) fiji_die "unknown frontmatter kind: $kind" ;;

@@ -58,7 +58,6 @@ done < "$MANIFEST"
 mkdir -p "$TARGET/_plans/fiji-work-items"
 fiji_write_managed_ignore_block "$TARGET/_plans/fiji-work-items/.gitignore" '*.tmp' '.cache/' '.drafts/'
 fiji_write_managed_ignore_block "$TARGET/.agents/skills/.gitignore" '/fiji-*/'
-fiji_write_managed_ignore_block "$TARGET/.github/agents/.gitignore" '/fiji-*.agent.md'
 fiji_write_managed_ignore_block "$TARGET/.github/prompts/.gitignore" '/fiji-*.prompt.md'
 
 printf 'Projected FIJI %s into %s\n' "$FIJI_VERSION" "$TARGET"
