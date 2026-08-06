@@ -8,7 +8,216 @@ command -v apm >/dev/null 2>&1 || {
   exit 1
 }
 
-/bin/bash "$ROOT/tools/validate"
+fiji_die() {
+  printf 'fiji: %s\n' "$*" >&2
+  exit 1
+}
+
+fiji_require_command() {
+  command -v "$1" >/dev/null 2>&1 || fiji_die "required command not found: $1"
+}
+
+fiji_read_version() {
+  local root=$1
+  [ -s "$root/VERSION" ] || fiji_die "VERSION is missing or empty under $root"
+  IFS= read -r FIJI_VERSION < "$root/VERSION"
+  [ -n "$FIJI_VERSION" ] || fiji_die "VERSION must not be empty"
+}
+
+fiji_frontmatter_value() {
+  local file=$1
+  local requested=$2
+  local line key value opened closed
+  opened=0
+  closed=0
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ "$opened" -eq 0 ]; then
+      [ "$line" = "---" ] || return 1
+      opened=1
+      continue
+    fi
+    if [ "$line" = "---" ]; then
+      closed=1
+      break
+    fi
+    case "$line" in
+      ''|'#'*) continue ;;
+      ' '*|$'\t'*) continue ;;
+    esac
+    key=${line%%:*}
+    if [ "$key" = "$requested" ]; then
+      value=${line#*:}
+      while [ "${value# }" != "$value" ]; do value=${value# }; done
+      case "$value" in
+        \"*\") value=${value#\"}; value=${value%\"} ;;
+        \'*\') value=${value#\'}; value=${value%\'} ;;
+      esac
+      printf '%s\n' "$value"
+      return 0
+    fi
+  done < "$file"
+
+  [ "$closed" -eq 1 ] || return 1
+  return 1
+}
+
+fiji_validate_frontmatter() {
+  local file=$1
+  local kind=$2
+  local line key opened closed seen
+  opened=0
+  closed=0
+  seen=' '
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ "$opened" -eq 0 ]; then
+      [ "$line" = "---" ] || fiji_die "frontmatter must start on line one: $file"
+      opened=1
+      continue
+    fi
+    if [ "$line" = "---" ]; then
+      closed=1
+      break
+    fi
+    case "$line" in
+      ''|'#'*) continue ;;
+      ' '*|$'\t'*) continue ;;
+      *:*) key=${line%%:*} ;;
+      *) fiji_die "unsupported multiline frontmatter in $file: $line" ;;
+    esac
+    case "$key" in
+      name|description|tools|user-invocable|disable-model-invocation|agents|model|argument-hint|agent|input) ;;
+      *) fiji_die "unsupported $kind frontmatter key in $file: $key" ;;
+    esac
+    case "$seen" in
+      *" $key "*) fiji_die "duplicate frontmatter key in $file: $key" ;;
+    esac
+    seen="$seen$key "
+  done < "$file"
+
+  [ "$closed" -eq 1 ] || fiji_die "frontmatter is not closed: $file"
+  for key in name description; do
+    fiji_frontmatter_value "$file" "$key" >/dev/null || fiji_die "$kind frontmatter lacks $key: $file"
+  done
+  case "$kind" in
+    prompt)
+      fiji_frontmatter_value "$file" agent >/dev/null || fiji_die "prompt frontmatter lacks agent: $file"
+      ;;
+    skill) ;;
+    *) fiji_die "unknown frontmatter kind: $kind" ;;
+  esac
+}
+
+fiji_validate_phase_result_fixture() {
+  local file=$1
+  local line rest key seen
+  seen=' '
+  [ -s "$file" ] || fiji_die "phase-result fixture is missing or empty: $file"
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      '  "'*)
+        rest=${line#  \"}
+        key=${rest%%\"*}
+        case "$key" in
+          schema|phase|outcome|transition|summary|artifacts|validations|risks|evidence|next_recommended_phase) ;;
+          *) fiji_die "unknown top-level phase-result key in $file: $key" ;;
+        esac
+        case "$seen" in
+          *" $key "*) fiji_die "duplicate top-level phase-result key in $file: $key" ;;
+        esac
+        seen="$seen$key "
+        ;;
+    esac
+  done < "$file"
+
+  for key in schema phase outcome transition summary artifacts validations risks evidence next_recommended_phase; do
+    case "$seen" in
+      *" $key "*) ;;
+      *) fiji_die "phase-result fixture lacks top-level key in $file: $key" ;;
+    esac
+  done
+  grep -F '"schema": "fiji/phase-result/v1"' "$file" >/dev/null || \
+    fiji_die "phase-result fixture has the wrong schema: $file"
+}
+
+fiji_require_command grep
+fiji_read_version "$ROOT"
+
+[ -s "$ROOT/LICENSE" ] || fiji_die "FIJI LICENSE is missing or empty"
+grep -F 'MIT License' "$ROOT/LICENSE" >/dev/null || fiji_die "FIJI LICENSE is not MIT"
+
+SKILLS_ROOT="$ROOT/.apm/skills"
+PROMPTS_ROOT="$ROOT/.apm/prompts"
+CONTRACT_ROOT="$SKILLS_ROOT/fiji-full-story-development"
+ORCHESTRATOR_PROMPT="$PROMPTS_ROOT/fiji-full-story-development.prompt.md"
+
+entries=0
+for skill_dir in "$SKILLS_ROOT"/*/; do
+  skill_file="${skill_dir}SKILL.md"
+  [ -f "$skill_file" ] || fiji_die "skill directory lacks SKILL.md: $skill_dir"
+  fiji_validate_frontmatter "$skill_file" skill
+  expected_skill_name=$(basename "$skill_dir")
+  actual_skill_name=$(fiji_frontmatter_value "$skill_file" name)
+  [ "$actual_skill_name" = "$expected_skill_name" ] || \
+    fiji_die "skill name does not match its folder: $skill_file"
+  entries=$((entries + 1))
+done
+[ "$entries" -gt 0 ] || fiji_die "no skills found under $SKILLS_ROOT"
+
+for prompt_file in "$PROMPTS_ROOT"/*.prompt.md; do
+  [ -f "$prompt_file" ] || fiji_die "no prompts found under $PROMPTS_ROOT"
+  fiji_validate_frontmatter "$prompt_file" prompt
+  entries=$((entries + 1))
+done
+
+grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver-change skill lacks Jira Mutation Allowlist"
+
+[ -s "$SKILLS_ROOT/fiji-verify-evidence/SKILL.md" ] || \
+  fiji_die "fiji-verify-evidence skill is missing"
+
+grep -F 'agent: agent' "$ORCHESTRATOR_PROMPT" >/dev/null || \
+  fiji_die "FIJI orchestrator prompt must run in the generic built-in agent mode"
+grep -F 'evidence.tool_availability' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "full-story lifecycle lacks capability preflight evidence"
+grep -F 'Expected absence after verified cleanup always takes precedence' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol lacks cleanup precedence"
+
+for skill in \
+  fiji-draft-work-item \
+  fiji-reconcile-source \
+  fiji-implement-work-item \
+  fiji-quality-review \
+  fiji-finalize-work-item \
+  fiji-deliver-change \
+  fiji-address-pr-review
+do
+  grep -F 'fiji/phase-result/v1' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill lacks the FIJI result contract: $skill"
+done
+
+fiji_validate_phase_result_fixture "$ROOT/test/fixtures/phase-results/success.json"
+
+WORK_ITEM_FIXTURE="$ROOT/test/fixtures/work-items/active.md"
+[ -s "$WORK_ITEM_FIXTURE" ] || fiji_die "active work-item fixture is missing"
+for required_line in \
+  'schema: fiji/work-item/v1' \
+  'workflow: fiji/full-story-development/v1' \
+  '  status: active' \
+  '  phase: implementation' \
+  '  jira_archive_comment_id: null' \
+  '## Acceptance Criteria' \
+  '## Validation Evidence' \
+  '## Quality Gate' \
+  '## Review Record'
+do
+  grep -F "$required_line" "$WORK_ITEM_FIXTURE" >/dev/null || \
+    fiji_die "active work-item fixture lacks required contract content: $required_line"
+done
 
 for script in \
   "$ROOT/.apm/skills/fiji-verify-evidence/scripts/verify-git-evidence" \
@@ -18,4 +227,4 @@ do
   /bin/bash -n "$script"
 done
 
-printf 'Validated FIJI source and APM package\n'
+printf 'Validated FIJI source %s (%s primitives)\n' "$FIJI_VERSION" "$entries"
