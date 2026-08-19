@@ -2,7 +2,7 @@
 
 | Phase | Owning skill | Success transition | Default checkpoint |
 |---|---|---|---|
-| Preflight | `fiji-full-story-development` | `preflight-complete` | Automatic unless blocked |
+| Preflight | `fiji-orchestrate-development` | `preflight-complete` | Automatic unless blocked |
 | Source reconciliation | `fiji-reconcile-source` | `source-reconciled` | On risk |
 | Draft | `fiji-draft-work-item` | `draft-complete` | Required approval |
 | Implementation | `fiji-implement-work-item` | `implementation-complete` | Required approval |
@@ -24,7 +24,7 @@
 - Delivery must request GitHub review before Review remediation.
 - Jira archival requires final implementation or review-remediation evidence plus the original issue identity; it results in either a verified archive comment or an explicit recorded decision that no comment is needed because nothing significant is deferred.
 - Cleanup requires the Jira archival decision to be recorded: either a verified Jira archive comment ID and exact archive marker, or an explicit no-archival-needed rationale in the Change Log.
-- Ready transition uses post-cleanup checks, approvals, threads, branch state, and reviewer evidence.
+- Ready transition uses post-cleanup checks, approvals, threads, branch state, and reviewer evidence. FIJI marks the pull request ready but never writes Jira status here; the observed Jira status is informational evidence only.
 - Any missing or contradictory required evidence transitions to `blocked`, not success.
 
 ## Capability Preflight

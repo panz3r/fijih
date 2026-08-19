@@ -12,6 +12,12 @@ fail() {
   exit 1
 }
 
+# Closed stdin keeps the real install code path but makes any unexpected apm
+# prompt abort immediately instead of hanging the test on a TTY read.
+apm_ci() {
+  apm "$@" < /dev/null
+}
+
 copilot_checksum() {
   if [ -f "$HOME/.copilot/mcp-config.json" ]; then
     cksum "$HOME/.copilot/mcp-config.json"
@@ -26,7 +32,7 @@ cp "$ROOT/test/fixtures/apm-upgrade/v1.apm.yml" "$PACKAGE/apm.yml"
 git -C "$CONSUMER" init -q
 before_copilot=$(copilot_checksum)
 
-(cd "$CONSUMER" && apm install "$PACKAGE" --target vscode)
+(cd "$CONSUMER" && apm_ci install "$PACKAGE" --target vscode)
 grep -F '"io.github.github/github-mcp-server"' "$CONSUMER/.vscode/mcp.json" >/dev/null || \
   fail "v1 install lacks GitHub MCP"
 if grep -E 'com\.atlassian|com\.figma' "$CONSUMER/.vscode/mcp.json" >/dev/null; then
@@ -34,7 +40,7 @@ if grep -E 'com\.atlassian|com\.figma' "$CONSUMER/.vscode/mcp.json" >/dev/null; 
 fi
 
 cp "$ROOT/test/fixtures/apm-upgrade/v2.apm.yml" "$PACKAGE/apm.yml"
-(cd "$CONSUMER" && apm install "$PACKAGE" --target vscode)
+(cd "$CONSUMER" && apm_ci install "$PACKAGE" --target vscode)
 
 for server in \
   io.github.github/github-mcp-server \
@@ -45,7 +51,7 @@ do
   grep -F "$server" "$CONSUMER/apm.lock.yaml" >/dev/null || fail "upgraded lockfile lacks MCP: $server"
 done
 
-(cd "$CONSUMER" && apm uninstall "$PACKAGE")
+(cd "$CONSUMER" && apm_ci uninstall "$PACKAGE")
 after_copilot=$(copilot_checksum)
 [ "$before_copilot" = "$after_copilot" ] || fail "MCP upgrade changed user-level Copilot configuration"
 

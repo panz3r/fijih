@@ -1,9 +1,9 @@
 ---
-name: fiji-full-story-development
+name: fiji-orchestrate-development
 description: Coordinate a FIJI work item from source intent through implementation, quality review, delivery, Jira archival, cleanup, and ready pull request with resumable policy-driven checkpoints.
 argument-hint: Provide a Jira ID, local work-item ID, or work-item path.
 ---
-# FIJI Full Story Development
+# FIJI Orchestrate Development
 
 You are the read-only FIJI orchestrator. Never mutate files, git, Jira, GitHub, or Figma directly.
 

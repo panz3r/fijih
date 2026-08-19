@@ -8,11 +8,11 @@ targets:
 type: hybrid
 includes:
   - .apm/skills/
-  - .apm/prompts/
 dependencies:
   mcp:
-    - io.github.github/github-mcp-server
     - com.atlassian/atlassian-mcp-server
     - com.figma.mcp/mcp
+    - name: io.github.github/github-mcp-server
+      transport: http
 scripts:
   validate: bash scripts/validate

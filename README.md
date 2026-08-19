@@ -29,7 +29,7 @@ Frozen replay uses the consumer's committed `apm.lock.yaml`:
 apm install --frozen --target vscode
 ```
 
-Installation deploys FIJI prompts and complete skills and configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`. FIJI reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file. There are no FIJI-owned custom agent personas: the built-in general-purpose agent mode runs the orchestrator skill and spawns subagents per phase as needed.
+Installation deploys FIJI's complete skill bundles and configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`. FIJI ships no prompt or custom agent files: the built-in general-purpose agent mode runs the `fiji-orchestrate-development` skill and spawns subagents per phase as needed. FIJI reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file.
 
 ## Upgrade And Uninstall
 

@@ -7,9 +7,8 @@ targets:
   - copilot
 type: hybrid
 includes:
-  - .apm/agents/
   - .apm/skills/
-  - .apm/prompts/
 dependencies:
   mcp:
-    - io.github.github/github-mcp-server
+    - name: io.github.github/github-mcp-server
+      transport: http

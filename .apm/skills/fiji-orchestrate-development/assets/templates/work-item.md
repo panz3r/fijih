@@ -1,7 +1,7 @@
 ---
 schema: fiji/work-item/v1
 id: WORK-ITEM-ID
-workflow: fiji/full-story-development/v1
+workflow: fiji/orchestrate-development/v1
 source:
   provider: jira
   key: WORK-ITEM-ID

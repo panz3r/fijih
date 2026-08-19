@@ -64,7 +64,6 @@ fiji_frontmatter_value() {
 
 fiji_validate_frontmatter() {
   local file=$1
-  local kind=$2
   local line key opened closed seen
   opened=0
   closed=0
@@ -87,8 +86,8 @@ fiji_validate_frontmatter() {
       *) fiji_die "unsupported multiline frontmatter in $file: $line" ;;
     esac
     case "$key" in
-      name|description|tools|user-invocable|disable-model-invocation|agents|model|argument-hint|agent|input) ;;
-      *) fiji_die "unsupported $kind frontmatter key in $file: $key" ;;
+      name|description|tools|user-invocable|disable-model-invocation|agents|model|argument-hint) ;;
+      *) fiji_die "unsupported skill frontmatter key in $file: $key" ;;
     esac
     case "$seen" in
       *" $key "*) fiji_die "duplicate frontmatter key in $file: $key" ;;
@@ -98,15 +97,8 @@ fiji_validate_frontmatter() {
 
   [ "$closed" -eq 1 ] || fiji_die "frontmatter is not closed: $file"
   for key in name description; do
-    fiji_frontmatter_value "$file" "$key" >/dev/null || fiji_die "$kind frontmatter lacks $key: $file"
+    fiji_frontmatter_value "$file" "$key" >/dev/null || fiji_die "skill frontmatter lacks $key: $file"
   done
-  case "$kind" in
-    prompt)
-      fiji_frontmatter_value "$file" agent >/dev/null || fiji_die "prompt frontmatter lacks agent: $file"
-      ;;
-    skill) ;;
-    *) fiji_die "unknown frontmatter kind: $kind" ;;
-  esac
 }
 
 fiji_validate_phase_result_fixture() {
@@ -149,15 +141,13 @@ fiji_read_version "$ROOT"
 grep -F 'MIT License' "$ROOT/LICENSE" >/dev/null || fiji_die "FIJI LICENSE is not MIT"
 
 SKILLS_ROOT="$ROOT/.apm/skills"
-PROMPTS_ROOT="$ROOT/.apm/prompts"
-CONTRACT_ROOT="$SKILLS_ROOT/fiji-full-story-development"
-ORCHESTRATOR_PROMPT="$PROMPTS_ROOT/fiji-full-story-development.prompt.md"
+CONTRACT_ROOT="$SKILLS_ROOT/fiji-orchestrate-development"
 
 entries=0
 for skill_dir in "$SKILLS_ROOT"/*/; do
   skill_file="${skill_dir}SKILL.md"
   [ -f "$skill_file" ] || fiji_die "skill directory lacks SKILL.md: $skill_dir"
-  fiji_validate_frontmatter "$skill_file" skill
+  fiji_validate_frontmatter "$skill_file"
   expected_skill_name=$(basename "$skill_dir")
   actual_skill_name=$(fiji_frontmatter_value "$skill_file" name)
   [ "$actual_skill_name" = "$expected_skill_name" ] || \
@@ -166,23 +156,15 @@ for skill_dir in "$SKILLS_ROOT"/*/; do
 done
 [ "$entries" -gt 0 ] || fiji_die "no skills found under $SKILLS_ROOT"
 
-for prompt_file in "$PROMPTS_ROOT"/*.prompt.md; do
-  [ -f "$prompt_file" ] || fiji_die "no prompts found under $PROMPTS_ROOT"
-  fiji_validate_frontmatter "$prompt_file" prompt
-  entries=$((entries + 1))
-done
-
 grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver-change skill lacks Jira Mutation Allowlist"
 
 [ -s "$SKILLS_ROOT/fiji-verify-evidence/SKILL.md" ] || \
   fiji_die "fiji-verify-evidence skill is missing"
 
-grep -F 'agent: agent' "$ORCHESTRATOR_PROMPT" >/dev/null || \
-  fiji_die "FIJI orchestrator prompt must run in the generic built-in agent mode"
 grep -F 'evidence.tool_availability' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "full-story lifecycle lacks capability preflight evidence"
+  fiji_die "lifecycle reference lacks capability preflight evidence"
 grep -F 'Expected absence after verified cleanup always takes precedence' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks cleanup precedence"
@@ -206,7 +188,7 @@ WORK_ITEM_FIXTURE="$ROOT/test/fixtures/work-items/active.md"
 [ -s "$WORK_ITEM_FIXTURE" ] || fiji_die "active work-item fixture is missing"
 for required_line in \
   'schema: fiji/work-item/v1' \
-  'workflow: fiji/full-story-development/v1' \
+  'workflow: fiji/orchestrate-development/v1' \
   '  status: active' \
   '  phase: implementation' \
   '  jira_archive_comment_id: null' \
@@ -227,4 +209,4 @@ do
   /bin/bash -n "$script"
 done
 
-printf 'Validated FIJI source %s (%s primitives)\n' "$FIJI_VERSION" "$entries"
+printf 'Validated FIJI source %s (%s skills)\n' "$FIJI_VERSION" "$entries"

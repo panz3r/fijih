@@ -16,6 +16,12 @@ assert_file() {
   [ -s "$1" ] || fail "expected file: $1"
 }
 
+# Closed stdin keeps the real install code path but makes any unexpected apm
+# prompt abort immediately instead of hanging the test on a TTY read.
+apm_ci() {
+  apm "$@" < /dev/null
+}
+
 copilot_checksum() {
   if [ -f "$HOME/.copilot/mcp-config.json" ]; then
     cksum "$HOME/.copilot/mcp-config.json"
@@ -28,17 +34,17 @@ mkdir -p "$CONSUMER"
 git -C "$CONSUMER" init -q
 before_copilot=$(copilot_checksum)
 
-(cd "$CONSUMER" && apm install "$ROOT" --target vscode)
+(cd "$CONSUMER" && apm_ci install "$ROOT" --target vscode)
 
 assert_file "$CONSUMER/apm.yml"
 assert_file "$CONSUMER/apm.lock.yaml"
 assert_file "$CONSUMER/.vscode/mcp.json"
-assert_file "$CONSUMER/.github/prompts/fiji-full-story-development.prompt.md"
-assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md"
-assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/references/lifecycle.md"
+assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/SKILL.md"
+assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/references/lifecycle.md"
 assert_file "$CONSUMER/.agents/skills/fiji-verify-evidence/SKILL.md"
 assert_file "$CONSUMER/.agents/skills/fiji-verify-evidence/scripts/verify-git-evidence"
-assert_file "$CONSUMER/.agents/skills/fiji-full-story-development/assets/licenses/FIJI-MIT.txt"
+assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/assets/licenses/FIJI-MIT.txt"
+[ ! -e "$CONSUMER/.github/prompts" ] || fail "FIJI deployed prompt files"
 grep -F 'apm_modules/' "$CONSUMER/.gitignore" >/dev/null || fail "APM cache ignore is missing"
 
 for server in \
@@ -50,22 +56,21 @@ do
 done
 
 printf '\nScratch consumer customization: preserve this line.\n' >> "$CONSUMER/AGENTS.md"
-(cd "$CONSUMER" && apm install --frozen --target vscode)
+(cd "$CONSUMER" && apm_ci install --frozen --target vscode)
 grep -F 'Scratch consumer customization: preserve this line.' "$CONSUMER/AGENTS.md" >/dev/null || \
   fail "frozen replay overwrote project-owned AGENTS.md"
 
-printf '\nTAMPERED FOR FIJI APM TEST\n' >> "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md"
-if (cd "$CONSUMER" && apm audit --ci -f json -o "$AUDIT_REPORT") >/dev/null 2>&1; then
+printf '\nTAMPERED FOR FIJI APM TEST\n' >> "$CONSUMER/.agents/skills/fiji-orchestrate-development/SKILL.md"
+if (cd "$CONSUMER" && apm_ci audit --ci -f json -o "$AUDIT_REPORT") >/dev/null 2>&1; then
   fail "APM audit accepted a tampered FIJI skill"
 fi
-(cd "$CONSUMER" && apm install --frozen --target vscode)
-grep -F 'TAMPERED FOR FIJI APM TEST' "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md" >/dev/null 2>&1 && \
+(cd "$CONSUMER" && apm_ci install --frozen --target vscode)
+grep -F 'TAMPERED FOR FIJI APM TEST' "$CONSUMER/.agents/skills/fiji-orchestrate-development/SKILL.md" >/dev/null 2>&1 && \
   fail "frozen replay did not repair the tampered skill"
-(cd "$CONSUMER" && apm audit --ci -f json -o "$AUDIT_REPORT") >/dev/null
+(cd "$CONSUMER" && apm_ci audit --ci -f json -o "$AUDIT_REPORT") >/dev/null
 
-(cd "$CONSUMER" && apm uninstall "$ROOT") >/dev/null
-[ ! -e "$CONSUMER/.github/prompts/fiji-full-story-development.prompt.md" ] || fail "uninstall kept FIJI prompt"
-[ ! -e "$CONSUMER/.agents/skills/fiji-full-story-development/SKILL.md" ] || fail "uninstall kept FIJI skill"
+(cd "$CONSUMER" && apm_ci uninstall "$ROOT") >/dev/null
+[ ! -e "$CONSUMER/.agents/skills/fiji-orchestrate-development/SKILL.md" ] || fail "uninstall kept FIJI skill"
 grep -F 'Scratch consumer customization: preserve this line.' "$CONSUMER/AGENTS.md" >/dev/null || \
   fail "uninstall removed project-owned AGENTS.md content"
 grep -F 'apm_modules/' "$CONSUMER/.gitignore" >/dev/null || fail "uninstall removed APM-owned cache ignore"
