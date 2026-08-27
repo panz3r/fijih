@@ -51,11 +51,11 @@
     "artifacts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["branch", "pull_request", "jira_archive_comment_id"],
+      "required": ["branch", "pull_request", "jira_context_comment_id"],
       "properties": {
         "branch": { "type": "string", "minLength": 1 },
         "pull_request": { "type": ["string", "null"] },
-        "jira_archive_comment_id": { "type": ["string", "null"] }
+        "jira_context_comment_id": { "type": ["string", "null"] }
       }
     }
   }

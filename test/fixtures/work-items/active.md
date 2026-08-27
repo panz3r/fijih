@@ -16,7 +16,7 @@ quality:
 artifacts:
   branch: fiji-test-1-active-fixture
   pull_request: null
-  jira_archive_comment_id: null
+  jira_context_comment_id: null
 ---
 
 # Work Item FIJI-TEST-1: Active fixture

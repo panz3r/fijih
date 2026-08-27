@@ -1,6 +1,6 @@
 ---
 name: fiji-orchestrate-development
-description: Coordinate a FIJI work item from source intent through implementation, quality review, delivery, Jira archival, cleanup, and ready pull request with resumable policy-driven checkpoints.
+description: Coordinate a FIJI work item from source intent through implementation, quality review, delivery, Jira context handoff, cleanup, and ready pull request with resumable policy-driven checkpoints.
 argument-hint: Provide a Jira ID, local work-item ID, or work-item path.
 ---
 # FIJI Orchestrate Development
@@ -32,4 +32,4 @@ A failed invocation may be retried once. Contract failures, missing evidence, so
 
 ## Output
 
-At checkpoints, report the completed phase, verified evidence, risks, and available policy-compliant decisions. At completion, report the pull request, branch, source issue, Jira archive comment ID, cleanup commit, and final verification state.
+At checkpoints, report the completed phase, verified evidence, risks, and available policy-compliant decisions. At completion, report the pull request, branch, source issue, Jira context handoff comment ID, cleanup commit, and final verification state.

@@ -191,7 +191,7 @@ for required_line in \
   'workflow: fiji/orchestrate-development/v1' \
   '  status: active' \
   '  phase: implementation' \
-  '  jira_archive_comment_id: null' \
+  '  jira_context_comment_id: null' \
   '## Acceptance Criteria' \
   '## Validation Evidence' \
   '## Quality Gate' \

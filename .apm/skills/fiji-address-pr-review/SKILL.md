@@ -11,6 +11,6 @@ description: Triage and remediate findings on an active FIJI pull request throug
 5. Run affected project validation, push, and request re-review when required.
 6. Repeat within workflow retry limits until no blocking finding remains.
 
-Do not dismiss valid findings without evidence, expand product scope, alter acceptance criteria, archive the work item, or mark the PR ready.
+Do not dismiss valid findings without evidence, expand product scope, alter acceptance criteria, hand off Jira context, or mark the PR ready.
 
 Return `fiji/phase-result/v1` with phase `review-remediation`; put finding dispositions under `evidence`, changed files and commits under `artifacts`, and unresolved risk under `risks`.

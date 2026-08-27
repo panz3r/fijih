@@ -16,7 +16,7 @@ quality:
 artifacts:
   branch: work-item-id-short-description
   pull_request: null
-  jira_archive_comment_id: null
+  jira_context_comment_id: null
 ---
 
 # Work Item WORK-ITEM-ID: Title
