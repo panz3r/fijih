@@ -16,4 +16,4 @@ description: Independently trace FIJI acceptance criteria to implementation and 
 
 Do not modify source code, tests, acceptance criteria, or delivery state.
 
-Return `fiji/phase-result/v1` with phase `qa-review`; place gate and findings under `evidence`, the work-item commit under `artifacts.commits`, and residual risk under `risks`. On `PASS` or a policy-accepted `CONCERNS`, the orchestrator chains `fiji-finalize-work-item` automatically before presenting the single Local QA review checkpoint; do not present that checkpoint yourself.
+Return `fiji/phase-result/v1` with phase `qa-review`; place gate and findings under `evidence`, the work-item commit under `artifacts.commits`, and residual risk under `risks`. On `PASS` or `CONCERNS`, the orchestrator chains `fiji-finalize-work-item` automatically before presenting the single Local QA review checkpoint; do not present that checkpoint yourself.

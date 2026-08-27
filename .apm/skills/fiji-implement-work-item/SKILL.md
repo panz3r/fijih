@@ -6,7 +6,7 @@ description: Implement or remediate an approved FIJI work item with focused test
 
 ## Entry Gate
 
-Require an approved work item and a clean or understood worktree. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for lint, type-check, and test commands per affected package. Set lifecycle phase to `implementation` (a quality-gate `FAIL` re-enters this same phase with `lifecycle.attempt` incremented, rather than a distinct remediation phase), then transition the Jira issue to whichever available status best matches active work starting (discover via `getTransitionsForJiraIssue`, matching on status name; ask once if ambiguous and reuse that choice for later phases).
+Require an approved work item and a clean or understood worktree. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for lint, type-check, and test commands per affected package. Set lifecycle phase to `implementation` (a quality-gate `FAIL` re-enters this same phase with `lifecycle.attempt` incremented, rather than a distinct remediation phase), then transition the Jira issue to whichever available status best matches active work starting (discover via `getTransitionsForJiraIssue`, matching on status name; ask once if ambiguous and reuse that choice for later phases). If `lifecycle.attempt` is greater than 1, this is a FAIL-triggered re-entry: read the work item's Quality Gate section first and treat its findings as the priority tasks for this pass, ahead of any other outstanding task in Tasks and Subtasks.
 
 ## Procedure
 

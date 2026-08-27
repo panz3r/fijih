@@ -4,7 +4,7 @@ description: Reconcile a FIJI work item's tasks, files, implementation evidence,
 ---
 # Finalize FIJI Work Item
 
-1. Require a quality gate of `PASS`, or `CONCERNS` that the quality checkpoint already accepted. A `FAIL` or undecided gate blocks.
+1. Require a quality gate of `PASS` or `CONCERNS`. This step runs automatically as part of the Local QA review stage, immediately after `fiji-quality-review` returns and before the stage's checkpoint is presented — do not wait for a prior approval, since none has happened yet. A `FAIL` or undecided gate blocks.
 2. Verify every task and acceptance criterion against committed evidence. Implementation tracks tasks as it completes them, so this is a verification pass: correct only genuine bookkeeping slips, and report any discrepancy between a checked task and its evidence under `evidence` rather than silently rewriting it. A criterion with no evidence blocks.
 3. Correct stale File List, Implementation Record, Validation Evidence, and Change Log entries. Do not touch the Review Record: pull-request review has not happened yet at this phase.
 4. Record the currently known residual risks, follow-ups, leftovers, deferred scope, and operational or documentation actions. Treat this as a first pass — `fiji-deliver-change` re-derives the final list from post-review evidence when it makes the Jira context handoff decision.

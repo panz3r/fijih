@@ -20,7 +20,7 @@ Expected absence after verified cleanup always takes precedence over restoration
 | Active Implementation | Resume Implementation from first incomplete task |
 | Implementation complete with pending approval | Present Implementation checkpoint (verify first) |
 | Local QA review with `FAIL` | Re-enter Implementation (same stage, `lifecycle.attempt` incremented) |
-| Local QA review with `PASS` or policy-accepted `CONCERNS`, finalize not yet run | Run `fiji-finalize-work-item`, then present the Local QA review checkpoint |
+| Local QA review with `PASS` or `CONCERNS`, finalize not yet run | Run `fiji-finalize-work-item`, then present the Local QA review checkpoint |
 | Local QA review checkpoint pending (finalize already complete) | Present Local QA review checkpoint (no verify) |
 | Approved Local QA review with no delivery evidence | Push and remote reviews (Delivery stage) |
 | GitHub draft pull request with pending findings | Review remediation interrupt |

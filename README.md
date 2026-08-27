@@ -2,7 +2,7 @@
 
 FIJI is an IDE-native, contract-driven harness for AI-assisted story delivery.
 
-APM 0.26.0 is the sole installer. FIJI ships no custom installation scripts, so any APM-supported target (not just VS Code/Copilot) can install it directly.
+APM 0.28.0 is the sole installer. FIJI ships no custom installation scripts, so any APM-supported target (not just VS Code/Copilot) can install it directly.
 
 ## Validate The Source
 
