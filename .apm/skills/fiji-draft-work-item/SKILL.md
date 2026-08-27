@@ -1,6 +1,6 @@
 ---
 name: fiji-draft-work-item
-description: Create an execution-ready, committed FIJI work item from a Jira issue. Use during the FIJI Draft phase.
+description: Create an execution-ready, committed FIJI work item from a Jira issue. Use during the FIJI Plan stage.
 ---
 # Draft FIJI Work Item
 
@@ -26,4 +26,4 @@ Do not implement source code or approve the draft checkpoint.
 
 ## Result
 
-Return `fiji/phase-result/v1` with phase `draft`, changed work-item path, commit SHA, validations performed, risks, and next recommended phase `implementation` only after draft approval.
+Return `fiji/phase-result/v1` with phase `plan`, changed work-item path, commit SHA, validations performed, risks, and next recommended phase `implementation` only after Plan approval.

@@ -25,7 +25,7 @@ Every phase result must contain:
 
 ## Orchestrator Verification
 
-The orchestrator delegates Jira- and GitHub-backed claim checks to a subagent running `fiji-verify-evidence`, then checks:
+The orchestrator delegates Jira- and GitHub-backed claim checks to a subagent running `fiji-verify-evidence` at most once per stage, immediately before that stage's checkpoint is presented to the user — never after every phase or subphase within a stage, and never before an `automatic` transition. The one explicit exception is the Local QA review checkpoint: `fiji-quality-review` already performs an independent adversarial review, so no verify call precedes it. An `on-risk` interrupt (Source reconciliation, Review remediation) only gets a verify pass if risk escalation converts its checkpoint to `required`; it never gets one for a checkpoint that resolves without escalating. When verify does run, the orchestrator checks:
 
 1. A subagent running the phase's owning skill performed the phase.
 2. The starting state allowed the claimed transition.

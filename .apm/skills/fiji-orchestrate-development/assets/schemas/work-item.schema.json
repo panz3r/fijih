@@ -28,17 +28,12 @@
         "phase": {
           "enum": [
             "preflight",
+            "plan",
             "source-reconciliation",
-            "draft",
             "implementation",
-            "quality-review",
-            "targeted-remediation",
-            "finalization",
+            "qa-review",
             "delivery",
-            "review-remediation",
-            "jira-archival",
-            "work-item-cleanup",
-            "ready-transition"
+            "review-remediation"
           ]
         },
         "checkpoint": { "type": ["string", "null"] },

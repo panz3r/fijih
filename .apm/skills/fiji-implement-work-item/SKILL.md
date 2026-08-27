@@ -6,7 +6,7 @@ description: Implement or remediate an approved FIJI work item with focused test
 
 ## Entry Gate
 
-Require an approved work item and a clean or understood worktree. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for lint, type-check, and test commands per affected package. Set lifecycle phase to `implementation` or `targeted-remediation`, then transition the Jira issue to whichever available status best matches active work starting (discover via `getTransitionsForJiraIssue`, matching on status name; ask once if ambiguous and reuse that choice for later phases).
+Require an approved work item and a clean or understood worktree. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for lint, type-check, and test commands per affected package. Set lifecycle phase to `implementation` (a quality-gate `FAIL` re-enters this same phase with `lifecycle.attempt` incremented, rather than a distinct remediation phase), then transition the Jira issue to whichever available status best matches active work starting (discover via `getTransitionsForJiraIssue`, matching on status name; ask once if ambiguous and reuse that choice for later phases).
 
 ## Procedure
 
@@ -24,4 +24,4 @@ For each task in order:
 
 Stop as `blocked` when requirements conflict, a required dependency needs approval, validation cannot run, or repeated local repair does not converge. Do not mark incomplete or unverified work complete, approve your own quality gate, create or ready the pull request, resolve unrelated review findings, or broaden scope without an explicit work-item decision.
 
-Return `fiji/phase-result/v1` with changed files, all commit SHAs, validation outcomes, residual risks, and next recommended phase `quality-review` only when every task and criterion is satisfied.
+Return `fiji/phase-result/v1` with phase `implementation`, changed files, all commit SHAs, validation outcomes, residual risks, and next recommended phase `qa-review` only when every task and criterion is satisfied.

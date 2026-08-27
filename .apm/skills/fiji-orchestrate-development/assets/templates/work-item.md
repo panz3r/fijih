@@ -8,8 +8,8 @@ source:
   revision: initial
 lifecycle:
   status: draft
-  phase: draft
-  checkpoint: draft-approval
+  phase: plan
+  checkpoint: plan-approval
   attempt: 1
 quality:
   gate: pending

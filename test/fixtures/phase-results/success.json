@@ -19,5 +19,5 @@
   "evidence": {
     "acceptance_criteria_verified": ["AC-1"]
   },
-  "next_recommended_phase": "quality-review"
+  "next_recommended_phase": "qa-review"
 }

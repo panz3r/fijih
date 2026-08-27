@@ -1,30 +1,37 @@
 # Full Story Lifecycle
 
-| Phase | Owning skill | Success transition | Default checkpoint |
+FIJI groups the story lifecycle into four sequential stages, each ending at exactly one checkpoint. Two on-risk interrupts can suspend the current stage without becoming stages of their own. This stage grouping (and the verify rule below) replaced an earlier 12-phase-per-story model after real shadow runs showed independent verification running after every phase — including automatic, never-shown-to-a-user phases — exhausted the AI budget for no safety benefit.
+
+| Stage | Owning skill(s) | Success transition | Default checkpoint | Verify before checkpoint |
+|---|---|---|---|---|
+| Preflight | `fiji-orchestrate-development` | `preflight-complete` | Automatic unless blocked | No |
+| Plan | `fiji-draft-work-item` | `plan-complete` | Required approval | Yes |
+| Implementation | `fiji-implement-work-item` | `implementation-complete` | Required approval | Yes |
+| Local QA review | `fiji-quality-review` then `fiji-finalize-work-item` | `qa-reviewed` | Required approval | **No** |
+| Push and remote reviews | `fiji-deliver-change` (+ `fiji-address-pr-review` interrupt) | `ready` | Required approval | Yes |
+
+| Interrupt | Owning skill | Suspends which stage | Default checkpoint |
 |---|---|---|---|
-| Preflight | `fiji-orchestrate-development` | `preflight-complete` | Automatic unless blocked |
-| Source reconciliation | `fiji-reconcile-source` | `source-reconciled` | On risk |
-| Draft | `fiji-draft-work-item` | `draft-complete` | Required approval |
-| Implementation | `fiji-implement-work-item` | `implementation-complete` | Required approval |
-| Quality review | `fiji-quality-review` | `quality-reviewed` | Required approval |
-| Targeted remediation | `fiji-implement-work-item` | `remediation-complete` | On risk |
-| Finalization | `fiji-finalize-work-item` | `finalization-complete` | Automatic |
-| Delivery | `fiji-deliver-change` | `delivery-complete` | Automatic |
-| Review remediation | `fiji-address-pr-review` | `review-remediation-complete` | On risk |
-| Jira archival | `fiji-deliver-change` | `jira-archived` | Automatic |
-| Work-item cleanup | `fiji-deliver-change` | `work-item-cleaned` | Automatic |
-| Ready transition | `fiji-deliver-change` | `ready` | Required approval |
+| Source reconciliation | `fiji-reconcile-source` | Plan or Implementation | On risk |
+| Review remediation | `fiji-address-pr-review` | Push and remote reviews | On risk |
+
+## The Verify Rule
+
+`fiji-verify-evidence` runs at most once per stage or interrupt, immediately before its checkpoint is presented to the user — never before an `automatic` transition, and never merely because a phase or subphase completed. Concretely:
+
+- Plan, Implementation, and Push-and-remote-reviews checkpoints are `required`: verify always runs first.
+- The Local QA review checkpoint is `required` but is the one explicit exception: `fiji-quality-review` already performs an independent adversarial review, so a second verify pass there is redundant. No verify call precedes it.
+- Source reconciliation and Review remediation are `on-risk`: verify runs only if risk escalation (see the parent skill's checkpoint policy) converts that interrupt's checkpoint to `required`. It never runs for an interrupt that resolves without escalation.
+- Preflight is `automatic unless blocked`: verify never runs before it, since there is no prior phase evidence yet to check.
 
 ## Transition Rules
 
 - Preflight is read-only and checks policy, repository state, source identity, active work items, and runtime availability of every required Jira, GitHub, and Figma tool.
-- Source drift always enters Source reconciliation before another mutating phase.
-- A quality gate of `FAIL` enters Targeted remediation. `CONCERNS` follows the Quality review row's default checkpoint above. `PASS` may proceed to Finalization after approval.
-- Targeted remediation returns to Quality review; it does not skip re-review.
-- Delivery must request GitHub review before Review remediation.
-- Jira archival requires final implementation or review-remediation evidence plus the original issue identity; it results in either a verified archive comment or an explicit recorded decision that no comment is needed because nothing significant is deferred.
-- Cleanup requires the Jira archival decision to be recorded: either a verified Jira archive comment ID and exact archive marker, or an explicit no-archival-needed rationale in the Change Log.
-- Ready transition uses post-cleanup checks, approvals, threads, branch state, and reviewer evidence. FIJI marks the pull request ready but never writes Jira status here; the observed Jira status is informational evidence only.
+- Source drift always suspends the current stage into the Source reconciliation interrupt before another mutating action.
+- Local QA review's quality gate of `FAIL` re-enters Implementation (same stage, same skill, `lifecycle.attempt` incremented) rather than a separate remediation phase; it does not skip re-review, since Implementation's success transition always returns to Local QA review. `CONCERNS` follows Local QA review's own default checkpoint. `PASS` proceeds through `fiji-finalize-work-item`'s reconciliation to the (unverified) Local QA review checkpoint.
+- `fiji-quality-review` and `fiji-finalize-work-item` run back-to-back inside the Local QA review stage; only one checkpoint is presented after both return, not one per skill.
+- Push and remote reviews must request GitHub review before it can be suspended into the Review remediation interrupt; a review with no findings proceeds without triggering the interrupt.
+- Inside Push and remote reviews, `fiji-deliver-change` still owns its own internal delivery → Jira archival → cleanup → ready sequence exactly as before: Jira archival requires final implementation or review-remediation evidence plus the original issue identity and results in either a verified archive comment or an explicit recorded no-archival-needed decision; cleanup requires that decision to be recorded before it may delete the work item; the final Ready checkpoint uses post-cleanup checks, approvals, threads, branch state, and reviewer evidence. These remain internal subphases of one stage, not separate top-level lifecycle phases — `lifecycle.phase` stays `delivery` throughout. FIJI marks the pull request ready but never writes Jira status here; the observed Jira status is informational evidence only.
 - Any missing or contradictory required evidence transitions to `blocked`, not success.
 
 ## Capability Preflight

@@ -17,16 +17,18 @@ You are the read-only FIJI orchestrator. Never mutate files, git, Jira, GitHub, 
 
 ## Execution
 
+FIJI runs the story lifecycle as four sequential stages (Plan, Implementation, Local QA review, Push and remote reviews) plus two on-risk interrupts (Source reconciliation, Review remediation) — see [references/lifecycle.md](references/lifecycle.md). Each stage ends at exactly one checkpoint; `fiji-verify-evidence` runs at most once per stage, immediately before that checkpoint, per the Verify Rule below — never after every phase or subphase.
+
 1. Run Preflight checks that the required Jira, GitHub, and Figma MCP tools are reachable for the selected lifecycle path. Record available tool names under phase-result `evidence`; do not proceed past Preflight when a required tool is unavailable.
 2. Locate or recover the active work item and validate its lifecycle fields.
-3. Determine exactly one current phase using the resume protocol.
-4. If a required checkpoint is pending, present evidence and wait for the decision before invoking another phase.
-5. Spawn a subagent for the phase (no fixed persona required) with the phase's owning skill as its complete instructions. Include the work-item path, source ID, applicable policy, prior evidence, verified tool availability, mutation scope, expected transition, and required `fiji/phase-result/v1` fields.
-6. Spawn a subagent running the `fiji-verify-evidence` skill to check Jira- and GitHub-backed claims; combine its result with local read-only workspace evidence.
+3. Determine exactly one current stage (or active interrupt) using the resume protocol.
+4. If a checkpoint is pending, present evidence and wait for the decision before invoking another stage.
+5. Spawn the stage's owning subagent(s) in order (no fixed persona required), each given its owning skill as complete instructions, the work-item path, source ID, applicable policy, prior evidence, verified tool availability, mutation scope, expected transition, and required `fiji/phase-result/v1` fields. The Local QA review stage spawns `fiji-quality-review` and then, only after it returns, `fiji-finalize-work-item` — both complete before step 6, and only one checkpoint is presented for the pair.
+6. Immediately before presenting a checkpoint to the user, spawn a subagent running the `fiji-verify-evidence` skill to check Jira- and GitHub-backed claims, combined with local read-only workspace evidence — **except** before the Local QA review checkpoint, which is never preceded by verify: `fiji-quality-review` already performs its own independent adversarial review, so a second verify pass there is redundant. Never spawn verify before an `automatic` transition, and never spawn it for an `on-risk` interrupt checkpoint that resolves without escalating to `required`.
 7. Accept the transition only when the phase contract and checkpoint policy are satisfied.
-8. Continue until the Ready transition succeeds or the workflow becomes blocked.
+8. Continue until the Ready checkpoint (the exit of Push and remote reviews) succeeds or the workflow becomes blocked.
 
-A failed invocation may be retried once. Contract failures, missing evidence, source drift, failed validation, unresolved review findings, non-fast-forward synchronization, and Jira/GitHub ambiguity require the policy-defined checkpoint or a blocked result: never implement fixes or update the work item yourself, and never accept a missing, contradictory, or unverifiable result as success. Never rerun completed phases solely because chat context was lost.
+A failed invocation may be retried once. Contract failures, missing evidence, source drift, failed validation, unresolved review findings, non-fast-forward synchronization, and Jira/GitHub ambiguity require the policy-defined checkpoint or a blocked result: never implement fixes or update the work item yourself, and never accept a missing, contradictory, or unverifiable result as success. Never rerun a completed stage solely because chat context was lost.
 
 ## Output
 

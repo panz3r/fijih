@@ -14,19 +14,21 @@ Expected absence after verified cleanup always takes precedence over restoration
 
 | Observed state | Action |
 |---|---|
-| No work item and source ID supplied | Preflight, then Draft |
-| Draft with pending approval | Present Draft checkpoint |
-| Approved Draft | Implementation |
+| No work item and source ID supplied | Preflight, then Plan |
+| Plan with pending approval | Present Plan checkpoint (verify first) |
+| Approved Plan | Implementation |
 | Active Implementation | Resume Implementation from first incomplete task |
-| Implementation complete with pending approval | Present Implementation checkpoint |
-| Quality review with `FAIL` | Targeted remediation |
-| Quality review with `PASS` or policy-accepted `CONCERNS` | Present Quality checkpoint or Finalization |
-| Finalized with no delivery evidence | Delivery |
-| GitHub draft pull request with pending findings | Review remediation |
-| Review clear with no recorded archival decision | Jira archival |
-| Jira archival decision recorded (verified comment or no-archival-needed rationale) | Work-item cleanup |
-| Work item absent and cleanup commit verified | Ready transition |
+| Implementation complete with pending approval | Present Implementation checkpoint (verify first) |
+| Local QA review with `FAIL` | Re-enter Implementation (same stage, `lifecycle.attempt` incremented) |
+| Local QA review with `PASS` or policy-accepted `CONCERNS`, finalize not yet run | Run `fiji-finalize-work-item`, then present the Local QA review checkpoint |
+| Local QA review checkpoint pending (finalize already complete) | Present Local QA review checkpoint (no verify) |
+| Approved Local QA review with no delivery evidence | Push and remote reviews (Delivery stage) |
+| GitHub draft pull request with pending findings | Review remediation interrupt |
+| Review clear with no recorded archival decision | Continue Delivery stage: Jira archival |
+| Jira archival decision recorded (verified comment or no-archival-needed rationale) | Continue Delivery stage: cleanup |
+| Work item absent and cleanup commit verified | Present Ready checkpoint (verify first) |
 | Ready GitHub pull request | Complete |
+| Source revision drifted after Plan approval | Source reconciliation interrupt |
 | Contradictory or unverifiable state | Block and present evidence |
 
 Never infer checkpoint approval from phase completion, commit existence, Jira status, or pull-request state.
