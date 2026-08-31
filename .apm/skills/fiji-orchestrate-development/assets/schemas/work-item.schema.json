@@ -32,7 +32,8 @@
             "source-reconciliation",
             "implementation",
             "qa-review",
-            "delivery",
+            "automated-review",
+            "remote-review",
             "review-remediation"
           ]
         },

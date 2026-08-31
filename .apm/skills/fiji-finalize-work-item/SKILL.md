@@ -13,4 +13,4 @@ description: Reconcile a FIJI work item's tasks, files, implementation evidence,
 
 Do not change product source, erase unresolved findings, or delete the work item.
 
-Return `fiji/phase-result/v1` with phase `qa-review`; put the work-item commit under `artifacts.commits`, the follow-up summary and any task/evidence discrepancies under `evidence`, residual risk under `risks`, and `delivery` in `next_recommended_phase`. This step runs automatically as part of the Local QA review stage, chained after `fiji-quality-review`; the orchestrator presents one combined checkpoint for the pair, without an intervening verify call.
+Return `fiji/phase-result/v1` with phase `qa-review`; put the work-item commit under `artifacts.commits`, the follow-up summary and any task/evidence discrepancies under `evidence`, residual risk under `risks`, and `automated-review` in `next_recommended_phase`. This step runs automatically as part of the Local QA review stage, chained after `fiji-quality-review`; the orchestrator presents one combined checkpoint for the pair, without an intervening verify call.
