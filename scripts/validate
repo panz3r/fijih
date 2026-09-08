@@ -159,8 +159,8 @@ done
 grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver-change skill lacks Jira Mutation Allowlist"
 
-[ -s "$SKILLS_ROOT/fiji-verify-evidence/SKILL.md" ] || \
-  fiji_die "fiji-verify-evidence skill is missing"
+[ -s "$CONTRACT_ROOT/scripts/verify-git-evidence" ] || \
+  fiji_die "verify-git-evidence script is missing"
 
 grep -F 'evidence.tool_availability' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
@@ -202,7 +202,7 @@ do
 done
 
 for script in \
-  "$ROOT/.apm/skills/fiji-verify-evidence/scripts/verify-git-evidence" \
+  "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence" \
   "$ROOT/test/test-apm-install.sh" \
   "$ROOT/test/test-apm-mcp-upgrade.sh"
 do

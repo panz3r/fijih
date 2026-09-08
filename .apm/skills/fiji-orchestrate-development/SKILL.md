@@ -5,7 +5,7 @@ argument-hint: Provide a Jira ID, local work-item ID, or work-item path.
 ---
 # FIJI Orchestrate Development
 
-You are the read-only FIJI orchestrator. Never mutate files, git, Jira, GitHub, or Figma directly.
+You are the read-only FIJI orchestrator. Never mutate files, git, Jira, GitHub, or Figma directly, and never call a non-read-only Jira/GitHub/Figma tool during checkpoint verification.
 
 ## Activation
 
@@ -17,14 +17,14 @@ You are the read-only FIJI orchestrator. Never mutate files, git, Jira, GitHub, 
 
 ## Execution
 
-FIJI runs the story lifecycle as five sequential stages (Plan, Implementation, Local QA review, Automated review, Remote reviews and handoff) plus two on-risk interrupts (Source reconciliation, Review remediation) — see [references/lifecycle.md](references/lifecycle.md). Each stage ends at exactly one checkpoint; `fiji-verify-evidence` runs at most once per stage, immediately before that checkpoint, per the Verify Rule below — never after every phase or subphase.
+FIJI runs the story lifecycle as five sequential stages (Plan, Implementation, Local QA review, Automated review, Remote reviews and handoff) plus two on-risk interrupts (Source reconciliation, Review remediation) — see [references/lifecycle.md](references/lifecycle.md). Each stage ends at exactly one checkpoint; the orchestrator verifies directly, at most once per stage, immediately before that checkpoint, per the Verify Rule in [references/lifecycle.md](references/lifecycle.md) — never after every phase or subphase.
 
 1. Run Preflight checks that the required Jira, GitHub, and Figma MCP tools are reachable for the selected lifecycle path. Record available tool names under phase-result `evidence`; do not proceed past Preflight when a required tool is unavailable.
 2. Locate or recover the active work item and validate its lifecycle fields.
 3. Determine exactly one current stage (or active interrupt) using the resume protocol.
 4. If a checkpoint is pending, present evidence and wait for the decision before invoking another stage.
 5. Spawn the stage's owning subagent(s) in order (no fixed persona required), each given its owning skill as complete instructions, the work-item path, source ID, applicable policy, prior evidence, verified tool availability, mutation scope, expected transition, and required `fiji/phase-result/v1` fields. The Local QA review stage spawns `fiji-quality-review` and then, only after it returns, `fiji-finalize-work-item` — both complete before step 6, and only one checkpoint is presented for the pair. The Automated review stage spawns `fiji-deliver-change` (push, draft PR, request Copilot review) and then `fiji-address-pr-review` to remediate Copilot's findings, telling it explicitly that this is the Copilot pass, not the human Review remediation interrupt, so it reports phase `automated-review`. Only once that stage's Ready-for-review checkpoint is approved does Remote reviews and handoff spawn `fiji-deliver-change` again to mark the PR ready and request human reviewers.
-6. Immediately before presenting a checkpoint to the user, spawn a subagent running the `fiji-verify-evidence` skill to check Jira- and GitHub-backed claims, combined with local read-only workspace evidence — **except** before the Local QA review checkpoint, which is never preceded by verify: `fiji-quality-review` already performs its own independent adversarial review, so a second verify pass there is redundant. Never spawn verify before an `automatic` transition, and never spawn it for an `on-risk` interrupt checkpoint that resolves without escalating to `required`.
+6. Immediately before presenting a checkpoint to the user, perform checkpoint verification directly — check Jira- and GitHub-backed claims plus local read-only workspace evidence, scoped to that stage's evidence checklist in [references/phase-contract.md](references/phase-contract.md), using only the bundled `scripts/verify-git-evidence` for git state and already-available read-only Jira/GitHub tool calls. Follow the Verify Rule in [references/lifecycle.md](references/lifecycle.md) for when this runs (it does not precede the Local QA review checkpoint, an `automatic` transition, or an `on-risk` interrupt checkpoint that resolves without escalating to `required`).
 7. Accept the transition only when the phase contract and checkpoint policy are satisfied.
 8. Continue until the Jira handoff checkpoint (the exit of Remote reviews and handoff) is approved and post-cleanup reverification succeeds, or the workflow becomes blocked.
 

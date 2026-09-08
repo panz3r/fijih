@@ -23,19 +23,34 @@ Every phase result must contain:
 - One next recommended phase or `null`.
 - Phase-specific durable IDs such as pull request or Jira comment ID under `evidence` when applicable.
 
-## Orchestrator Verification
+## Checkpoint Verification
 
-The orchestrator delegates Jira- and GitHub-backed claim checks to a subagent running `fiji-verify-evidence` at most once per stage, immediately before that stage's checkpoint is presented to the user — never after every phase or subphase within a stage, and never before an `automatic` transition. The one explicit exception is the Local QA review checkpoint: `fiji-quality-review` already performs an independent adversarial review, so no verify call precedes it. An `on-risk` interrupt (Source reconciliation, Review remediation) only gets a verify pass if risk escalation converts its checkpoint to `required`; it never gets one for a checkpoint that resolves without escalating. When verify does run, the orchestrator checks:
+See [lifecycle.md](lifecycle.md)'s Verify Rule for *when* checkpoint verification runs. This section defines *what* the orchestrator itself checks, directly, with no separate verify subagent — see AD-16 in the implementation plan.
+
+### Per-stage evidence checklist
+
+Each stage's owning skill(s) only claim to have produced certain evidence; the orchestrator only checks that stage's list. An evidence type absent by design at a given stage (e.g. no pull request yet at the Plan checkpoint) is never treated as missing, contradictory, or a reason to escalate — it simply isn't checked.
+
+| Checkpoint | Checked |
+|---|---|
+| Plan approval | Work-item file exists at the claimed path and its frontmatter matches the claimed `lifecycle.phase`/`status` (Read). Claimed branch is checked out, claimed commit is `HEAD`, worktree is clean (`scripts/verify-git-evidence`). Jira issue is assigned to the current user and its revision matches the recorded source revision (read-only Jira call). No pull request, check, review, or comment evidence is checked — none exists yet by design. |
+| Implementation approval | Branch/`HEAD`/clean state (`scripts/verify-git-evidence`). Claimed commit SHAs and changed files match the work item's File List. Every task the phase claims complete is checked off with matching Implementation Record evidence. Claimed validations appear in Validation Evidence. Still no pull request or review evidence expected. |
+| Ready-for-review | Branch/`HEAD`/clean state (`scripts/verify-git-evidence`). A read-only GitHub call confirms a draft pull request exists at the claimed URL/number, carries the claimed assignee and `AI` plus `bug`/`enhancement` labels, and Copilot's automated review has no unresolved findings. No human-reviewer evidence is checked — that belongs to the next checkpoint. |
+| Jira handoff | A read-only GitHub call confirms the pull request is ready (not draft) and no unresolved human-reviewer findings remain. The drafted handoff comment, or the no-handoff-needed rationale, in the work item matches what will be posted or recorded. The work item still exists — cleanup runs only after this checkpoint is approved. |
+| Source reconciliation (only if escalated to `required`) | Claimed source revision and adopted differences match a fresh read-only Jira fetch of the issue. |
+| Review remediation (only if escalated to `required`) | Claimed finding dispositions match current thread/comment state (read-only GitHub call); claimed fix commits exist (`scripts/verify-git-evidence` plus the work item's Implementation Record). |
+
+### What checkpoint verification confirms, scoped to that stage's checklist above
 
 1. A subagent running the phase's owning skill performed the phase.
 2. The starting state allowed the claimed transition.
 3. Mutations stayed within the phase's described scope.
-4. Required files, commits, Jira/GitHub IDs, comments, checks, and review state exist.
+4. Required files, commits, and Jira/GitHub IDs for that stage's checklist exist.
 5. Required validation passed or is explicitly blocking.
 6. Work-item evidence matches durable state.
 7. Project checkpoint and risk-escalation policy are satisfied.
 8. Every Jira/GitHub/Figma tool used by the phase was present in the Preflight tool-availability evidence.
 
-The verifier only performs read-only Jira and GitHub operations. If a required read capability is unavailable, verification is unavailable and the transition blocks; FIJI never grants a generic mutating namespace to the verifier.
+Checkpoint verification uses only read-only Jira and GitHub operations, plus `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/verify-git-evidence --target {project-root}` for local git state — never another terminal command, and never a mutating call. If a required read capability is unavailable, verification is unavailable and the transition blocks; FIJI never grants itself a generic mutating namespace for this purpose. Distinguish unavailable evidence (not applicable to this stage) from false evidence (claimed but contradicted).
 
-Invocation failure may be retried once with the error. A malformed result or failed verification is not automatically retried; it blocks or returns to the same owning phase for a targeted repair. Quality fix/re-review loops default to two rounds.
+A transient read-tool failure during checkpoint verification may be retried once. Contradictory or missing evidence is not retried; it blocks or returns to the same owning phase for a targeted repair. Quality fix/re-review loops default to two rounds.

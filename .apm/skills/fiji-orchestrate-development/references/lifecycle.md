@@ -1,6 +1,6 @@
 # Full Story Lifecycle
 
-FIJI groups the story lifecycle into five sequential stages, each ending at exactly one checkpoint. Two on-risk interrupts can suspend the current stage without becoming stages of their own. This stage grouping (and the verify rule below) replaced an earlier 12-phase-per-story model after real shadow runs showed independent verification running after every phase — including automatic, never-shown-to-a-user phases — exhausted the AI budget for no safety benefit. Automated review and Remote reviews and handoff later split out of one original Push-and-remote-reviews stage once a second shadow run showed the PR needs a Copilot automated-review pass, resolved before it is ever marked ready or shown to a human reviewer, and the Jira context handoff needs its own approval rather than firing automatically.
+FIJI groups the story lifecycle into five sequential stages, each ending at exactly one checkpoint. Two on-risk interrupts can suspend the current stage without becoming stages of their own. This stage grouping (and the verify rule below) replaced an earlier 12-phase-per-story model after real shadow runs showed independent verification running after every phase — including automatic, never-shown-to-a-user phases — exhausted the AI budget for no safety benefit. Automated review and Remote reviews and handoff later split out of one original Push-and-remote-reviews stage once a second shadow run showed the PR needs a Copilot automated-review pass, resolved before it is ever marked ready or shown to a human reviewer, and the Jira context handoff needs its own approval rather than firing automatically. Checkpoint verification is performed by the orchestrator itself, inline, rather than by a separate subagent — a later change that also let it check only the evidence each stage actually claims to have produced (see [phase-contract.md](phase-contract.md)'s Checkpoint Verification section).
 
 | Stage | Owning skill(s) | Success transition | Default checkpoint | Verify before checkpoint |
 |---|---|---|---|---|
@@ -18,12 +18,13 @@ FIJI groups the story lifecycle into five sequential stages, each ending at exac
 
 ## The Verify Rule
 
-`fiji-verify-evidence` runs at most once per stage or interrupt, immediately before its checkpoint is presented to the user — never before an `automatic` transition, and never merely because a phase or subphase completed. Concretely:
+The orchestrator verifies directly, at most once per stage or interrupt, immediately before its checkpoint is presented to the user — never before an `automatic` transition, and never merely because a phase or subphase completed. Concretely:
 
 - Plan, Implementation, Automated review, and Remote-reviews-and-handoff checkpoints are `required`: verify always runs first.
 - The Local QA review checkpoint is `required` but is the one explicit exception: `fiji-quality-review` already performs an independent adversarial review, so a second verify pass there is redundant. No verify call precedes it.
 - Source reconciliation and Review remediation are `on-risk`: verify runs only if risk escalation (see the parent skill's checkpoint policy) converts that interrupt's checkpoint to `required`. It never runs for an interrupt that resolves without escalation.
 - Preflight is `automatic unless blocked`: verify never runs before it, since there is no prior phase evidence yet to check.
+- What gets checked at each checkpoint is stage-specific, not a fixed universal list — see [phase-contract.md](phase-contract.md)'s Checkpoint Verification section for the per-stage evidence checklist.
 
 ## Transition Rules
 
