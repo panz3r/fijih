@@ -1,12 +1,12 @@
 ---
 name: fiji-deliver-change
-description: Deliver a finalized FIJI change through change intent, push, draft pull request, automated Copilot review, ready-for-review, human review, Jira context handoff, and cleanup.
+description: Deliver a finalized FIJIₕ change through change intent, push, draft pull request, automated Copilot review, ready-for-review, human review, Jira context handoff, and cleanup.
 ---
-# Deliver FIJI Change
+# Deliver FIJIₕ Change
 
 Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for branch, change-intent, and reviewer conventions. Own these ordered subphases, spanning the Automated review and Remote reviews and handoff stages:
 
-1. **Delivery** (Automated review stage; phase `automated-review`): create required change intent, commit it, push, then create or update the **draft** GitHub pull request and request a GitHub Copilot automated review. Record durable IDs and URLs. Always assign the pull request to the authenticated GitHub user and apply the `AI` label (every FIJI-authored change contains AI-generated code); also apply exactly one of `bug` (source Jira issue type is Bug/Defect) or `enhancement` (every other issue type). Do not request human reviewers and do not mark the PR ready in this subphase — `fiji-address-pr-review` triages and fixes Copilot's findings next, and only an approved Ready-for-review checkpoint unlocks the next subphase.
+1. **Delivery** (Automated review stage; phase `automated-review`): create required change intent, commit it, push, then create or update the **draft** GitHub pull request and request a GitHub Copilot automated review. Record durable IDs and URLs. Always assign the pull request to the authenticated GitHub user and apply the `AI` label (every FIJIₕ-authored change contains AI-generated code); also apply exactly one of `bug` (source Jira issue type is Bug/Defect) or `enhancement` (every other issue type). Do not request human reviewers and do not mark the PR ready in this subphase — `fiji-address-pr-review` triages and fixes Copilot's findings next, and only an approved Ready-for-review checkpoint unlocks the next subphase.
 2. **Ready-for-review** (Remote reviews and handoff stage; phase `remote-review`; runs only once the Ready-for-review checkpoint is approved): mark the GitHub pull request ready (out of draft) and request human review from the owning team per `AGENTS.md`/`TEAMS.md`, always including that team's QA Engineer.
 3. **Jira context handoff** (phase `remote-review`; reachable only once the on-risk Review remediation interrupt has no unresolved human-reviewer findings, in addition to Copilot's earlier pass already being clean): decide whether there is significant deferred work or notable implementation rationale to hand off (see Jira Context Handoff Comment). Draft the comment, or the no-handoff-needed rationale, from final evidence and present it at the Jira handoff checkpoint for approval — this decision is never automatic. Only after approval: search the original Jira issue for `FIJI-CONTEXT:<work-item-id>:<workflow-version>`, create/update/supersede idempotently, and verify by reading the durable comment; or record the approved no-handoff-needed decision in the Change Log.
 4. **Cleanup** (phase `remote-review`): record the handoff decision (verified comment ID, or the no-handoff-needed rationale), mark complete, delete only the exact work item, commit, and push.
@@ -14,24 +14,24 @@ Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instruct
 
 ## GitHub Pull Request Metadata
 
-Every pull request FIJI creates or updates carries:
+Every pull request FIJIₕ creates or updates carries:
 
 - Assignee: the authenticated GitHub user.
 - Labels: `AI` always, plus exactly one of `bug` or `enhancement` derived from the source Jira issue's type.
 
 ## Review Requests
 
-FIJI requests GitHub review twice, never both at once: a Copilot automated review immediately when the draft PR opens (subphase 1), and human reviewers only after Copilot's findings are addressed and the Ready-for-review checkpoint is approved (subphase 2). `fiji-address-pr-review` owns triage and remediation for both passes but never marks the PR ready itself in either pass — that stays owned by this skill's Ready-for-review subphase, gated by its checkpoint.
+FIJIₕ requests GitHub review twice, never both at once: a Copilot automated review immediately when the draft PR opens (subphase 1), and human reviewers only after Copilot's findings are addressed and the Ready-for-review checkpoint is approved (subphase 2). `fiji-address-pr-review` owns triage and remediation for both passes but never marks the PR ready itself in either pass — that stays owned by this skill's Ready-for-review subphase, gated by its checkpoint.
 
 ## Jira Mutation Allowlist
 
-| FIJI operation | Allowed mutation |
+| FIJIₕ operation | Allowed mutation |
 |---|---|
 | Assign work item (Draft) | Assignee only |
 | Transition work started (Implementation) | One status transition, matched dynamically |
 | Hand off context (here) | At most one marked comment on the original issue, only when there is significant deferred work or notable implementation rationale to hand off |
 
-No other Jira field may be written by any phase. `work-started` is the only status FIJI ever writes; every later status change belongs to project automation and is read-only to FIJI.
+No other Jira field may be written by any phase. `work-started` is the only status FIJIₕ ever writes; every later status change belongs to project automation and is read-only to FIJIₕ.
 
 ## Jira Context Handoff Comment
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fijih.dev/schemas/work-item-v1.schema.json",
-  "title": "FIJI Work Item v1",
+  "title": "FIJIₕ Work Item v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "workflow", "source", "lifecycle", "quality", "artifacts"],

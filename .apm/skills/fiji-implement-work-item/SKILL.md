@@ -1,8 +1,8 @@
 ---
 name: fiji-implement-work-item
-description: Implement or remediate an approved FIJI work item with focused tests, immediate validation, logical commits, and complete evidence.
+description: Implement or remediate an approved FIJIₕ work item with focused tests, immediate validation, logical commits, and complete evidence.
 ---
-# Implement FIJI Work Item
+# Implement FIJIₕ Work Item
 
 ## Entry Gate
 

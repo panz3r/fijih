@@ -1,8 +1,8 @@
 ---
 name: fiji-finalize-work-item
-description: Reconcile a FIJI work item's tasks, files, implementation evidence, validation, quality gate, and change history before delivery.
+description: Reconcile a FIJIₕ work item's tasks, files, implementation evidence, validation, quality gate, and change history before delivery.
 ---
-# Finalize FIJI Work Item
+# Finalize FIJIₕ Work Item
 
 1. Require a quality gate of `PASS` or `CONCERNS`. This step runs automatically as part of the Local QA review stage, immediately after `fiji-quality-review` returns and before the stage's checkpoint is presented — do not wait for a prior approval, since none has happened yet. A `FAIL` or undecided gate blocks.
 2. Verify every task and acceptance criterion against committed evidence. Implementation tracks tasks as it completes them, so this is a verification pass: correct only genuine bookkeeping slips, and report any discrepancy between a checked task and its evidence under `evidence` rather than silently rewriting it. A criterion with no evidence blocks.

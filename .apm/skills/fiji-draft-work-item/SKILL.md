@@ -1,8 +1,8 @@
 ---
 name: fiji-draft-work-item
-description: Create an execution-ready, committed FIJI work item from a Jira issue. Use during the FIJI Plan stage.
+description: Create an execution-ready, committed FIJIₕ work item from a Jira issue. Use during the FIJIₕ Plan stage.
 ---
-# Draft FIJI Work Item
+# Draft FIJIₕ Work Item
 
 ## Inputs
 

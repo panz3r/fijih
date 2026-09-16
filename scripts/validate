@@ -137,8 +137,8 @@ fiji_validate_phase_result_fixture() {
 fiji_require_command grep
 fiji_read_version "$ROOT"
 
-[ -s "$ROOT/LICENSE" ] || fiji_die "FIJI LICENSE is missing or empty"
-grep -F 'MIT License' "$ROOT/LICENSE" >/dev/null || fiji_die "FIJI LICENSE is not MIT"
+[ -s "$ROOT/LICENSE" ] || fiji_die "FIJIₕ LICENSE is missing or empty"
+grep -F 'MIT License' "$ROOT/LICENSE" >/dev/null || fiji_die "FIJIₕ LICENSE is not MIT"
 
 SKILLS_ROOT="$ROOT/.apm/skills"
 CONTRACT_ROOT="$SKILLS_ROOT/fiji-orchestrate-development"
@@ -179,7 +179,7 @@ for skill in \
   fiji-address-pr-review
 do
   grep -F 'fiji/phase-result/v1' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
-    fiji_die "phase skill lacks the FIJI result contract: $skill"
+    fiji_die "phase skill lacks the FIJIₕ result contract: $skill"
 done
 
 fiji_validate_phase_result_fixture "$ROOT/test/fixtures/phase-results/success.json"
@@ -209,4 +209,4 @@ do
   /bin/bash -n "$script"
 done
 
-printf 'Validated FIJI source %s (%s skills)\n' "$FIJI_VERSION" "$entries"
+printf 'Validated FIJIₕ source %s (%s skills)\n' "$FIJI_VERSION" "$entries"

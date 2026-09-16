@@ -23,7 +23,7 @@ artifacts:
 
 ## Story
 
-As a FIJI maintainer,
+As a FIJIₕ maintainer,
 I want a committed active fixture,
 so that lifecycle behavior can be tested.
 

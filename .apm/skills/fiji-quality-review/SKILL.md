@@ -1,8 +1,8 @@
 ---
 name: fiji-quality-review
-description: Independently trace FIJI acceptance criteria to implementation and tests, assess risk, and issue a PASS, CONCERNS, or FAIL quality gate.
+description: Independently trace FIJIₕ acceptance criteria to implementation and tests, assess risk, and issue a PASS, CONCERNS, or FAIL quality gate.
 ---
-# FIJI Quality Review
+# FIJIₕ Quality Review
 
 1. Read the approved work item, complete branch diff, implementation commits, validation evidence, tests, and applicable instructions.
 2. Build an acceptance trace: each criterion maps to implementation evidence and verification evidence.

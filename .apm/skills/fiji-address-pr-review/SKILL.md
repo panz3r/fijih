@@ -1,8 +1,8 @@
 ---
 name: fiji-address-pr-review
-description: Triage and remediate findings on an active FIJI pull request through fixes, validation, replies, thread resolution, and re-review.
+description: Triage and remediate findings on an active FIJIₕ pull request through fixes, validation, replies, thread resolution, and re-review.
 ---
-# Address FIJI Pull Request Review
+# Address FIJIₕ Pull Request Review
 
 This skill runs in two distinct contexts, told by the orchestrator's invocation: the Automated review stage's Copilot-findings pass (PR still draft, no human reviewers requested yet) and the Remote reviews and handoff stage's on-risk Review remediation interrupt (human-reviewer findings, after the PR has been marked ready). The procedure is identical in both; only the source of findings and the reported phase differ.
 

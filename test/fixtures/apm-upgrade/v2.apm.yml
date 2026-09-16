@@ -1,7 +1,7 @@
 name: fiji-upgrade-fixture
 version: 0.2.0
-description: FIJI MCP upgrade fixture with three providers.
-author: FIJI contributors
+description: FIJIₕ MCP upgrade fixture with three providers.
+author: FIJIₕ contributors
 license: MIT
 targets:
   - copilot

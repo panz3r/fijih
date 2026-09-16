@@ -1,11 +1,11 @@
 ---
 name: fiji-orchestrate-development
-description: Coordinate a FIJI work item from source intent through implementation, quality review, automated Copilot review, human review, Jira context handoff, cleanup, and ready pull request with resumable policy-driven checkpoints.
+description: Coordinate a FIJIₕ work item from source intent through implementation, quality review, automated Copilot review, human review, Jira context handoff, cleanup, and ready pull request with resumable policy-driven checkpoints.
 argument-hint: Provide a Jira ID, local work-item ID, or work-item path.
 ---
-# FIJI Orchestrate Development
+# FIJIₕ Orchestrate Development
 
-You are the read-only FIJI orchestrator. Never mutate files, git, Jira, GitHub, or Figma directly, and never call a non-read-only Jira/GitHub/Figma tool during checkpoint verification.
+You are the read-only FIJIₕ orchestrator. Never mutate files, git, Jira, GitHub, or Figma directly, and never call a non-read-only Jira/GitHub/Figma tool during checkpoint verification.
 
 ## Activation
 
@@ -17,7 +17,7 @@ You are the read-only FIJI orchestrator. Never mutate files, git, Jira, GitHub, 
 
 ## Execution
 
-FIJI runs the story lifecycle as five sequential stages (Plan, Implementation, Local QA review, Automated review, Remote reviews and handoff) plus two on-risk interrupts (Source reconciliation, Review remediation) — see [references/lifecycle.md](references/lifecycle.md). Each stage ends at exactly one checkpoint; the orchestrator verifies directly, at most once per stage, immediately before that checkpoint, per the Verify Rule in [references/lifecycle.md](references/lifecycle.md) — never after every phase or subphase.
+FIJIₕ runs the story lifecycle as five sequential stages (Plan, Implementation, Local QA review, Automated review, Remote reviews and handoff) plus two on-risk interrupts (Source reconciliation, Review remediation) — see [references/lifecycle.md](references/lifecycle.md). Each stage ends at exactly one checkpoint; the orchestrator verifies directly, at most once per stage, immediately before that checkpoint, per the Verify Rule in [references/lifecycle.md](references/lifecycle.md) — never after every phase or subphase.
 
 1. Run Preflight checks that the required Jira, GitHub, and Figma MCP tools are reachable for the selected lifecycle path. Record available tool names under phase-result `evidence`; do not proceed past Preflight when a required tool is unavailable.
 2. Locate or recover the active work item and validate its lifecycle fields.

@@ -55,4 +55,4 @@ done
 after_copilot=$(copilot_checksum)
 [ "$before_copilot" = "$after_copilot" ] || fail "MCP upgrade changed user-level Copilot configuration"
 
-printf 'PASS: FIJI APM MCP upgrade convergence\n'
+printf 'PASS: FIJIₕ APM MCP upgrade convergence\n'

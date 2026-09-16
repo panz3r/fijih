@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fijih.dev/schemas/phase-result-v1.schema.json",
-  "title": "FIJI Phase Result v1",
+  "title": "FIJIₕ Phase Result v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "phase", "outcome", "transition", "summary", "artifacts", "validations", "risks", "evidence", "next_recommended_phase"],
