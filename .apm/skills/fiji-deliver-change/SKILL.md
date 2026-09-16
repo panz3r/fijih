@@ -39,6 +39,8 @@ The local work item is deleted a few steps later in Cleanup; this comment is the
 
 When posted, marker: `FIJI-CONTEXT:<work-item-id>:<workflow-version>`. The comment includes implementation outcome, validation, durable links, notable implementation decisions/trade-offs/discovered constraints and why they were resolved that way (sourced from the work item's Engineering Context and Implementation Record sections), follow-ups, leftovers, residual risks, and remaining operational or documentation work; only categories with genuine content are included.
 
+Describe what structurally happened, not a simplified narrative: use "created"/"deleted" rather than a continuity-implying verb like "moved", "migrated", or "renamed" unless the underlying object (same file, same resource ID, same record) genuinely stayed the same one — check identity before choosing the verb, since a future reader of the Jira card cannot see the local work item's history to catch the imprecision.
+
 Any failed or ambiguous Jira or GitHub mutation is `blocked`. Never duplicate the handoff comment, delete before the handoff decision (posted-and-verified comment, or recorded no-handoff-needed rationale) is recorded, implement product changes, decide the quality gate, mark the PR ready before Copilot's findings are resolved and the Ready-for-review checkpoint is approved, or silently accept post-cleanup evidence that contradicts pre-cleanup state.
 
 Return `fiji/phase-result/v1` for the completed subphase; phase `automated-review` for subphase 1, `remote-review` for subphases 2 through 5. Put Jira comment and PR IDs and URLs under `evidence`, commits under `artifacts.commits`, and use `next_recommended_phase` for the next valid subphase.
