@@ -25,7 +25,7 @@ Every phase result must contain:
 
 ## Checkpoint Verification
 
-See [lifecycle.md](lifecycle.md)'s Verify Rule for *when* checkpoint verification runs. This section defines *what* the orchestrator itself checks, directly, with no separate verify subagent — see AD-16 in the implementation plan.
+See [lifecycle.md](lifecycle.md)'s Verify Rule for *when* checkpoint verification runs. This section defines *what* the orchestrator itself checks, directly, with no separate verify subagent.
 
 ### Per-stage evidence checklist
 
