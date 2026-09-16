@@ -2,7 +2,7 @@
 
 FIJI is an IDE-native, contract-driven harness for AI-assisted story delivery.
 
-APM 0.28.0 is the sole installer. FIJI ships no custom installation scripts, so any APM-supported target (not just VS Code/Copilot) can install it directly.
+APM 0.28.0 or later is the sole installer. FIJI ships no custom installation scripts, so any APM-supported target (not just VS Code/Copilot) can install it directly.
 
 ## Validate The Source
 
@@ -20,7 +20,7 @@ apm install /path/to/fijih --target vscode
 Shared consumers pass a pinned Git package reference instead of a local path:
 
 ```sh
-apm install owner/fiji#v0.1.0 --target vscode
+apm install panz3r/fijih#v0.1.0 --target vscode
 ```
 
 Frozen replay uses the consumer's committed `apm.lock.yaml`:
@@ -34,7 +34,7 @@ Installation deploys FIJI's complete skill bundles and configures official GitHu
 ## Upgrade And Uninstall
 
 ```sh
-apm install owner/fiji#v0.2.0 --target vscode
+apm install panz3r/fijih#v0.2.0 --target vscode
 apm audit --ci
 ```
 
@@ -47,7 +47,7 @@ apm install --frozen --target vscode
 Remove FIJI:
 
 ```sh
-apm uninstall owner/fiji#v0.2.0
+apm uninstall panz3r/fijih#v0.2.0
 ```
 
 ## Run The Foundation Test
