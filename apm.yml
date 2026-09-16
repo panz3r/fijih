@@ -3,8 +3,6 @@ version: 0.1.0-dev
 description: Checkpoint-gated harness orchestrating Jira work items through implementation, review, and PR delivery.
 author: FIJIₕ contributors
 license: MIT
-targets:
-  - copilot
 type: hybrid
 includes:
   - .apm/skills/
