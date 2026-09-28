@@ -27,7 +27,7 @@ APM comes from [.tool-versions](.tool-versions) (`asdf install`); `jq` must be o
 - When you add a rule that must not silently disappear, add a `grep -F` assertion for it in [scripts/validate](scripts/validate).
 - [validate-phase-result](.apm/skills/fiji-orchestrate-development/scripts/validate-phase-result) is a hand-written mirror of [phase-result.schema.json](.apm/skills/fiji-orchestrate-development/assets/schemas/phase-result.schema.json). Change both together, plus the fixtures in `test/fixtures/` and each phase skill's example result; `scripts/validate` checks every example.
 - Each invalid phase-result fixture must fail for exactly one reason, so keep the rest of it valid.
-- Shell scripts target bash 3.2 (macOS default) with `set -euo pipefail` and the `fiji_die` error style, and must stay shellcheck-clean. Their only dependencies are `git`, `grep`, and `jq`.
+- Shell scripts target bash 3.2 (macOS default) with `set -euo pipefail` and the `fiji_die` error style, and must stay shellcheck-clean. Scripts shipped under `.apm/skills/` run in consumer projects and may depend only on `git`, `grep`, and `jq`; the repo's own `scripts/validate` and APM tests also need `apm`, and contributors need `shellcheck`.
 - Schemas stay at `v1` until the first release is tagged. After that, a breaking work-item schema change bumps the major version and resume must migrate or block with guidance.
 - Write the product name as FIJIₕ in prose.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`, `chore:`), one logical change each, with `Closes #N` when they finish an issue.
