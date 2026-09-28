@@ -10,6 +10,7 @@ lifecycle:
   status: draft
   phase: plan
   checkpoint: plan-approval
+  transition: null
   attempt: 1
 quality:
   gate: pending

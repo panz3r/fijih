@@ -8,6 +8,7 @@ Every phase invocation must include:
 - Work-item path and source identity.
 - Current lifecycle state and accepted `from` states.
 - When the invocation follows an approved checkpoint, the checkpoint name and the user's decision verbatim; for `source-reconciliation`, also the `evidence.source_revision` its escalating result reported.
+- For a targeted repair, the rejected checkpoint and the user's request verbatim (after a failed checkpoint verification, the contradicted evidence instead of a request).
 - The re-entry reason (e.g. `quality-fail`) when the invocation is a backward re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter; for `user-request`, also the checkpoint, the branch tip it was presented at, and the user's decision verbatim.
 - Expected success and blocked transitions.
 - Applicable `AGENTS.md`/project instructions and the phase's default checkpoint.
@@ -23,27 +24,30 @@ Every phase invocation must include:
 Every result is a `fiji/phase-result/v1` object matching [phase-result.schema.json](../assets/schemas/phase-result.schema.json), which `validate-phase-result` enforces. Beyond the schema:
 
 - `transition` is the name in Result Transitions below.
+- The result commit records `lifecycle.transition` as the success transition, together with the fields in that table's last column. Blocked results never write it, and a re-entry's first commit leaves it as it is.
 - `next_recommended_phase` is a lifecycle phase or `null`, never a skill or subphase name; a next subphase goes under `evidence.next_subphase`.
 - Durable IDs, such as the pull request or Jira comment ID, go under `evidence`.
 
 ## Result Transitions
 
-| Result from | `transition` on success |
-|---|---|
-| `fiji-draft-work-item` | `plan-complete` |
-| `fiji-reconcile-source` | `source-reconciled` |
-| `fiji-implement-work-item` | `implementation-complete` |
-| `fiji-quality-review` | `quality-gate-recorded` (the gate itself goes under `evidence.gate`) |
-| `fiji-finalize-work-item` | `qa-reviewed` |
-| `fiji-deliver-change` Delivery | `delivery-complete` |
-| `fiji-address-pr-review` Copilot pass | `ready-for-review` |
-| `fiji-deliver-change` Ready-for-review | `review-requested` |
-| `fiji-address-pr-review` Review remediation | `review-remediated` |
-| `fiji-deliver-change` Jira context handoff | `handoff-drafted` before approval, `handoff-recorded` after |
-| `fiji-deliver-change` Cleanup | `cleanup-complete` |
-| `fiji-deliver-change` Post-cleanup reverification | `ready` |
-| `fiji-deliver-change` Stacked Pull Requests step | `base-retargeted` (reported under the current `lifecycle.phase`) |
-| `fiji-deliver-change` Delivery or `fiji-address-pr-review` Copilot pass with a `ci-unmet` criterion | `ci-unmet` (routes a `ci-fail` re-entry) |
+| Result from | `transition` on success | Result commit also writes |
+|---|---|---|
+| `fiji-draft-work-item` | `plan-complete` | `checkpoint: plan-approval` |
+| `fiji-reconcile-source` | `source-reconciled` | After an approved `source-reconciliation`: `Approved: source-reconciliation — <decision>` and `checkpoint: null` (`plan-approval` during Plan), with no separate approval commit. An escalating result writes only `checkpoint: source-reconciliation`, not the transition |
+| `fiji-implement-work-item` | `implementation-complete` | `checkpoint: implementation-approval` |
+| `fiji-quality-review` | `quality-gate-recorded` (the gate itself goes under `evidence.gate`) | `Approved: implementation-approval — <decision>`, `phase: qa-review`, `checkpoint: null`, `quality.gate` |
+| `fiji-finalize-work-item` | `qa-reviewed` | `checkpoint: local-qa-review` |
+| `fiji-deliver-change` Delivery | `delivery-complete` | Written in Delivery's final commit; the earlier commit after pull-request creation writes `Approved: local-qa-review — <decision>`, `phase: automated-review`, `checkpoint: null`, `artifacts.pull_request` |
+| `fiji-address-pr-review` Copilot pass | `ready-for-review` | `checkpoint: ready-for-review` |
+| `fiji-deliver-change` Ready-for-review | `review-requested` | One commit after marking ready and requesting reviewers: `Approved: ready-for-review — <decision>`, `phase: remote-review`, `checkpoint: null` |
+| `fiji-address-pr-review` Review remediation | `review-remediated` | `checkpoint: review-remediation` only when escalated |
+| `fiji-deliver-change` Jira context handoff | `handoff-drafted` before approval, `handoff-recorded` after | Draft: `checkpoint: jira-handoff`. Record: one commit after posting and verifying the comment (or recording no-handoff-needed): `Approved: jira-handoff — <decision>`, `checkpoint: null`, `artifacts.jira_context_comment_id` |
+| `fiji-deliver-change` Cleanup | `cleanup-complete` | Does not write `lifecycle.transition` |
+| `fiji-deliver-change` Post-cleanup reverification | `ready` | Does not write `lifecycle.transition` |
+| `fiji-deliver-change` Stacked Pull Requests step | `base-retargeted` (reported under the current `lifecycle.phase`) | Does not write `lifecycle.transition` |
+| `fiji-deliver-change` Delivery or `fiji-address-pr-review` Copilot pass with a `ci-unmet` criterion | `ci-unmet` (routes a `ci-fail` re-entry) | No checkpoint |
+
+The external actions of Ready-for-review and of the Jira handoff Record happen before their single commit. A crash before that commit leaves the checkpoint pending, and re-approving it re-runs them idempotently.
 
 A `blocked` or `failed` result sets `transition` to the invocation's expected blocked transition, or `null`.
 
@@ -66,7 +70,7 @@ Every invocation states `may_push` for the work-item branch:
 | Automated review (Delivery, Copilot pass) | `true` |
 | Remote reviews and handoff, Review remediation | `true` |
 
-The orchestrator may narrow a default and widens one only for a `ci-fail` re-entry into Implementation. That re-entry gets `may_push: true` so it can measure on CI against the existing pull request (see CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md)). Its remote work stays limited to pushing the branch, while creating the pull request, marking it ready, and requesting review stay with `fiji-deliver-change`. At most one running invocation per branch has `may_push: true`. While any invocation is watching a CI run on the branch, every other invocation on that branch gets `hold`, so a push cannot cancel the run being watched. Before presenting a checkpoint that compares the branch tip with the pull request head, the orchestrator lets an invocation with `may_push: true` push every held commit.
+The orchestrator may narrow a default and widens one only for a `ci-fail` re-entry into Implementation. That re-entry gets `may_push: true` so it can measure on CI against the existing pull request (see CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md)). Its remote work stays limited to pushing the branch, while creating the pull request, marking it ready, and requesting review stay with `fiji-deliver-change`. At most one running invocation per branch has `may_push: true`. While any invocation is watching a CI run on the branch, every other invocation on that branch gets `hold`, so a push cannot cancel the run being watched. Before presenting a checkpoint that compares the branch tip with the pull request head, the orchestrator lets an invocation with `may_push: true` push every local commit the pull request head lacks: held commits, and after lost context any work-item-only commit ahead of the head.
 
 ## CI Evidence
 
@@ -84,7 +88,7 @@ Each stage's owning skill(s) only claim to have produced certain evidence; the o
 |---|---|
 | Plan approval | Work-item file exists at the claimed path and its frontmatter matches the claimed `lifecycle.phase`/`status` (Read). Claimed branch tip equals the claimed commit and, if the branch is checked out in any worktree, that worktree is clean (`verify-git-evidence --branch <branch> --expect-head <commit>`, adding `--expect-base <base_branch>` when `artifacts.base_branch` is set). Jira issue is assigned to the current user and its revision matches the recorded source revision (read-only Jira call). The Operational Requirements section is present: either its "None" line, or entries that each name their evidence, or are marked `unverified` and listed under the result's `risks`. No pull request, check, review, or comment evidence is checked — none exists yet by design. |
 | Implementation approval | Claimed branch tip equals the latest claimed commit, clean where checked out (`verify-git-evidence --branch <branch> --expect-head <commit>`). Claimed commit SHAs and changed files match the work item's File List. Every task the phase claims complete is checked off with matching Implementation Record evidence. Claimed validations appear in Validation Evidence; a criterion may be `pending-ci` only when it is tagged `(verify: ci)`. Still no pull request or review evidence expected. |
-| Ready-for-review | Claimed branch tip equals the latest claimed commit, clean where checked out (`verify-git-evidence --branch <branch> --expect-head <commit>`), and equals the pull request's head SHA (read-only GitHub call). A read-only GitHub call confirms the pull request exists at the claimed URL/number and is draft (or already ready, only when the latest `Re-entry` is `user-request`), carries the claimed assignee and `AI` plus `bug`/`enhancement` labels, targets `artifacts.base_branch` (the default branch when `null`), and Copilot's automated review has no unresolved findings. Every `(verify: ci)` criterion is `ci-met` on a head that counts for the current tip (read-only GitHub calls on the recorded run and, when the heads differ, a compare showing only the work-item file changed). No human-reviewer evidence is checked — that belongs to the next checkpoint. |
+| Ready-for-review | Claimed branch tip equals the latest claimed commit, clean where checked out (`verify-git-evidence --branch <branch> --expect-head <commit>`), and equals the pull request's head SHA (read-only GitHub call). A read-only GitHub call confirms the pull request exists at the claimed URL/number and is draft, or already ready when FIJIₕ marked it ready earlier (the pull request timeline shows the ready event, from an interrupted Ready-for-review or before a later Re-entry), carries the claimed assignee and `AI` plus `bug`/`enhancement` labels, targets `artifacts.base_branch` (the default branch when `null`), and Copilot's automated review has no unresolved findings. Every `(verify: ci)` criterion is `ci-met` on a head that counts for the current tip (read-only GitHub calls on the recorded run and, when the heads differ, a compare showing only the work-item file changed). No human-reviewer evidence is checked — that belongs to the next checkpoint. |
 | Jira handoff | A read-only GitHub call confirms the pull request is ready (not draft) and human review is clear (Transition Rules in [lifecycle.md](lifecycle.md)). The drafted handoff comment, or the no-handoff-needed rationale, in the work item is not marked stale and matches what will be posted or recorded. The work item still exists — cleanup runs only after this checkpoint is approved. |
 | Source reconciliation (only if escalated to `required`) | The source revision recorded in the result matches a fresh read-only Jira fetch. Any claimed pending differences match that fetch and are not yet adopted. Any claimed adopted differences appear in the work item's acceptance criteria, tasks, and Change Log. |
 | Review remediation (only if escalated to `required`) | Claimed finding dispositions match current thread/comment state (read-only GitHub call); claimed fix commits are contained in the branch tip (`verify-git-evidence --branch <branch> --expect-base <fix-commit>`, once per fix commit) and recorded in the work item's Implementation Record. |

@@ -10,6 +10,7 @@ lifecycle:
   status: active
   phase: implementation
   checkpoint: null
+  transition: plan-complete
   attempt: 1
 quality:
   gate: pending

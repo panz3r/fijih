@@ -13,16 +13,18 @@ description: Drafts and commits an execution-ready FIJIₕ work item from a Jira
 
 ## Procedure
 
+When the invocation carries a `plan-approval` request for changes or a checkpoint-verification repair, this is a targeted repair, not a new item: check out `artifacts.branch`, edit the existing work item to apply the request, add a Change Log entry quoting it, keep `lifecycle.checkpoint: plan-approval` and `lifecycle.transition: plan-complete`, commit, and return the same result. The item under repair is never an earlier item.
+
 1. Read the full Jira issue, including its comments, and record its last-updated timestamp as frontmatter `source.revision`. Assign it to the current user unless it already is.
 2. Inspect only the project context needed to identify controlling code, conventions, tests, dependencies, and design constraints.
-3. Before creating the branch, confirm every blocking decision is known: for a later work item, its suffix and whether it stacks (see Multiple Work Items per Jira Issue). If either is missing, return the blocked result (see Result). Then create and check out the branch per the project's branching convention in `AGENTS.md`/instructions, from the tip of `artifacts.base_branch` when set, otherwise from the default branch.
-4. Create `_plans/fiji-work-items/<id>.md` from the template. Set frontmatter `id`, `source.key`, `source.revision`, `artifacts.branch`, `artifacts.base_branch`, and `lifecycle` (`status: draft`, `phase: plan`, `checkpoint: plan-approval`); keep the other template values. Fill Story, Product Context, Acceptance Criteria, Tasks and Subtasks, Engineering Context, Testing Strategy, and Operational Requirements; later phases own File List through Review Record.
-5. Make acceptance criteria measurable and map each task to one or more criteria. Tag a criterion that only CI can measure (job timings, shard balance, coverage merged across shards) `(verify: ci)` and name the workflow or job that measures it. When the measuring workflow or job is unknown, return the blocked result.
+3. Before creating the branch or writing any file, confirm every blocking decision is known: for a later work item, its suffix and whether it stacks (see Multiple Work Items per Jira Issue); for each criterion only CI can measure, the workflow or job that measures it. If any is missing, return the blocked result (see Result). Then create and check out the branch per the project's branching convention in `AGENTS.md`/instructions, from the tip of `artifacts.base_branch` when set, otherwise from the default branch.
+4. Create `_plans/fiji-work-items/<id>.md` from the template. Set frontmatter `id`, `source.key`, `source.revision`, `artifacts.branch`, `artifacts.base_branch`, and `lifecycle` (`status: draft`, `phase: plan`); keep the other template values. Fill Story, Product Context, Acceptance Criteria, Tasks and Subtasks, Engineering Context, Testing Strategy, and Operational Requirements; later phases own File List through Review Record.
+5. Make acceptance criteria measurable and map each task to one or more criteria. Tag a criterion that only CI can measure (job timings, shard balance, coverage merged across shards) `(verify: ci)` and name the workflow or job confirmed in step 3.
 6. Include required happy, unhappy, integration, migration, design, and release work per the project's testing conventions.
 7. If the issue references a Figma URL, read its design context, screenshots, and metadata, and incorporate relevant requirements without copying unrelated design content.
 8. Answer, with read-only evidence, whether delivery depends on configuration outside this repository (see External Delivery Requirements), and record the answer in Operational Requirements.
 9. Record unresolved scope and open product decisions in the work item and under `risks`, taking product decisions only from the issue or the user.
-10. Commit the draft work item and return its path and commit SHA.
+10. Set `lifecycle.checkpoint: plan-approval` and `lifecycle.transition: plan-complete`, commit the draft work item, and return its path and commit SHA.
 
 Change only the work-item file and its commit, the work-item branch, and the Jira issue's assignee; source code belongs to `fiji-implement-work-item`. Leave Plan approval to the user at the `plan-approval` checkpoint. Keep commits local unless the invocation grants `may_push: true`.
 
@@ -56,7 +58,7 @@ Take the suffix and stacking decision from the invocation or the Jira issue; whe
 
 Return `fiji/phase-result/v1` with phase `plan`, transition `plan-complete`, the work-item path under `artifacts.changed_files` and `evidence.work_item_path`, the commit SHA, the branch and `source_revision` under `evidence`, validations performed, risks, and `next_recommended_phase: implementation`; the orchestrator holds it at the Plan approval checkpoint.
 
-When you cannot finish, return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. You cannot ask the user directly: put any question the user must answer in `risks`.
+When you cannot finish, return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. You cannot ask the user directly: put any question the user must answer in `risks`. Blocked results never write `lifecycle.transition`.
 
 Before returning, pass the final result on stdin to `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` (or `--file` with a path outside the project worktree, so the worktree stays clean) and include it as the passing `phase-result-schema` validation. Example:
 

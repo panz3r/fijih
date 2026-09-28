@@ -5,45 +5,40 @@
 3. When multiple items match or no identifier was supplied, ask the user to select one. Several items matching one source key is expected when a Jira issue has sibling work items (`<KEY>` and `<KEY>-<suffix>`, same `source.key`).
 4. When the item is absent, first test for verified cleanup evidence: a cleanup commit that deletes the exact work-item path, final context-handoff evidence when applicable, and a branch tip containing that cleanup commit. If verified, do not restore the item; route to post-cleanup reverification.
 5. Only when verified cleanup evidence is absent is the work item unexpectedly missing. Restore the latest committed copy from branch history through the owning mutation agent. If no committed copy exists, reconstruct conservatively from Jira, git, GitHub, and the project's `AGENTS.md`/instructions, mark unknowns, and require confirmation before mutation.
-6. Validate schema version, workflow version, status, phase, checkpoint, attempt count (per [lifecycle.md](lifecycle.md)'s Attempt Counter), source revision, branch, base branch (read a missing `artifacts.base_branch` as `null`: work items created before the field existed lack it), pull request, and Jira context handoff comment ID.
+6. Validate schema version, workflow version, status, phase, checkpoint, transition, attempt count (per [lifecycle.md](lifecycle.md)'s Attempt Counter), source revision, branch, base branch, pull request, and Jira context handoff comment ID. Read a missing `lifecycle.transition` or `artifacts.base_branch` as `null`: work items created before those fields existed lack them.
 7. Verify the latest phase evidence against durable state.
 
 Expected absence after verified cleanup always takes precedence over restoration or reconstruction.
 
 ## Checkpoint Approval
 
-A checkpoint is pending while `lifecycle.checkpoint` names it. It is approved only when the user approves it in the current session; phase completion, commits, Jira status, and pull-request state are evidence of work, never of approval, so a pending checkpoint without that approval is presented again. Pass an approval to the next invocation as the checkpoint name and the user's decision verbatim (Every Phase Invocation in [phase-contract.md](phase-contract.md)). The approval becomes durable when that phase's first work-item commit, while `lifecycle.checkpoint` still names the checkpoint, adds `Approved: <checkpoint> — <decision>` and sets `lifecycle.checkpoint: null`. In Resume Routing, "`<checkpoint>` approved" means an in-session approval of the pending checkpoint, or `lifecycle.checkpoint: null` with `Approved: <checkpoint>` as the latest `Approved:` entry, `lifecycle.phase` still the phase that entry's commit set, and that phase's work not yet complete. A later backward re-entry (which sets `phase: implementation`) supersedes it.
+A checkpoint is pending while `lifecycle.checkpoint` names it. It is approved only when the user approves it in the current session; phase completion, commits, Jira status, and pull-request state are evidence of work, never of approval, so a pending checkpoint without that approval is presented again. An approval given before a later commit changed the work item's acceptance criteria or tasks no longer counts; present the checkpoint again. Pass an approval to the next invocation as the checkpoint name and the user's decision verbatim (Every Phase Invocation in [phase-contract.md](phase-contract.md)). The phase that acts on it writes the Change Log entry `Approved: <checkpoint> — <decision>` as the audit record, in its single result commit where Result Transitions in [phase-contract.md](phase-contract.md) lists one. Resume Routing never reads `Approved:` entries.
 
 ## Resume Routing
 
-Evaluate the rows top to bottom; the first row whose observed state matches decides the action.
+Evaluate the rows top to bottom; the first row whose observed state matches decides the action. C is `lifecycle.checkpoint`, T is `lifecycle.transition`, and "phase" is `lifecycle.phase`.
 
-| Observed state | Action |
-|---|---|
-| No work item and source ID supplied | Preflight, then Plan |
-| Work item absent and cleanup commit verified | Post-cleanup reverification (automatic) |
-| Post-cleanup reverification clean | Complete |
-| Source revision drifted during Plan or Implementation | Source reconciliation interrupt |
-| `artifacts.base_branch` names a sibling branch whose pull request has merged | Run `fiji-deliver-change`'s Stacked Pull Requests step (retarget or block), then resume the current stage |
-| `lifecycle.checkpoint: source-reconciliation` with no Source reconciliation result in this session | Re-invoke `fiji-reconcile-source` to regenerate its pending differences, then present the checkpoint |
-| GitHub ready pull request with pending human-reviewer findings, and `lifecycle.checkpoint` `null` or `jira-handoff` | Review remediation interrupt (it marks any handoff draft stale) |
-| Local QA review, Ready-for-review, or Jira handoff checkpoint answered with a request for more work | Re-enter Implementation with reason `user-request` (User-requested rework in [lifecycle.md](lifecycle.md)) |
-| `lifecycle.checkpoint` set and not approved | Present that checkpoint, verifying first per the Verify Rule in [lifecycle.md](lifecycle.md) |
-| `phase: plan` after Source reconciliation resolved during Plan, with `checkpoint: null` and no in-session approval | Present the Plan checkpoint (`plan-approval`), verifying first |
-| `source-reconciliation` or `review-remediation` approved | Resume the interrupt's owning skill with the approval, then the suspended stage |
-| `plan-approval` approved | Implementation |
-| `phase: implementation` with `checkpoint: null` | Resume Implementation from first incomplete task |
-| `phase: qa-review` with `quality.gate: fail` | Re-enter Implementation with reason `quality-fail` (Attempt Counter in [lifecycle.md](lifecycle.md)) |
-| `phase: qa-review`, `quality.gate` `pass` or `concerns`, `checkpoint: null` (finalize not yet run) | Run `fiji-finalize-work-item`, then present the Local QA review checkpoint |
-| `implementation-approval` approved | Local QA review: `fiji-quality-review` |
-| `(verify: ci)` criterion `ci-unmet` | Re-enter Implementation with reason `ci-fail` (CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md)) |
-| `local-qa-review` approved in this session (`lifecycle.checkpoint` still `local-qa-review`) | Delivery: `fiji-deliver-change` creates the draft pull request, or updates the existing one after a `ci-fail`/`user-request` re-entry or an interrupted Delivery (User-requested rework in [lifecycle.md](lifecycle.md)) |
-| `(verify: ci)` criterion still `pending-ci`, or measured on a head that no longer counts for the tip | Continue Automated review: measure on the current head |
-| `phase: automated-review`, `checkpoint: null`, Copilot review requested on the pull request, and no `(verify: ci)` criterion `pending-ci` or `ci-unmet` | Continue Automated review: `fiji-address-pr-review` Copilot pass (it runs even when Copilot raised no findings) |
-| `ready-for-review` approved with PR still draft | Remote reviews and handoff stage: mark PR ready, request human reviewers |
-| `ready-for-review` approved with PR already ready after `user-request` rework | Continue Remote reviews and handoff per User-requested rework in [lifecycle.md](lifecycle.md) |
-| Ready pull request with requested human reviews not yet submitted | Report the pending reviewers and stop until the user resumes |
-| Human review clear (Transition Rules in [lifecycle.md](lifecycle.md)) with no handoff draft, or a draft marked stale | Continue Remote reviews and handoff: write the Jira context handoff draft from current evidence, then present the Jira handoff checkpoint |
-| `jira-handoff` approved | Continue Remote reviews and handoff: post or record the approved handoff decision |
-| Jira handoff decision recorded (verified comment or no-handoff-needed rationale) | Continue Remote reviews and handoff: cleanup |
-| Contradictory or unverifiable state | Block and present evidence |
+| # | Observed state | Action |
+|---|---|---|
+| 1 | Work item absent, cleanup commit verified, and post-cleanup reverification clean in this session | Complete |
+| 2 | Work item absent and cleanup commit verified | When the pull request head lacks the cleanup commit, Cleanup (push only); otherwise Post-cleanup reverification (automatic) |
+| 3 | No work item, no verified cleanup commit, and source ID supplied | Preflight, then Plan |
+| 4 | Source revision drifted during Plan or Implementation (phase `plan` or `implementation`) and C is not `source-reconciliation` | Source reconciliation interrupt |
+| 5 | `artifacts.base_branch` names a sibling branch whose pull request has merged | Run `fiji-deliver-change`'s Stacked Pull Requests step (it runs the containment check first and, when that fails, changes nothing and returns blocked), then continue with the rows below |
+| 6 | C `source-reconciliation` with no Source reconciliation result in this session | Re-invoke `fiji-reconcile-source` to regenerate its pending differences, then present the checkpoint |
+| 7 | C set and the user approved it in this session | The action after C: `plan-approval` → Implementation; `implementation-approval` → Local QA review (`fiji-quality-review`); `local-qa-review` → Delivery; `ready-for-review` → Ready-for-review; `jira-handoff` → Jira handoff Record while human review is still clear (otherwise row 9); `source-reconciliation` → `fiji-reconcile-source` with the approval; `review-remediation` → `fiji-address-pr-review` with the approval |
+| 8 | C set and the user asked for more work in this session | At `local-qa-review`, `ready-for-review`, or `jira-handoff`: Re-enter Implementation with reason `user-request` (User-requested rework in [lifecycle.md](lifecycle.md)). At `plan-approval` or `implementation-approval`: targeted repair by `fiji-draft-work-item` or `fiji-implement-work-item`, passing the checkpoint and the request verbatim |
+| 9 | Phase `remote-review`, C `jira-handoff`, and pending human-reviewer findings | Review remediation interrupt (it marks the handoff draft stale and clears the checkpoint) |
+| 10 | C set | Present C, verifying first per the Verify Rule in [lifecycle.md](lifecycle.md) |
+| 11 | Phase `plan`, C `null` | Present `plan-approval`, verifying first |
+| 12 | Phase `implementation`, C `null` | Resume Implementation from the first incomplete task |
+| 13 | Phase `qa-review`, T `quality-gate-recorded`, `quality.gate: fail` | Re-enter Implementation with reason `quality-fail` (Attempt Counter in [lifecycle.md](lifecycle.md); blocks when the budget is spent) |
+| 14 | Phase `qa-review`, T `quality-gate-recorded`, `quality.gate` `pass` or `concerns` | Run `fiji-finalize-work-item`, then present `local-qa-review` |
+| 15 | Phase `automated-review`, T `ci-unmet` | Re-enter Implementation with reason `ci-fail` (CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md); blocks when the budget is spent) |
+| 16 | Phase `automated-review`, T `delivery-complete` | `fiji-address-pr-review` Copilot pass (it runs even when Copilot raised no findings) |
+| 17 | Phase `automated-review`, any other T | Re-run Delivery (it reuses the existing change intent and pull request) |
+| 18 | Phase `remote-review`, T `handoff-recorded` | Cleanup (idempotent: it skips the status commit when `status` is already `complete`) |
+| 19 | Phase `remote-review`, T `review-requested`, `review-remediated`, or `handoff-drafted`, and requested human reviews not all submitted | Report the pending reviewers and stop until the user resumes |
+| 20 | Phase `remote-review`, T `review-requested`, `review-remediated`, or `handoff-drafted`, and pending human-reviewer findings | Review remediation interrupt (it marks any handoff draft stale) |
+| 21 | Phase `remote-review`, T `review-requested`, `review-remediated`, or `handoff-drafted`, and human review clear (Transition Rules in [lifecycle.md](lifecycle.md)) | Jira handoff Draft: write or rewrite the draft from current evidence, then present `jira-handoff` |
+| 22 | Anything else, or contradictory or unverifiable state | Block and present evidence |

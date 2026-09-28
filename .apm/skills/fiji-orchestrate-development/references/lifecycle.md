@@ -1,6 +1,6 @@
 # Full Story Lifecycle
 
-FIJIₕ runs Preflight, then five sequential stages that each end at exactly one checkpoint, plus two on-risk interrupts that suspend the current stage without becoming stages of their own. `lifecycle.checkpoint` holds the name of the pending checkpoint, or `null`.
+FIJIₕ runs Preflight, then five sequential stages that each end at exactly one checkpoint, plus two on-risk interrupts that suspend the current stage without becoming stages of their own. `lifecycle.checkpoint` holds the name of the pending checkpoint, or `null`. `lifecycle.transition` holds the last success transition a phase recorded in its result commit (Result Transitions in [phase-contract.md](phase-contract.md)), or `null`. Resume routes on these two fields.
 
 | Stage | Owning skill(s) | `lifecycle.phase` | Success transition | Checkpoint | Verify before checkpoint |
 |---|---|---|---|---|---|
@@ -35,7 +35,7 @@ An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcom
 - Preflight is read-only and checks policy, repository state, source identity, and active work items; tool availability follows Capability Preflight below.
 - Source drift always suspends the current stage into the Source reconciliation interrupt before another mutating action.
 - Local QA review runs `fiji-quality-review` then `fiji-finalize-work-item` back-to-back, with one checkpoint for the pair. A `FAIL` gate re-enters Implementation as a `quality-fail` re-entry (see the Attempt Counter). Implementation always returns to Local QA review, so every re-entry is reviewed again. `PASS` and `CONCERNS` both go through finalize to the Local QA review checkpoint.
-- **User-requested rework**: at the Local QA review, Ready-for-review, or Jira handoff checkpoint, the user may ask for more work instead of approving. That re-enters Implementation with reason `user-request` (see the Attempt Counter); it is a backward re-entry, not an interrupt. At the Plan or Implementation checkpoint the same request is a targeted repair within that phase instead. The lifecycle then runs forward again, skipping what is already satisfied:
+- **User-requested rework**: at the Local QA review, Ready-for-review, or Jira handoff checkpoint, the user may ask for more work instead of approving. That re-enters Implementation with reason `user-request` (see the Attempt Counter); it is a backward re-entry, not an interrupt. At the Plan or Implementation checkpoint the same request is instead a targeted repair within that phase, invoked with the rejected checkpoint and the user's request verbatim (Every Phase Invocation in [phase-contract.md](phase-contract.md)). The lifecycle then runs forward again, skipping what is already satisfied:
   - Implementation works only the newly requested tasks; Local QA review is scoped to the commits since the last reviewed head.
   - Automated review pushes and re-requests Copilot review on the existing pull request, if there is one, instead of opening a new one. A pull request that is already ready stays ready; it is never converted back to draft.
   - Remote reviews and handoff keeps an already-ready pull request as it is, and re-requests review only from human reviewers whose reviews predate the rework commits.
@@ -55,6 +55,7 @@ Some acceptance criteria can only be measured on CI (job timings, shard balance,
 
 Rules:
 
+- Validation Evidence holds one line per acceptance criterion; a new measurement replaces the previous line.
 - `pending-ci` on a `(verify: ci)` criterion is deferred evidence, not missing evidence: Implementation may complete, Local QA may still `PASS`, and finalize does not block on it. `pending-ci` on an untagged criterion is missing evidence.
 - Automated review owns the measurement. Delivery measures every tagged criterion on the head it pushed; the Copilot pass re-measures on its final head if it pushed anything beyond the work-item file.
 - A measurement on head H counts for the current branch tip only when the tip is H, or a read-only GitHub compare of H to the tip shows that only the work-item file changed. A commit that only records CI results is never pushed while a CI run is being watched; it goes out with the next push, and at the latest as the Copilot pass's final push, which needs no re-measurement since only the work-item file changed.
