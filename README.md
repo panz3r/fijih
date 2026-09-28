@@ -98,6 +98,12 @@ bash test/test-apm-install.sh
 
 `test/test-apm-install.sh` covers the primary APM install, frozen replay, drift repair, project-file preservation, MCP scope, audit, and uninstall.
 
+Test the bundled git-evidence script against temporary repositories and worktrees:
+
+```sh
+bash test/test-verify-git-evidence.sh
+```
+
 ## License
 
 FIJIₕ is licensed under the [MIT License](LICENSE).

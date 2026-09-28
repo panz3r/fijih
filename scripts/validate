@@ -211,6 +211,7 @@ for script in \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence" \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/validate-phase-result" \
   "$ROOT/test/test-apm-install.sh" \
+  "$ROOT/test/test-verify-git-evidence.sh" \
   "$ROOT/test/test-apm-mcp-upgrade.sh"
 do
   /bin/bash -n "$script"

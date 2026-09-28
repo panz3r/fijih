@@ -11,35 +11,105 @@ fiji_require_command() {
 }
 
 TARGET=''
+BRANCH=''
+EXPECT_HEAD=''
+EXPECT_BASE=''
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --target)
-      [ "$#" -ge 2 ] || fiji_die "--target requires a path"
-      TARGET=$2
+    --target|--branch|--expect-head|--expect-base)
+      [ "$#" -ge 2 ] && [ -n "$2" ] || fiji_die "$1 requires a value"
+      case "$1" in
+        --target) TARGET=$2 ;;
+        --branch) BRANCH=$2 ;;
+        --expect-head) EXPECT_HEAD=$2 ;;
+        --expect-base) EXPECT_BASE=$2 ;;
+      esac
       shift 2
       ;;
     *) fiji_die "unknown argument: $1" ;;
   esac
 done
 
-[ -n "$TARGET" ] || fiji_die "usage: verify-git-evidence --target <project-root>"
+[ -n "$TARGET" ] || fiji_die "usage: verify-git-evidence --target <project-root> [--branch <name>] [--expect-head <commit>] [--expect-base <commit>]"
 [ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
 TARGET=$(CDPATH= cd -- "$TARGET" && pwd)
 
 fiji_require_command git
 git -C "$TARGET" rev-parse --git-dir >/dev/null 2>&1 || fiji_die "target is not a git repository: $TARGET"
 
-branch=$(git -C "$TARGET" symbolic-ref --quiet --short HEAD 2>/dev/null || printf 'DETACHED')
-head=$(git -C "$TARGET" rev-parse --verify HEAD 2>/dev/null || printf 'UNBORN')
-if [ -z "$(git -C "$TARGET" status --porcelain)" ]; then
-  clean=true
+fiji_worktree_clean() {
+  if [ -z "$(git -C "$1" status --porcelain)" ]; then
+    printf 'true'
+  else
+    printf 'false'
+  fi
+}
+
+fiji_worktree_for_branch() {
+  local wanted="branch refs/heads/$1"
+  local line path=''
+  while IFS= read -r line; do
+    case "$line" in
+      'worktree '*) path=${line#worktree } ;;
+      "$wanted") printf '%s' "$path"; return 0 ;;
+    esac
+  done < <(git -C "$TARGET" worktree list --porcelain)
+  return 1
+}
+
+if [ -z "$BRANCH" ]; then
+  branch=$(git -C "$TARGET" symbolic-ref --quiet --short HEAD 2>/dev/null || printf 'DETACHED')
+  head=$(git -C "$TARGET" rev-parse --verify HEAD 2>/dev/null || printf 'UNBORN')
+  tip_ref=HEAD
+  checked_out_in=$TARGET
+  clean=$(fiji_worktree_clean "$TARGET")
 else
-  clean=false
+  git -C "$TARGET" show-ref --verify --quiet "refs/heads/$BRANCH" || fiji_die "branch does not exist: $BRANCH"
+  branch=$BRANCH
+  head=$(git -C "$TARGET" rev-parse --verify "refs/heads/$BRANCH^{commit}")
+  tip_ref="refs/heads/$BRANCH"
+  checked_out_in=$(fiji_worktree_for_branch "$BRANCH" || printf 'NONE')
+  if [ "$checked_out_in" != NONE ] && [ -d "$checked_out_in" ]; then
+    clean=$(fiji_worktree_clean "$checked_out_in")
+  else
+    clean=n/a
+  fi
 fi
-upstream=$(git -C "$TARGET" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || printf 'NONE')
+
+upstream=$(git -C "$TARGET" rev-parse --abbrev-ref --symbolic-full-name "${BRANCH:-}@{upstream}" 2>/dev/null || printf 'NONE')
+ahead=n/a
+behind=n/a
+if [ "$upstream" != NONE ]; then
+  read -r ahead behind < <(git -C "$TARGET" rev-list --left-right --count "$tip_ref...${BRANCH:-}@{upstream}")
+fi
 
 printf 'repository_root\t%s\n' "$TARGET"
 printf 'branch\t%s\n' "$branch"
 printf 'head\t%s\n' "$head"
 printf 'worktree_clean\t%s\n' "$clean"
 printf 'upstream\t%s\n' "$upstream"
+printf 'checked_out_in\t%s\n' "$checked_out_in"
+printf 'upstream_ahead\t%s\n' "$ahead"
+printf 'upstream_behind\t%s\n' "$behind"
+
+unmet=0
+if [ -n "$EXPECT_HEAD" ]; then
+  expected=$(git -C "$TARGET" rev-parse --verify --quiet "$EXPECT_HEAD^{commit}" 2>/dev/null || printf 'UNKNOWN')
+  if [ "$expected" = "$head" ]; then
+    printf 'expect_head\tmatch\n'
+  else
+    printf 'expect_head\tmismatch\n'
+    unmet=1
+  fi
+fi
+if [ -n "$EXPECT_BASE" ]; then
+  if [ "$head" != UNBORN ] && git -C "$TARGET" merge-base --is-ancestor "$EXPECT_BASE" "$head" 2>/dev/null; then
+    printf 'expect_base\tcontained\n'
+  else
+    printf 'expect_base\tmissing\n'
+    unmet=1
+  fi
+fi
+
+# Exit 2 separates false evidence from usage or environment errors (exit 1).
+[ "$unmet" -eq 0 ] || exit 2
