@@ -20,7 +20,7 @@ Subphases are not lifecycle phases and keep their stage's `lifecycle.phase`: Del
 
 ## The Verify Rule
 
-The orchestrator verifies at most once per stage or interrupt, and only immediately before presenting a checkpoint whose Verify column says Yes. An `automatic` transition or a completed phase or subphase on its own never triggers verification.
+The orchestrator verifies immediately before each presentation of a checkpoint whose Verify column says Yes, whenever the branch tip, or the phase result whose claims the checkpoint presents, differs from what was last verified for it. An `automatic` transition or a completed phase or subphase on its own never triggers verification.
 
 - Local QA review is the one `required` checkpoint without verify: `fiji-quality-review` is already an independent adversarial review.
 - Interrupts verify only when [Risk Escalation](#risk-escalation) turns their `on-risk` checkpoint into `required`.
@@ -66,7 +66,7 @@ Rules:
 `lifecycle.attempt` is a single rework-cycle counter for the whole work item, not a per-stage counter:
 
 - It starts at `1` and increments by one only on a **backward re-entry**, when the lifecycle returns to an earlier stage. Backward re-entries are a Local QA `FAIL` into Implementation (reason `quality-fail`), a CI-verified criterion measured unmet (reason `ci-fail`), and User-requested rework (reason `user-request`).
-- The quality fix/re-review budget is two rounds; a round is one `quality-fail` or `ci-fail` re-entry. `user-request` re-entries always run and never consume it. When the budget is spent, the next `quality-fail` or `ci-fail` blocks and presents the gate history instead of re-entering Implementation.
+- The quality fix/re-review budget is two rounds; a round is one `quality-fail` or `ci-fail` re-entry. `user-request` re-entries always run and never consume it. When the budget is spent, the next `quality-fail` or `ci-fail` blocks and presents the gate history instead of re-entering Implementation; a user request for more work at that block re-enters Implementation with reason `user-request`.
 - Forward transitions never change it. Interrupts (Source reconciliation, Review remediation) never change it: they suspend and resume a stage rather than re-entering one.
 - A rejected Plan or Implementation checkpoint that returns to the same owning phase for targeted repair is not a re-entry and never changes it.
 - The re-entered phase agent increments it and records the reason in the work item's Change Log in the same commit, as `Re-entry <attempt>: <reason> — <reference>`, where `<reference>` identifies the trigger (for `quality-fail`, the commit that recorded the `FAIL` gate; for `ci-fail`, the CI run ID and head SHA that measured the criterion unmet; for `user-request`, the checkpoint, the branch tip it was presented at, and the user's decision). An entry with the same reference already present means the re-entry was already counted, so it is counted once. Agents read the reason from that entry, not from `attempt > 1`. On resume, `attempt` must equal one plus the number of `Re-entry` entries.
