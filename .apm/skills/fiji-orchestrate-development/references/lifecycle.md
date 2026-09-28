@@ -79,4 +79,6 @@ Preflight records available tool names and probe results under `evidence.tool_av
 
 Preflight also runs the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result --check` to confirm `jq` is available, and records its output under `evidence.tool_availability`. Phase agents and the orchestrator both validate every result with that script, so a missing `jq` blocks every phase.
 
+Preflight also checks that the work-item branch can be pushed: the repository has a remote (`git remote -v`) and a read-only `git ls-remote <remote>` succeeds. It records the result under `evidence.tool_availability`. A missing or unreachable remote blocks the phases that push (Automated review onward, and a `ci-fail` re-entry); Plan, Implementation, and Local QA review continue, and the Local QA review checkpoint names the missing remote as a blocker for Delivery.
+
 Preflight also records which read-only surface can read repository rulesets, branch protection, and check-run `isRequired`: GitHub MCP tools, or read-only `gh api` calls when the project's instructions allow the `gh` CLI. Unlike other tools, its absence never blocks. Plan marks the affected Operational Requirements entries `unverified` instead.
