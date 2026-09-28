@@ -1,0 +1,15 @@
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "qa-review",
+  "outcome": "success",
+  "transition": "quality-gate-recorded",
+  "summary": "Names a subphase instead of a lifecycle phase.",
+  "artifacts": {
+    "changed_files": ["_plans/fiji-work-items/FIJI-TEST-1.md"],
+    "commits": ["0123456789abcdef"]
+  },
+  "validations": [],
+  "risks": [],
+  "evidence": {},
+  "next_recommended_phase": "finalize"
+}

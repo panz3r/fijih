@@ -16,13 +16,37 @@ Every phase invocation must include:
 
 Every phase result must contain:
 
-- `schema`, `phase`, `outcome`, `transition`, and concise `summary`.
-- Changed files and commit SHAs.
+- `schema`, `phase` (a lifecycle phase value), `outcome`, `transition` (see Result Transitions), and concise `summary`.
+- Changed files and commit SHAs, as plain strings.
 - Validation names, outcomes, and useful failure details.
 - Residual risks.
 - A JSON-compatible `evidence` object for phase-specific gates, findings, Jira/GitHub IDs, dispositions, or adopted differences.
-- One next recommended phase or `null`.
+- One next recommended lifecycle phase or `null`, never a skill or subphase name; name a next subphase under `evidence.next_subphase`.
 - Phase-specific durable IDs such as pull request or Jira comment ID under `evidence` when applicable.
+- A `phase-result-schema` validation with outcome `passed`, from running `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result before returning it (on stdin, or `--file` pointing outside the project worktree so the worktree stays clean).
+
+## Result Transitions
+
+| Result from | `transition` on success |
+|---|---|
+| `fiji-draft-work-item` | `plan-complete` |
+| `fiji-reconcile-source` | `source-reconciled` |
+| `fiji-implement-work-item` | `implementation-complete` |
+| `fiji-quality-review` | `quality-gate-recorded` (the gate itself goes under `evidence.gate`) |
+| `fiji-finalize-work-item` | `qa-reviewed` |
+| `fiji-deliver-change` Delivery | `delivery-complete` |
+| `fiji-address-pr-review` Copilot pass | `ready-for-review` |
+| `fiji-deliver-change` Ready-for-review | `review-requested` |
+| `fiji-address-pr-review` Review remediation | `review-remediated` |
+| `fiji-deliver-change` Jira context handoff | `handoff-drafted` before approval, `handoff-recorded` after |
+| `fiji-deliver-change` Cleanup | `cleanup-complete` |
+| `fiji-deliver-change` Post-cleanup reverification | `ready` |
+
+A `blocked` or `failed` result sets `transition` to the invocation's expected blocked transition, or `null`.
+
+## Result Validation
+
+The phase agent validates its own result; the orchestrator never runs the validator. A result that lacks a passed `phase-result-schema` validation, or visibly contradicts [phase-result.schema.json](../assets/schemas/phase-result.schema.json), may be returned once to the same agent for a format-only re-emit: the agent must not re-run the phase or mutate anything. The re-emit does not consume the failed-invocation retry. A second malformed result blocks.
 
 ## Checkpoint Verification
 

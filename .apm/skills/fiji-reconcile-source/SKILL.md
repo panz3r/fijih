@@ -14,4 +14,29 @@ description: Detect and reconcile drift between approved FIJIₕ execution inten
 
 Never silently overwrite approved execution decisions or synchronize implementation-only details back to the source.
 
-Return `fiji/phase-result/v1` with phase `source-reconciliation`; put adopted differences under `evidence`, the commit SHA under `artifacts.commits`, and unresolved risk under `risks`.
+Return `fiji/phase-result/v1` with phase `source-reconciliation` and transition `source-reconciled`; put adopted differences under `evidence`, the commit SHA under `artifacts.commits`, and unresolved risk under `risks`.
+
+Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+
+```json
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "source-reconciliation",
+  "outcome": "success",
+  "transition": "source-reconciled",
+  "summary": "Adopted one additive acceptance criterion from the updated Jira issue.",
+  "artifacts": {
+    "changed_files": ["_plans/fiji-work-items/PROJ-123.md"],
+    "commits": ["8b41d0e"]
+  },
+  "validations": [
+    { "name": "phase-result-schema", "outcome": "passed" }
+  ],
+  "risks": [],
+  "evidence": {
+    "source_revision": "2026-09-22T08:30:00.000+0000",
+    "adopted_differences": [{ "kind": "additive", "summary": "New AC 4: export includes a header row." }]
+  },
+  "next_recommended_phase": "implementation"
+}
+```

@@ -26,4 +26,30 @@ Do not implement source code or approve the draft checkpoint.
 
 ## Result
 
-Return `fiji/phase-result/v1` with phase `plan`, changed work-item path, commit SHA, validations performed, risks, and next recommended phase `implementation` only after Plan approval.
+Return `fiji/phase-result/v1` with phase `plan`, transition `plan-complete`, changed work-item path, commit SHA, validations performed, risks, and next recommended phase `implementation` only after Plan approval.
+
+Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+
+```json
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "plan",
+  "outcome": "success",
+  "transition": "plan-complete",
+  "summary": "Drafted work item PROJ-123 on branch proj-123-export-csv.",
+  "artifacts": {
+    "changed_files": ["_plans/fiji-work-items/PROJ-123.md"],
+    "commits": ["3f9c2a1"]
+  },
+  "validations": [
+    { "name": "phase-result-schema", "outcome": "passed" }
+  ],
+  "risks": ["AC 3 depends on an unresolved product decision."],
+  "evidence": {
+    "work_item_path": "_plans/fiji-work-items/PROJ-123.md",
+    "branch": "proj-123-export-csv",
+    "source_revision": "2026-09-20T10:00:00.000+0000"
+  },
+  "next_recommended_phase": "implementation"
+}
+```

@@ -11,10 +11,10 @@ FIJIₕ groups the story lifecycle into five sequential stages, each ending at e
 | Automated review | `fiji-deliver-change` (Delivery subphase) then `fiji-address-pr-review` (Copilot findings) | `ready-for-review` | Required approval | Yes |
 | Remote reviews and handoff | `fiji-deliver-change` (+ `fiji-address-pr-review` interrupt) | `ready` | Required approval | Yes |
 
-| Interrupt | Owning skill | Suspends which stage | Default checkpoint |
-|---|---|---|---|
-| Source reconciliation | `fiji-reconcile-source` | Plan or Implementation | On risk |
-| Review remediation | `fiji-address-pr-review` | Remote reviews and handoff | On risk |
+| Interrupt | Owning skill | Suspends which stage | Success transition | Default checkpoint |
+|---|---|---|---|---|
+| Source reconciliation | `fiji-reconcile-source` | Plan or Implementation | `source-reconciled` | On risk |
+| Review remediation | `fiji-address-pr-review` | Remote reviews and handoff | `review-remediated` | On risk |
 
 ## The Verify Rule
 
@@ -52,3 +52,5 @@ The orchestrator verifies directly, at most once per stage or interrupt, immedia
 Before the first mutation, probe the required Jira (Atlassian MCP), GitHub, and Figma tool surface with a harmless read against known repository or issue identity, including the GitHub Copilot automated-review tool; mutation capability is checked by tool availability and schema discovery, never by performing a test mutation.
 
 Preflight records available tool names and probe results under `evidence.tool_availability`. A missing or ambiguous required tool blocks the phases that depend on it. FIJIₕ must not substitute a broader wildcard tool or silently skip a required verification operation.
+
+Preflight also runs the bundled, read-only `scripts/validate-phase-result --check` to confirm `jq` is available, and records its output under `evidence.tool_availability`. Every phase agent validates its result with that script, so a missing `jq` blocks every phase.

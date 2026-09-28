@@ -43,4 +43,31 @@ Describe what structurally happened, not a simplified narrative: use "created"/"
 
 Any failed or ambiguous Jira or GitHub mutation is `blocked`. Never duplicate the handoff comment, delete before the handoff decision (posted-and-verified comment, or recorded no-handoff-needed rationale) is recorded, implement product changes, decide the quality gate, mark the PR ready before Copilot's findings are resolved and the Ready-for-review checkpoint is approved, or silently accept post-cleanup evidence that contradicts pre-cleanup state.
 
-Return `fiji/phase-result/v1` for the completed subphase; phase `automated-review` for subphase 1, `remote-review` for subphases 2 through 5. Put Jira comment and PR IDs and URLs under `evidence`, commits under `artifacts.commits`, and use `next_recommended_phase` for the next valid subphase.
+Return `fiji/phase-result/v1` for the completed subphase; phase `automated-review` for subphase 1, `remote-review` for subphases 2 through 5. Use transition `delivery-complete`, `review-requested`, `handoff-drafted` (before the Jira handoff checkpoint) or `handoff-recorded` (after it), `cleanup-complete`, or `ready`, matching the subphase. Put Jira comment and PR IDs and URLs under `evidence`, commits under `artifacts.commits`, the next lifecycle phase (or `null` once post-cleanup reverification is clean) in `next_recommended_phase`, and the next subphase name, if any, under `evidence.next_subphase` — never in `next_recommended_phase`.
+
+Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+
+```json
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "automated-review",
+  "outcome": "success",
+  "transition": "delivery-complete",
+  "summary": "Pushed branch, opened draft PR #42, and requested a Copilot review.",
+  "artifacts": {
+    "changed_files": [".changeset/proj-123-export-csv.md"],
+    "commits": ["0a6e4f9"]
+  },
+  "validations": [
+    { "name": "phase-result-schema", "outcome": "passed" }
+  ],
+  "risks": [],
+  "evidence": {
+    "pull_request": { "number": 42, "url": "https://github.com/acme/app/pull/42", "draft": true },
+    "labels": ["AI", "enhancement"],
+    "copilot_review_requested": true,
+    "next_subphase": "copilot-findings"
+  },
+  "next_recommended_phase": "automated-review"
+}
+```

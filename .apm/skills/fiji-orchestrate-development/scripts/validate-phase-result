@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fiji_die() {
+  printf 'fiji: %s\n' "$*" >&2
+  exit 1
+}
+
+fiji_require_command() {
+  command -v "$1" >/dev/null 2>&1 || fiji_die "required command not found: $1"
+}
+
+FILE=''
+CHECK=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --file)
+      [ "$#" -ge 2 ] || fiji_die "--file requires a path"
+      FILE=$2
+      shift 2
+      ;;
+    --check)
+      CHECK=1
+      shift
+      ;;
+    *) fiji_die "unknown argument: $1" ;;
+  esac
+done
+
+fiji_require_command jq
+
+if [ "$CHECK" -eq 1 ]; then
+  printf 'jq\t%s\n' "$(jq --version)"
+  exit 0
+fi
+
+# Hand-written mirror of assets/schemas/phase-result.schema.json; keep both in sync.
+FILTER='
+def phases: ["preflight", "plan", "source-reconciliation", "implementation", "qa-review", "automated-review", "remote-review", "review-remediation"];
+def required_keys: ["schema", "phase", "outcome", "transition", "summary", "artifacts", "validations", "risks", "evidence", "next_recommended_phase"];
+def string_array: type == "array" and all(.[]; type == "string");
+
+def check_artifacts:
+  if type != "object" then "artifacts must be an object"
+  else
+    ((keys - ["changed_files", "commits"])[] | "unknown artifacts key: \(.)"),
+    ((["changed_files", "commits"] - keys)[] | "missing artifacts key: \(.)"),
+    (if has("changed_files") and ((.changed_files | string_array) | not)
+      then "artifacts.changed_files must be an array of strings" else empty end),
+    (if has("commits") then
+      if (.commits | string_array) | not
+        then "artifacts.commits must be an array of commit SHA strings"
+        else (.commits[] | select(test("^[0-9a-f]{7,40}$") | not) | "artifacts.commits entry is not a commit SHA: \(.)")
+      end
+    else empty end)
+  end;
+
+def check_validations:
+  if type != "array" then "validations must be an array"
+  else
+    (to_entries[] | .key as $i | .value
+      | if type != "object" then "validations[\($i)] must be an object"
+        else
+          ((keys - ["name", "outcome", "details"])[] | "unknown validations[\($i)] key: \(.)"),
+          (if (.name | type) != "string" or .name == ""
+            then "validations[\($i)].name must be a non-empty string" else empty end),
+          (if (.outcome | IN("passed", "failed", "not-run")) | not
+            then "validations[\($i)].outcome must be one of: passed, failed, not-run" else empty end),
+          (if has("details") and (.details | type) != "string"
+            then "validations[\($i)].details must be a string" else empty end)
+        end)
+  end;
+
+def check_result:
+  if type != "object" then "result must be a JSON object"
+  else
+    ((keys - required_keys)[] | "unknown top-level key: \(.)"),
+    ((required_keys - keys)[] | "missing top-level key: \(.)"),
+    (if has("schema") and .schema != "fiji/phase-result/v1"
+      then "schema must be fiji/phase-result/v1" else empty end),
+    (if has("phase") and ((.phase | IN(phases[])) | not)
+      then "phase must be one of: \(phases | join(", "))" else empty end),
+    (if has("outcome") and ((.outcome | IN("success", "blocked", "failed")) | not)
+      then "outcome must be one of: success, blocked, failed" else empty end),
+    (if has("transition") and .transition != null and (.transition | type) != "string"
+      then "transition must be a string or null"
+      elif .outcome == "success" and ((.transition | type) != "string" or .transition == "")
+      then "transition must be a non-empty string when outcome is success"
+      else empty end),
+    (if has("summary") and ((.summary | type) != "string" or .summary == "")
+      then "summary must be a non-empty string" else empty end),
+    (if has("artifacts") then (.artifacts | check_artifacts) else empty end),
+    (if has("validations") then (.validations | check_validations) else empty end),
+    (if has("risks") and ((.risks | string_array) | not)
+      then "risks must be an array of strings" else empty end),
+    (if has("evidence") and (.evidence | type) != "object"
+      then "evidence must be an object" else empty end),
+    (if has("next_recommended_phase") and .next_recommended_phase != null
+        and ((.next_recommended_phase | IN(phases[])) | not)
+      then "next_recommended_phase must be null or one of: \(phases | join(", "))" else empty end)
+  end;
+
+if length != 1 then "input must contain exactly one JSON document" else (.[0] | check_result) end
+'
+
+if [ -n "$FILE" ]; then
+  [ -f "$FILE" ] || fiji_die "result file does not exist: $FILE"
+  problems=$(jq -r -s "$FILTER" "$FILE" 2>/dev/null) || fiji_die "result is not valid JSON: $FILE"
+else
+  problems=$(jq -r -s "$FILTER" 2>/dev/null) || fiji_die "result is not valid JSON"
+fi
+
+if [ -n "$problems" ]; then
+  printf '%s\n' "$problems" | while IFS= read -r problem; do
+    printf 'fiji: phase-result: %s\n' "$problem" >&2
+  done
+  exit 1
+fi
+
+printf 'phase_result\tvalid\n'

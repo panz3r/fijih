@@ -13,4 +13,29 @@ description: Reconcile a FIJIₕ work item's tasks, files, implementation eviden
 
 Do not change product source, erase unresolved findings, or delete the work item.
 
-Return `fiji/phase-result/v1` with phase `qa-review`; put the work-item commit under `artifacts.commits`, the follow-up summary and any task/evidence discrepancies under `evidence`, residual risk under `risks`, and `automated-review` in `next_recommended_phase`. This step runs automatically as part of the Local QA review stage, chained after `fiji-quality-review`; the orchestrator presents one combined checkpoint for the pair, without an intervening verify call.
+Return `fiji/phase-result/v1` with phase `qa-review` and transition `qa-reviewed`; put the work-item commit under `artifacts.commits`, the follow-up summary and any task/evidence discrepancies under `evidence`, residual risk under `risks`, and `automated-review` in `next_recommended_phase`. This step runs automatically as part of the Local QA review stage, chained after `fiji-quality-review`; the orchestrator presents one combined checkpoint for the pair, without an intervening verify call.
+
+Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+
+```json
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "qa-review",
+  "outcome": "success",
+  "transition": "qa-reviewed",
+  "summary": "Reconciled File List and Change Log; no task/evidence discrepancies.",
+  "artifacts": {
+    "changed_files": ["_plans/fiji-work-items/PROJ-123.md"],
+    "commits": ["f19b7d2"]
+  },
+  "validations": [
+    { "name": "phase-result-schema", "outcome": "passed" }
+  ],
+  "risks": ["Large exports are not streamed; memory grows with row count."],
+  "evidence": {
+    "follow_ups": ["Stream CSV rows for large exports."],
+    "discrepancies": []
+  },
+  "next_recommended_phase": "automated-review"
+}
+```

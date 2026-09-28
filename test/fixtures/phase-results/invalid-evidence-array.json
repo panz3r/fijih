@@ -1,0 +1,15 @@
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "implementation",
+  "outcome": "success",
+  "transition": "implementation-complete",
+  "summary": "Reports evidence as an array.",
+  "artifacts": {
+    "changed_files": ["src/example.ts"],
+    "commits": ["0123456789abcdef"]
+  },
+  "validations": [],
+  "risks": [],
+  "evidence": ["AC-1 verified"],
+  "next_recommended_phase": "qa-review"
+}

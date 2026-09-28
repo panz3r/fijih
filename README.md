@@ -31,6 +31,8 @@ The orchestrator itself verifies claimed evidence directly, immediately before e
 
 ## Install Into A Project
 
+FIJIₕ phase agents validate their results with [`jq`](https://jqlang.org/), so it must be on the `PATH` wherever the agent runs commands.
+
 ```sh
 cd /path/to/project
 apm install panz3r/fijih#v0.1.0 --target vscode
@@ -75,7 +77,7 @@ apm uninstall panz3r/fijih#v0.2.0
 
 ## Local Development
 
-Validate the source before installing a local checkout:
+Validate the source before installing a local checkout (requires `jq`):
 
 ```sh
 bash scripts/validate

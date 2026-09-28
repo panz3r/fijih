@@ -16,4 +16,29 @@ description: Independently trace FIJIₕ acceptance criteria to implementation a
 
 Do not modify source code, tests, acceptance criteria, or delivery state.
 
-Return `fiji/phase-result/v1` with phase `qa-review`; place gate and findings under `evidence`, the work-item commit under `artifacts.commits`, and residual risk under `risks`. On `PASS` or `CONCERNS`, the orchestrator chains `fiji-finalize-work-item` automatically before presenting the single Local QA review checkpoint; do not present that checkpoint yourself.
+Return `fiji/phase-result/v1` with phase `qa-review` and transition `quality-gate-recorded`; place the gate under `evidence.gate` and findings under `evidence.findings`, the work-item commit under `artifacts.commits`, and residual risk under `risks`. On `PASS` or `CONCERNS`, the orchestrator chains `fiji-finalize-work-item` automatically before presenting the single Local QA review checkpoint; do not present that checkpoint yourself.
+
+Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+
+```json
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "qa-review",
+  "outcome": "success",
+  "transition": "quality-gate-recorded",
+  "summary": "Gate CONCERNS: all criteria evidenced, one minor follow-up.",
+  "artifacts": {
+    "changed_files": ["_plans/fiji-work-items/PROJ-123.md"],
+    "commits": ["e5a3c28"]
+  },
+  "validations": [
+    { "name": "phase-result-schema", "outcome": "passed" }
+  ],
+  "risks": ["Large exports are not streamed; memory grows with row count."],
+  "evidence": {
+    "gate": "concerns",
+    "findings": [{ "severity": "minor", "file": "src/export/csv.ts", "summary": "Rows are buffered in memory." }]
+  },
+  "next_recommended_phase": "qa-review"
+}
+```

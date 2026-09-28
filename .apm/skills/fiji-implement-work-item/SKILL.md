@@ -24,4 +24,30 @@ For each task in order:
 
 Stop as `blocked` when requirements conflict, a required dependency needs approval, validation cannot run, or repeated local repair does not converge. Do not mark incomplete or unverified work complete, approve your own quality gate, create or ready the pull request, resolve unrelated review findings, or broaden scope without an explicit work-item decision.
 
-Return `fiji/phase-result/v1` with phase `implementation`, changed files, all commit SHAs, validation outcomes, residual risks, and next recommended phase `qa-review` only when every task and criterion is satisfied.
+Return `fiji/phase-result/v1` with phase `implementation`, transition `implementation-complete`, changed files, all commit SHAs, validation outcomes, residual risks, and next recommended phase `qa-review` only when every task and criterion is satisfied.
+
+Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+
+```json
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "implementation",
+  "outcome": "success",
+  "transition": "implementation-complete",
+  "summary": "Implemented CSV export with focused tests; all tasks checked off.",
+  "artifacts": {
+    "changed_files": ["src/export/csv.ts", "src/export/csv.test.ts", "_plans/fiji-work-items/PROJ-123.md"],
+    "commits": ["c7e19a4", "d2f0b63"]
+  },
+  "validations": [
+    { "name": "unit", "outcome": "passed", "details": "src/export: 14 tests passed." },
+    { "name": "type-check", "outcome": "passed" },
+    { "name": "phase-result-schema", "outcome": "passed" }
+  ],
+  "risks": [],
+  "evidence": {
+    "acceptance_criteria_verified": ["AC-1", "AC-2", "AC-3"]
+  },
+  "next_recommended_phase": "qa-review"
+}
+```

@@ -5,9 +5,25 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "phase", "outcome", "transition", "summary", "artifacts", "validations", "risks", "evidence", "next_recommended_phase"],
+  "$defs": {
+    "phase": {
+      "enum": [
+        "preflight",
+        "plan",
+        "source-reconciliation",
+        "implementation",
+        "qa-review",
+        "automated-review",
+        "remote-review",
+        "review-remediation"
+      ]
+    }
+  },
+  "if": { "properties": { "outcome": { "const": "success" } }, "required": ["outcome"] },
+  "then": { "properties": { "transition": { "type": "string", "minLength": 1 } } },
   "properties": {
     "schema": { "const": "fiji/phase-result/v1" },
-    "phase": { "type": "string", "minLength": 1 },
+    "phase": { "$ref": "#/$defs/phase" },
     "outcome": { "enum": ["success", "blocked", "failed"] },
     "transition": { "type": ["string", "null"] },
     "summary": { "type": "string", "minLength": 1 },
@@ -17,7 +33,7 @@
       "required": ["changed_files", "commits"],
       "properties": {
         "changed_files": { "type": "array", "items": { "type": "string" } },
-        "commits": { "type": "array", "items": { "type": "string" } }
+        "commits": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" } }
       }
     },
     "validations": {
@@ -41,6 +57,6 @@
         "type": ["string", "number", "integer", "boolean", "null", "array", "object"]
       }
     },
-    "next_recommended_phase": { "type": ["string", "null"] }
+    "next_recommended_phase": { "anyOf": [{ "$ref": "#/$defs/phase" }, { "type": "null" }] }
   }
 }

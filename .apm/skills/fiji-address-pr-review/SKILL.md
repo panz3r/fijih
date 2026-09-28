@@ -15,4 +15,34 @@ This skill runs in two distinct contexts, told by the orchestrator's invocation:
 
 Do not dismiss valid findings without evidence, expand product scope, alter acceptance criteria, hand off Jira context, or mark the PR ready — marking ready stays owned by `fiji-deliver-change`'s Ready-for-review subphase, gated by its own checkpoint, in both contexts.
 
-Return `fiji/phase-result/v1` with phase `automated-review` when remediating Copilot's findings, or `review-remediation` when remediating human-reviewer findings; put finding dispositions under `evidence`, changed files and commits under `artifacts`, and unresolved risk under `risks`.
+Return `fiji/phase-result/v1` with phase `automated-review` and transition `ready-for-review` when remediating Copilot's findings, or phase `review-remediation` and transition `review-remediated` when remediating human-reviewer findings; put finding dispositions under `evidence`, changed files and commits under `artifacts`, and unresolved risk under `risks`.
+
+Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+
+```json
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "automated-review",
+  "outcome": "success",
+  "transition": "ready-for-review",
+  "summary": "Resolved 2 of 3 Copilot findings with fixes; 1 not applicable, replied with evidence.",
+  "artifacts": {
+    "changed_files": ["src/export/csv.ts", "src/export/csv.test.ts"],
+    "commits": ["b83d15c"]
+  },
+  "validations": [
+    { "name": "unit", "outcome": "passed" },
+    { "name": "phase-result-schema", "outcome": "passed" }
+  ],
+  "risks": [],
+  "evidence": {
+    "pull_request": 42,
+    "dispositions": [
+      { "thread": "PRRT_kwDOA1", "disposition": "valid", "fix_commit": "b83d15c", "resolved": true },
+      { "thread": "PRRT_kwDOA2", "disposition": "valid", "fix_commit": "b83d15c", "resolved": true },
+      { "thread": "PRRT_kwDOA3", "disposition": "not-applicable", "resolved": true }
+    ]
+  },
+  "next_recommended_phase": "remote-review"
+}
+```
