@@ -1,24 +1,29 @@
 ---
 name: fiji-quality-review
-description: Independently trace FIJIₕ acceptance criteria to implementation and tests, assess risk, and issue a PASS, CONCERNS, or FAIL quality gate.
+description: Traces FIJIₕ acceptance criteria to implementation and tests, assesses risk, and records a pass, concerns, or fail quality gate. Use during the FIJIₕ Local QA review stage, before fiji-finalize-work-item; dispatched by fiji-orchestrate-development.
 ---
 # FIJIₕ Quality Review
+
+`fiji-orchestrate-development` dispatches this skill for the Local QA review stage. Your only mutation is the work-item commit in step 6: source, tests, acceptance criteria, the pull request, and Jira stay as found. Fixes belong to `fiji-implement-work-item` through a `quality-fail` re-entry, and the Review Record belongs to pull-request review (`fiji-deliver-change`, `fiji-address-pr-review`). Keep commits local unless the invocation grants `may_push: true`.
 
 1. Read the approved work item, complete branch diff, implementation commits, validation evidence, tests, and applicable instructions. When the latest `Re-entry` in the Change Log is `user-request`, scope the review to the commits since the previous `Reviewed head` plus every criterion the new tasks touch.
 2. Build an acceptance trace: each criterion maps to implementation evidence and verification evidence.
 3. Review changed behavior adversarially for correctness, boundary cases, regressions, security, performance, maintainability, and test quality.
-4. Report only reproducible or directly evidenced findings with severity and file references.
+4. Report only reproducible or directly evidenced findings, each with a file reference and severity `blocking` (must be fixed before delivery) or `minor` (acceptable as follow-up).
 5. Select exactly one gate:
-   - `PASS`: every criterion is evidenced and no blocking issue remains. A `(verify: ci)` criterion recorded `pending-ci` is deferred to Automated review, not missing; `pending-ci` on an untagged criterion is missing.
-   - `CONCERNS`: non-blocking residual risk or minor follow-up remains.
-   - `FAIL`: a criterion, required validation, or production-safety condition is unmet.
-6. Update only Quality Gate and related review evidence in the work item, recording `Reviewed head: <sha>` (the branch tip you reviewed) in the Quality Gate section, then commit it.
+   - `pass`: every criterion is evidenced and no finding remains. A `(verify: ci)` criterion recorded `pending-ci` is deferred to Automated review, not missing; `pending-ci` on an untagged criterion is missing.
+   - `concerns`: every criterion is evidenced and only `minor` findings or non-blocking residual risk remain.
+   - `fail`: a criterion, required validation, or production-safety condition is unmet, or any `blocking` finding remains. A criterion without evidence is `fail`, not a block.
+6. Record the review in one work-item commit:
+   - When the invocation follows the approved `implementation-approval` checkpoint and `lifecycle.checkpoint` still names it, add the Change Log entry `Approved: implementation-approval — <decision>` with the user's decision verbatim.
+   - Set `lifecycle.phase: qa-review`, `lifecycle.checkpoint: null`, and `quality.gate` to the selected gate (`pass`, `concerns`, or `fail`).
+   - In the Quality Gate section, record the gate, the acceptance trace, the findings, and `Reviewed head: <sha>` (the branch tip you reviewed).
 
-Do not modify source code, tests, acceptance criteria, or delivery state, and do not push unless the invocation grants `may_push: true`.
+Return `fiji/phase-result/v1` with phase `qa-review`, `outcome: success`, and transition `quality-gate-recorded` for every recorded gate, including `fail`. Place the gate under `evidence.gate`, findings under `evidence.findings`, every `pending-ci` criterion under `evidence.deferred_ci_criteria`, the work-item commit under `artifacts.commits`, and residual risk under `risks`. Set `next_recommended_phase` to `implementation` on `fail`, and to `qa-review` on `pass` or `concerns`: `fiji-finalize-work-item` runs next, and the orchestrator presents the Local QA review checkpoint after finalize, so return as soon as the result validates.
 
-Return `fiji/phase-result/v1` with phase `qa-review` and transition `quality-gate-recorded`; place the gate under `evidence.gate`, findings under `evidence.findings`, and every `pending-ci` criterion under `evidence.deferred_ci_criteria`, the work-item commit under `artifacts.commits`, and residual risk under `risks`. On `PASS` or `CONCERNS`, the orchestrator chains `fiji-finalize-work-item` automatically before presenting the single Local QA review checkpoint; do not present that checkpoint yourself.
+When you cannot finish because the work item or branch diff cannot be read or the work-item commit fails, return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. You cannot ask the user directly: put any question the user must answer in `risks`.
 
-Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+Before returning, pass the final result on stdin to `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` (or `--file` with a path outside the project worktree, so the worktree stays clean) and include it as the passing `phase-result-schema` validation. Example:
 
 ```json
 {
@@ -26,7 +31,7 @@ Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-developmen
   "phase": "qa-review",
   "outcome": "success",
   "transition": "quality-gate-recorded",
-  "summary": "Gate CONCERNS: all criteria evidenced, one minor follow-up.",
+  "summary": "Gate concerns: all criteria evidenced, one minor follow-up.",
   "artifacts": {
     "changed_files": ["_plans/fiji-work-items/PROJ-123.md"],
     "commits": ["e5a3c28"]

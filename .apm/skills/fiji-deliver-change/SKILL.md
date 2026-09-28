@@ -1,25 +1,35 @@
 ---
 name: fiji-deliver-change
-description: Deliver a finalized FIJIₕ change through change intent, push, draft pull request, automated Copilot review, ready-for-review, human review, Jira context handoff, and cleanup.
+description: Delivers a finalized FIJIₕ change through change intent, push, draft pull request, Copilot review, ready-for-review, human review requests, Jira context handoff, and cleanup. Use when fiji-orchestrate-development dispatches Delivery or the Remote reviews and handoff subphases.
 ---
 # Deliver FIJIₕ Change
 
-Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for branch, change-intent, and reviewer conventions. Own these ordered subphases, spanning the Automated review and Remote reviews and handoff stages:
+Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for branch, change-intent, and reviewer conventions. Own these ordered subphases, spanning the Automated review and Remote reviews and handoff stages. When the invocation follows the approved `<checkpoint>` checkpoint and `lifecycle.checkpoint` still names it, your first work-item commit adds the Change Log entry `Approved: <checkpoint> — <decision>` with the user's decision verbatim and sets `lifecycle.checkpoint: null`.
 
 1. **Delivery** (Automated review stage; phase `automated-review`):
-   - Create required change intent, commit it, push, then create or update the **draft** pull request with the GitHub Pull Request Metadata below and request a Copilot automated review. Record durable IDs and URLs.
+   - Create the change intent `AGENTS.md` requires (the project's release-note or changeset entry), commit it, push, then create or update the **draft** pull request with the GitHub Pull Request Metadata below and request a Copilot automated review. Record durable IDs and URLs.
+   - Then commit the work item: `Approved: local-qa-review — <decision>` when following that approval, `lifecycle.phase: automated-review`, `lifecycle.checkpoint: null`, `artifacts.pull_request: <PR URL>`.
    - Take any operational or merge instructions in the pull request body only from the work item's Operational Requirements, keeping their `unverified` markers.
-   - Do not request human reviewers or mark the PR ready: `fiji-address-pr-review` handles Copilot's findings next, and only an approved Ready-for-review checkpoint unlocks subphase 2.
-   - Measure every `(verify: ci)` criterion on the pushed head: watch its workflow or job and record `AC-<n>: ci-met — <value> (run <run_id> on <head_sha>)` or `ci-unmet` in Validation Evidence. Commit that record but do not push it while watching CI; it goes out with the next push. If any criterion is `ci-unmet`, return transition `ci-unmet` with those criteria under `evidence.ci_unmet_criteria` and `next_recommended_phase: implementation`.
-   - After a `user-request` rework the pull request already exists and may already be ready: push, update it in place without converting it back to draft, and re-request Copilot review on the new head.
-2. **Ready-for-review** (Remote reviews and handoff stage; phase `remote-review`): runs only once Copilot's findings are resolved **and** the Ready-for-review checkpoint is approved; never mark the PR ready before both. Mark the pull request ready (out of draft) and request human review from the owning team per `AGENTS.md`/`TEAMS.md`, always including that team's QA Engineer. `fiji-address-pr-review` remediates human-reviewer findings, as it does Copilot's; this skill only requests reviews. When the PR is already ready after a `user-request` rework, skip marking it ready and re-request review only from the human reviewers whose reviews predate the rework commits.
-3. **Jira context handoff** (phase `remote-review`; reachable only once the on-risk Review remediation interrupt has no unresolved human-reviewer findings, in addition to Copilot's earlier pass already being clean): decide whether there is significant deferred work or notable implementation rationale to hand off (see Jira Context Handoff Comment). Draft the comment, or the no-handoff-needed rationale, from final evidence and present it at the Jira handoff checkpoint for approval — this decision is never automatic. A draft marked stale is never presented: rewrite it from current evidence first. Only after approval: search the original Jira issue for `FIJI-CONTEXT:<work-item-id>:<workflow-version>`, create/update/supersede idempotently, and verify by reading the durable comment; or record the approved no-handoff-needed decision in the Change Log.
-4. **Cleanup** (phase `remote-review`): record the handoff decision (verified comment ID, or the no-handoff-needed rationale), mark complete, delete only the exact work item, commit, and push.
-5. **Post-cleanup reverification** (phase `remote-review`): reverify post-cleanup evidence — checks, review state, branch state. Do not transition the Jira issue: project automation owns every status change after `work-started`. Read the issue's current status once and report it under `evidence` as informational only; a status that has not caught up yet never blocks. Any discrepancy from the expected post-cleanup state is `blocked`, escalating per the workflow's risk-escalation rules rather than silently completing.
+   - Leave the pull request in draft with Copilot as its only requested reviewer: `fiji-address-pr-review` handles Copilot's findings next, and subphase 2 readies it.
+   - Measure every `(verify: ci)` criterion on the pushed head: watch its workflow or job, record `AC-<n>: ci-met — <value> (run <run_id> on <head_sha>)` or `ci-unmet` in Validation Evidence, and commit that record (Push Rights and CI Evidence covers holding it). If any criterion is `ci-unmet`, return `outcome: success`, transition `ci-unmet`, those criteria under `evidence.ci_unmet_criteria`, and `next_recommended_phase: implementation`.
+   - After a `user-request` rework the pull request already exists and may already be ready: push, update it in place keeping its current draft or ready state, and re-request Copilot review on the new head.
+2. **Ready-for-review** (Remote reviews and handoff stage; phase `remote-review`): runs once Copilot's findings are resolved **and** the invocation states the `ready-for-review` checkpoint was approved; until both hold, the pull request stays in draft. First commit `Approved: ready-for-review — <decision>`, `lifecycle.phase: remote-review`, `lifecycle.checkpoint: null`. Then resolve the owning team and its QA Engineer from `AGENTS.md`/`TEAMS.md`; when either cannot be resolved, keep the pull request in draft, request no reviewers, and return `blocked` naming the missing mapping. Once both resolve, mark the pull request ready (out of draft) and request human review from that team, always including its QA Engineer. `fiji-address-pr-review` remediates human-reviewer findings, as it does Copilot's; this skill only requests reviews. When the PR is already ready after a `user-request` rework, skip marking it ready and re-request review only from the human reviewers whose reviews predate the rework commits.
+3. **Jira context handoff** (phase `remote-review`; reachable only once every requested human reviewer has submitted a review, no human-reviewer finding is unresolved, and Copilot's earlier pass is clean. After `review-requested`, the orchestrator waits for those submitted reviews before invoking it). The handoff decision is always the user's, taken at the `jira-handoff` checkpoint:
+   - **Draft** (no `jira-handoff` approval in the invocation): decide whether there is significant deferred work or notable implementation rationale to hand off (see Jira Context Handoff Comment). Write the comment, or the no-handoff-needed rationale, from final evidence into the Review Record under a `Jira handoff draft` entry, set `lifecycle.checkpoint: jira-handoff`, commit, and return `handoff-drafted`. A `Jira handoff draft` marked stale is rewritten from current evidence and returned as `handoff-drafted` before anything is posted.
+   - **Record** (the invocation states the `jira-handoff` checkpoint was approved): first commit `Approved: jira-handoff — <decision>` and `lifecycle.checkpoint: null`. To post, search the original Jira issue for `FIJI-CONTEXT:<work-item-id>:<workflow-version>`, create, update, or supersede the marked comment idempotently, verify it by reading the durable comment back, set `artifacts.jira_context_comment_id`, commit, and return `handoff-recorded`. When the approved decision is no handoff, record it with its rationale in the Change Log, commit, and return `handoff-recorded`.
+4. **Cleanup** (phase `remote-review`): confirm the handoff decision (a verified `artifacts.jira_context_comment_id`, or the no-handoff-needed Change Log entry) is committed; otherwise return `blocked`. Commit `lifecycle.status: complete`, then delete the exact work-item path in a separate commit, and push both.
+5. **Post-cleanup reverification** (phase `remote-review`): confirm the expected post-cleanup state:
+   - the branch tip is the pushed cleanup commit and equals the pull request head;
+   - the work-item path is absent at the tip;
+   - the pull request is open, not draft, and has no unresolved review threads;
+   - when a handoff comment was posted, it reads back under its marker;
+   - no required check on the tip has failed. A required check still in progress is reported under `evidence.ci_runs` and is not a discrepancy.
+
+   Leave the Jira status to project automation, which owns every status change after `work-started`: read the issue's current status once and report it under `evidence` as informational only; a status that has not caught up yet never blocks. When evidence differs from the expected state, return `blocked` with each discrepancy listed under `risks`; the orchestrator escalates. When it matches, return `ready` with `next_recommended_phase: null`.
 
 ## Push Rights and CI Evidence
 
-Every subphase that pushes (Delivery, Cleanup) pushes only when the invocation grants `may_push: true`. Under `hold`, commit locally and list the unpushed commits under `evidence.held_commits`; batch work-item-only commits the same way while a CI run on the branch is being watched. Report every CI run you rely on under `evidence.ci_runs` with its `run_id`, `head_sha`, and `conclusion`. Only a run on the current branch tip is evidence for it, and a run cancelled by a newer push is `inconclusive`, never a pass or a fail.
+Keep commits local unless the invocation grants `may_push: true`. Under `hold`, commit locally and list the unpushed commits under `evidence.held_commits`. While a CI run on the branch is being watched, keep work-item-only commits (such as the Validation Evidence record) local and listed the same way; they go out with the next push. Count a run only when its `head_sha` equals the branch tip it measures; a run cancelled by a newer push is `inconclusive` and must be observed again. Report every run you rely on under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`.
 
 ## GitHub Pull Request Metadata
 
@@ -28,6 +38,26 @@ Every pull request FIJIₕ creates or updates carries:
 - Assignee: the authenticated GitHub user.
 - Labels: `AI` always (every FIJIₕ-authored change contains AI-generated code), plus exactly one of `bug` (source Jira issue type is Bug/Defect) or `enhancement` (every other type).
 - Base: `artifacts.base_branch`, or the default branch when it is `null`.
+
+## Jira Mutation Allowlist
+
+| FIJIₕ operation | Allowed mutation |
+|---|---|
+| Assign work item (Draft) | Assignee only, and only when the issue is not already assigned to the current user |
+| Transition work started (Implementation) | One status transition, matched dynamically, only while the issue's status category is still "To Do" |
+| Hand off context (here) | At most one marked comment per work item on the original issue, only when there is significant deferred work or notable implementation rationale to hand off |
+
+No other Jira field may be written by any phase. `work-started` is the only status FIJIₕ ever writes; every later status change belongs to project automation and is read-only to FIJIₕ.
+
+## Jira Context Handoff Comment
+
+The local work item is deleted a few steps later in Cleanup; this comment is the only durable place its context survives. Propose it when there is a genuinely significant follow-up, deferred scope, known limitation, residual risk, required operational/documentation action, **or** a non-obvious implementation decision, trade-off, or discovered constraint that explains why the change was built the way it was — anything a future reader of the Jira card would need once the local work item is gone. Draft a one-line no-handoff-needed rationale instead only when genuinely nothing in either category exists.
+
+When posted, marker: `FIJI-CONTEXT:<work-item-id>:<workflow-version>`. The comment includes implementation outcome, validation, durable links, notable implementation decisions/trade-offs/discovered constraints and why they were resolved that way (sourced from the work item's Engineering Context and Implementation Record sections), follow-ups, leftovers, residual risks, and remaining operational or documentation work (operational steps copied from the work item's Operational Requirements, keeping their `unverified` markers); only categories with genuine content are included.
+
+When several work items share the Jira issue, each posts under its own marker, since the marker uses the work-item id rather than the Jira key. A later item's comment links to the earlier item's comment, found by that item's marker, instead of repeating its content.
+
+Describe what structurally happened, not a simplified narrative: use "created"/"deleted" rather than a continuity-implying verb like "moved", "migrated", or "renamed" unless the underlying object (same file, same resource ID, same record) genuinely stayed the same one — check identity before choosing the verb, since a future reader of the Jira card cannot see the local work item's history to catch the imprecision.
 
 ## Stacked Pull Requests
 
@@ -39,31 +69,15 @@ When `artifacts.base_branch` names a sibling work item's branch and that sibling
 
 This step can run during any stage. Report it under the work item's current `lifecycle.phase` with transition `base-retargeted`; it pushes nothing.
 
-## Jira Mutation Allowlist
+## Phase Result
 
-| FIJIₕ operation | Allowed mutation |
-|---|---|
-| Assign work item (Draft) | Assignee only, and only when the issue is not already assigned to the current user |
-| Transition work started (Implementation) | One status transition, matched dynamically, only while the issue's status category is still "To Do" |
-| Hand off context (here) | At most one marked comment per work item on the original issue, only when there is significant deferred work or notable implementation rationale to hand off |
+This skill delivers the change, requests reviews, hands off context, and cleans up. Product changes belong to `fiji-implement-work-item` and the quality gate to `fiji-quality-review`.
 
-These rules make a later work item on the same Jira issue (see `fiji-draft-work-item`'s Multiple Work Items per Jira Issue) skip the assign and transition its sibling already made. No other Jira field may be written by any phase. `work-started` is the only status FIJIₕ ever writes; every later status change belongs to project automation and is read-only to FIJIₕ.
+Return `fiji/phase-result/v1` for the completed subphase; phase `automated-review` for subphase 1, `remote-review` for subphases 2 through 5. Use transition `delivery-complete` (or `ci-unmet`), `review-requested`, `handoff-drafted` or `handoff-recorded`, `cleanup-complete`, or `ready`, matching the subphase. Put Jira comment and PR IDs and URLs under `evidence`, commits under `artifacts.commits`, the next lifecycle phase (or `null` once post-cleanup reverification is clean) in `next_recommended_phase`, and the next subphase under `evidence.next_subphase` — never in `next_recommended_phase`: `copilot-pass` after `delivery-complete`, `jira-context-handoff` after `review-requested` or `handoff-drafted`, `cleanup` after `handoff-recorded`, `post-cleanup-reverification` after `cleanup-complete`; omit it after `ready`, `ci-unmet`, and `base-retargeted`.
 
-## Jira Context Handoff Comment
+Return `blocked` when a Jira or GitHub mutation fails or is ambiguous, a required approval or reviewer mapping is missing, or post-cleanup evidence contradicts the expected state. When you cannot finish, return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. You cannot ask the user directly: put any question the user must answer in `risks`.
 
-The local work item is deleted a few steps later in Cleanup; this comment is the only durable place its context survives. Post it when there is a genuinely significant follow-up, deferred scope, known limitation, residual risk, required operational/documentation action, **or** a non-obvious implementation decision, trade-off, or discovered constraint that explains why the change was built the way it was — anything a future reader of the Jira card would need once the local work item is gone. Skip the comment entirely, and record that decision (with a one-line rationale) in the work item's Change Log instead, only when genuinely nothing in either category exists.
-
-When posted, marker: `FIJI-CONTEXT:<work-item-id>:<workflow-version>`. The comment includes implementation outcome, validation, durable links, notable implementation decisions/trade-offs/discovered constraints and why they were resolved that way (sourced from the work item's Engineering Context and Implementation Record sections), follow-ups, leftovers, residual risks, and remaining operational or documentation work (operational steps copied from the work item's Operational Requirements, keeping their `unverified` markers); only categories with genuine content are included.
-
-When several work items share the Jira issue, each posts under its own marker, since the marker uses the work-item id rather than the Jira key. A later item's comment links to the earlier item's comment, found by that item's marker, instead of repeating its content.
-
-Describe what structurally happened, not a simplified narrative: use "created"/"deleted" rather than a continuity-implying verb like "moved", "migrated", or "renamed" unless the underlying object (same file, same resource ID, same record) genuinely stayed the same one — check identity before choosing the verb, since a future reader of the Jira card cannot see the local work item's history to catch the imprecision.
-
-Any failed or ambiguous Jira or GitHub mutation is `blocked`. Never duplicate the handoff comment, delete before the handoff decision (posted-and-verified comment, or recorded no-handoff-needed rationale) is recorded, implement product changes, decide the quality gate, or silently accept post-cleanup evidence that contradicts pre-cleanup state.
-
-Return `fiji/phase-result/v1` for the completed subphase; phase `automated-review` for subphase 1, `remote-review` for subphases 2 through 5. Use transition `delivery-complete`, `review-requested`, `handoff-drafted` (before the Jira handoff checkpoint) or `handoff-recorded` (after it), `cleanup-complete`, or `ready`, matching the subphase. Put Jira comment and PR IDs and URLs under `evidence`, commits under `artifacts.commits`, the next lifecycle phase (or `null` once post-cleanup reverification is clean) in `next_recommended_phase`, and the next subphase name, if any, under `evidence.next_subphase` — never in `next_recommended_phase`.
-
-Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+Before returning, pass the final result on stdin to `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` (or `--file` with a path outside the project worktree, so the worktree stays clean) and include it as the passing `phase-result-schema` validation. Example (Delivery):
 
 ```json
 {
@@ -84,7 +98,7 @@ Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-developmen
     "pull_request": { "number": 42, "url": "https://github.com/acme/app/pull/42", "draft": true },
     "labels": ["AI", "enhancement"],
     "copilot_review_requested": true,
-    "next_subphase": "copilot-findings"
+    "next_subphase": "copilot-pass"
   },
   "next_recommended_phase": "automated-review"
 }

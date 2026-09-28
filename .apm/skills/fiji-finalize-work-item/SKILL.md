@@ -1,21 +1,27 @@
 ---
 name: fiji-finalize-work-item
-description: Reconcile a FIJIₕ work item's tasks, files, implementation evidence, validation, quality gate, and change history before delivery.
+description: Verifies a FIJIₕ work item's tasks and acceptance evidence against commits, reconciles its records, and marks finalize complete. Use when fiji-orchestrate-development runs the Local QA review stage after fiji-quality-review.
 ---
 # Finalize FIJIₕ Work Item
 
-1. Require a quality gate of `PASS` or `CONCERNS`. This step runs automatically as part of the Local QA review stage, immediately after `fiji-quality-review` returns and before the stage's checkpoint is presented — do not wait for a prior approval, since none has happened yet. A `FAIL` or undecided gate blocks.
-2. Verify every task and acceptance criterion against committed evidence. Implementation tracks tasks as it completes them, so this is a verification pass: correct only genuine bookkeeping slips, and report any discrepancy between a checked task and its evidence under `evidence` rather than silently rewriting it. A criterion with no evidence blocks. `AC-<n>: pending-ci` on a criterion tagged `(verify: ci)` is deferred evidence and does not block; on an untagged criterion it is missing evidence.
-3. Correct stale File List, Implementation Record, Validation Evidence, and Change Log entries. Do not touch the Review Record: pull-request review has not happened yet at this phase.
-4. Record the currently known residual risks, follow-ups, leftovers, deferred scope, and operational or documentation actions. Treat this as a first pass — `fiji-deliver-change` re-derives the final list from post-review evidence when it makes the Jira context handoff decision.
-5. Keep lifecycle phase at `qa-review`; do not set terminal completion yet.
-6. Commit the reconciled work item.
+`fiji-orchestrate-development` dispatches this phase automatically in the Local QA review stage, right after `fiji-quality-review` returns and before the stage's checkpoint is presented; no approval precedes it.
 
-Do not change product source, erase unresolved findings, delete the work item, or push unless the invocation grants `may_push: true`.
+Edit only the work item: task checkboxes, File List, Implementation Record, Validation Evidence, Change Log, and `lifecycle.checkpoint`. The Quality Gate section and its findings belong to `fiji-quality-review`, the Review Record to `fiji-deliver-change` and `fiji-address-pr-review`, and product source to `fiji-implement-work-item`; leave them unchanged. Keep the work item in place, and keep commits local unless the invocation grants `may_push: true`.
 
-Return `fiji/phase-result/v1` with phase `qa-review` and transition `qa-reviewed`; put the work-item commit under `artifacts.commits`, the follow-up summary and any task/evidence discrepancies under `evidence`, residual risk under `risks`, and `automated-review` in `next_recommended_phase`. This step runs automatically as part of the Local QA review stage, chained after `fiji-quality-review`; the orchestrator presents one combined checkpoint for the pair, without an intervening verify call.
+1. Read `quality.gate` from the work-item frontmatter. Continue on `pass` or `concerns`; `fail` or `pending` blocks.
+2. Before editing, check every task and acceptance criterion against committed evidence. Implementation checks off tasks as it completes them, so this is a verification pass:
+   - An acceptance criterion with no evidence, or an unchecked task with no evidence, blocks. `AC-<n>: pending-ci` on a criterion tagged `(verify: ci)` is deferred evidence and does not block; on an untagged criterion it is missing evidence.
+   - A checked task with no committed evidence stays checked and is listed under `evidence.discrepancies`; it does not block (the user sees it at the Local QA review checkpoint).
+   - A bookkeeping slip is a record lagging committed evidence (e.g. an unchecked task whose commit and Implementation Record entry exist).
+3. Fix each bookkeeping slip and note it in the Change Log, then bring stale File List, Implementation Record, Validation Evidence, and Change Log entries up to date with committed evidence.
+4. Record the currently known residual risks under `risks`, and follow-ups, leftovers, deferred scope, and operational or documentation actions under `evidence.follow_ups`. This is a first pass: `fiji-deliver-change` re-derives the final list from post-review evidence when it makes the Jira context handoff decision.
+5. Set `lifecycle.checkpoint: local-qa-review`, keep `lifecycle.phase: qa-review`, and leave `lifecycle.status` as is. This marks finalize as run, so commit the work item even when nothing else changed.
 
-Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+Return `fiji/phase-result/v1` with phase `qa-review`, outcome `success`, and transition `qa-reviewed`; put the work-item commit under `artifacts.commits`, the follow-ups under `evidence.follow_ups`, task/evidence discrepancies under `evidence.discrepancies` (empty when none), residual risk under `risks`, and `automated-review` in `next_recommended_phase`.
+
+When you cannot finish, return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. You cannot ask the user directly: put any question the user must answer in `risks`. Blocking conditions are a `quality.gate` of `fail` or `pending`, and an acceptance criterion or unchecked task with no evidence; list the gate value or each unevidenced criterion or task under `evidence.blocking`.
+
+Before returning, pass the final result on stdin to `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` (or `--file` with a path outside the project worktree, so the worktree stays clean) and include it as the passing `phase-result-schema` validation. Example:
 
 ```json
 {
@@ -23,7 +29,7 @@ Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-developmen
   "phase": "qa-review",
   "outcome": "success",
   "transition": "qa-reviewed",
-  "summary": "Reconciled File List and Change Log; no task/evidence discrepancies.",
+  "summary": "Reconciled File List and Change Log and set checkpoint local-qa-review; no task/evidence discrepancies.",
   "artifacts": {
     "changed_files": ["_plans/fiji-work-items/PROJ-123.md"],
     "commits": ["f19b7d2"]
@@ -34,7 +40,8 @@ Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-developmen
   "risks": ["Large exports are not streamed; memory grows with row count."],
   "evidence": {
     "follow_ups": ["Stream CSV rows for large exports."],
-    "discrepancies": []
+    "discrepancies": [],
+    "blocking": []
   },
   "next_recommended_phase": "automated-review"
 }
