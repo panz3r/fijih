@@ -1,5 +1,7 @@
 # Phase Contract Protocol
 
+## Every Phase Invocation
+
 Every phase invocation must include:
 
 - The phase's owning skill, given to the spawned subagent as its complete instructions.
@@ -15,16 +17,14 @@ Every phase invocation must include:
 - Required validations and retry budget.
 - Required `fiji/phase-result/v1` output.
 
-Every phase result must contain:
+## Every Phase Result
 
-- `schema`, `phase` (a lifecycle phase value), `outcome`, `transition` (see Result Transitions), and concise `summary`.
-- Changed files and commit SHAs, as plain strings.
-- Validation names, outcomes, and useful failure details.
-- Residual risks.
-- A JSON-compatible `evidence` object for phase-specific gates, findings, Jira/GitHub IDs, dispositions, or adopted differences.
-- One next recommended lifecycle phase or `null`, never a skill or subphase name; name a next subphase under `evidence.next_subphase`.
-- Phase-specific durable IDs such as pull request or Jira comment ID under `evidence` when applicable.
-- A `phase-result-schema` validation with outcome `passed`, from running `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result before returning it (on stdin, or `--file` pointing outside the project worktree so the worktree stays clean).
+Every result is a `fiji/phase-result/v1` object matching [phase-result.schema.json](../assets/schemas/phase-result.schema.json), which `validate-phase-result` enforces. Beyond the schema:
+
+- `transition` is the name in Result Transitions below.
+- `next_recommended_phase` is a lifecycle phase or `null`, never a skill or subphase name; a next subphase goes under `evidence.next_subphase`.
+- Durable IDs, such as the pull request or Jira comment ID, go under `evidence`.
+- The agent runs `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on its final result before returning it (on stdin, or `--file` outside the project worktree so the worktree stays clean) and reports it as the `phase-result-schema` validation.
 
 ## Result Transitions
 
