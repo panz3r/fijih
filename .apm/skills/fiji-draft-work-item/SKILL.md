@@ -19,10 +19,27 @@ description: Create an execution-ready, committed FIJIₕ work item from a Jira 
 5. Make acceptance criteria measurable and map each task to one or more criteria. Tag a criterion that only CI can measure (job timings, shard balance, coverage merged across shards) `(verify: ci)` and name the workflow or job that measures it; ask rather than guess when unsure.
 6. Include required happy, unhappy, integration, migration, design, and release work per the project's testing conventions.
 7. If the issue references a Figma URL, read its design context, screenshots, and metadata, and incorporate relevant requirements without copying unrelated design content.
-8. Mark unresolved scope explicitly; never invent product decisions.
-9. Commit the draft work item and return its path and commit SHA.
+8. Answer, with read-only evidence, whether delivery depends on configuration outside this repository (see External Delivery Requirements), and record the answer in Operational Requirements.
+9. Mark unresolved scope explicitly; never invent product decisions.
+10. Commit the draft work item and return its path and commit SHA.
 
 Do not implement source code, approve the draft checkpoint, or push unless the invocation grants `may_push: true`.
+
+## External Delivery Requirements
+
+Delivery can depend on configuration this repository does not contain: required status checks, repository or organization rulesets, branch protection, merge-queue settings, environments, secrets, deploy configuration, or other repositories. Record each dependency in Operational Requirements as:
+
+`- <requirement> — where: <location>; evidence: <read-only call and result>; owner: <who can change it>`
+
+Keep the section's explicit "None" line only when you found no such dependency.
+
+When the change adds, removes, or renames CI check contexts, also:
+
+1. Read the repository rulesets and branch protection for the target branch.
+2. Query `isRequired(pullRequestNumber: <N>)` on the check runs of a recently merged pull request. It reveals contexts required by rules the token cannot read, such as organization-level rulesets.
+3. Compare the two, and record the exact contexts to add or remove and who can change them.
+
+Use the GitHub MCP tools recorded at Preflight for these reads; use read-only `gh api` calls only when the project's `AGENTS.md`/instructions allow the `gh` CLI. A read you cannot perform makes that entry `evidence: unverified (<reason>)` and a named risk. Never state an unverified requirement as fact.
 
 ## Multiple Work Items per Jira Issue
 

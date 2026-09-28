@@ -163,6 +163,8 @@ grep -F '## CI-Verified Acceptance Criteria' \
   fiji_die "lifecycle reference lacks CI-verified acceptance criteria"
 grep -F '(verify: ci)' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill does not tag CI-verified criteria"
+grep -F 'Operational Requirements' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill does not record external delivery requirements"
 for skill in fiji-implement-work-item fiji-finalize-work-item fiji-quality-review; do
   grep -F 'pending-ci' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill lacks pending-ci handling: $skill"
@@ -223,6 +225,7 @@ for required_line in \
   '  jira_context_comment_id: null' \
   '  base_branch: null' \
   '## Acceptance Criteria' \
+  '## Operational Requirements' \
   '## Validation Evidence' \
   '## Quality Gate' \
   '## Review Record'

@@ -44,6 +44,10 @@ Foundation test fixture.
 
 ## Testing Strategy
 
+## Operational Requirements
+
+None — delivery depends only on in-repository configuration.
+
 ## File List
 
 ## Implementation Record
