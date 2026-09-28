@@ -73,6 +73,6 @@ Before the first mutation, probe the required Jira (Atlassian MCP), GitHub, and 
 
 Preflight records available tool names and probe results under `evidence.tool_availability`. A missing or ambiguous required tool blocks the phases that depend on it. FIJIₕ must not substitute a broader wildcard tool or silently skip a required verification operation.
 
-Preflight also runs the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result --check` to confirm `jq` is available, and records its output under `evidence.tool_availability`. Every phase agent validates its result with that script, so a missing `jq` blocks every phase.
+Preflight also runs the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result --check` to confirm `jq` is available, and records its output under `evidence.tool_availability`. Phase agents and the orchestrator both validate every result with that script, so a missing `jq` blocks every phase.
 
 Preflight also records which read-only surface can read repository rulesets, branch protection, and check-run `isRequired`: GitHub MCP tools, or read-only `gh api` calls when the project's instructions allow the `gh` CLI. Unlike other tools, its absence never blocks. Plan marks the affected Operational Requirements entries `unverified` instead.

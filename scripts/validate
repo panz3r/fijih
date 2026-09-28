@@ -179,6 +179,9 @@ grep -F 'Expected absence after verified cleanup always takes precedence' \
 grep -F '## Push Rights' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract lacks push rights"
+grep -F 'the orchestrator itself runs' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract lacks independent result validation"
 grep -F 'evidence.ci_runs' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract lacks CI evidence rules"
