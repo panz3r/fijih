@@ -29,7 +29,7 @@ Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instruct
 
 ## Push Rights and CI Evidence
 
-Keep commits local unless the invocation grants `may_push: true`. Under `hold`, commit locally and list the unpushed commits under `evidence.held_commits`. While a CI run on the branch is being watched, keep work-item-only commits (such as the Validation Evidence record) local and listed the same way; they go out with the next push. Count a run only when its `head_sha` equals the branch tip it measures; a run cancelled by a newer push is `inconclusive` and must be observed again. Report every run you rely on under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`.
+Keep commits local unless the invocation grants `may_push: true`. Commit only on `artifacts.branch`: when the worktree is detached at that branch's tip and the branch is not checked out in another worktree, check the branch out first; in any other state than being on that branch, return the blocked result naming the observed HEAD. Under `hold`, commit locally and list the unpushed commits under `evidence.held_commits`. While a CI run on the branch is being watched, keep work-item-only commits (such as the Validation Evidence record) local and listed the same way; they go out with the next push. Count a run only when its `head_sha` equals the branch tip it measures; a run cancelled by a newer push is `inconclusive` and must be observed again. Report every run you rely on under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`.
 
 ## GitHub Pull Request Metadata
 

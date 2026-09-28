@@ -6,7 +6,7 @@ description: Verifies a FIJIₕ work item's tasks and acceptance evidence agains
 
 `fiji-orchestrate-development` dispatches this phase automatically in the Local QA review stage, right after `fiji-quality-review` returns and before the stage's checkpoint is presented; no approval precedes it.
 
-Edit only the work item: task checkboxes, File List, Implementation Record, Validation Evidence, Change Log, and `lifecycle.checkpoint`. The Quality Gate section and its findings belong to `fiji-quality-review`, the Review Record to `fiji-deliver-change` and `fiji-address-pr-review`, and product source to `fiji-implement-work-item`; leave them unchanged. Keep the work item in place, and keep commits local unless the invocation grants `may_push: true`.
+Edit only the work item: task checkboxes, File List, Implementation Record, Validation Evidence, Change Log, and `lifecycle.checkpoint`. The Quality Gate section and its findings belong to `fiji-quality-review`, the Review Record to `fiji-deliver-change` and `fiji-address-pr-review`, and product source to `fiji-implement-work-item`; leave them unchanged. Keep the work item in place, and keep commits local unless the invocation grants `may_push: true`. Commit only on `artifacts.branch`: when the worktree is detached at that branch's tip and the branch is not checked out in another worktree, check the branch out first; in any other state than being on that branch, return the blocked result naming the observed HEAD.
 
 1. Read `quality.gate` from the work-item frontmatter. Continue on `pass` or `concerns`; `fail` or `pending` blocks.
 2. Before editing, check every task and acceptance criterion against committed evidence. Implementation checks off tasks as it completes them, so this is a verification pass:

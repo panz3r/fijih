@@ -4,7 +4,7 @@ description: Traces FIJIₕ acceptance criteria to implementation and tests, ass
 ---
 # FIJIₕ Quality Review
 
-`fiji-orchestrate-development` dispatches this skill for the Local QA review stage. Your only mutation is the work-item commit in step 6: source, tests, acceptance criteria, the pull request, and Jira stay as found. Fixes belong to `fiji-implement-work-item` through a `quality-fail` re-entry, and the Review Record belongs to pull-request review (`fiji-deliver-change`, `fiji-address-pr-review`). Keep commits local unless the invocation grants `may_push: true`.
+`fiji-orchestrate-development` dispatches this skill for the Local QA review stage. Your only mutation is the work-item commit in step 6: source, tests, acceptance criteria, the pull request, and Jira stay as found. Fixes belong to `fiji-implement-work-item` through a `quality-fail` re-entry, and the Review Record belongs to pull-request review (`fiji-deliver-change`, `fiji-address-pr-review`). Keep commits local unless the invocation grants `may_push: true`. Commit only on `artifacts.branch`: when the worktree is detached at that branch's tip and the branch is not checked out in another worktree, check the branch out first; in any other state than being on that branch, return the blocked result naming the observed HEAD.
 
 1. Read the approved work item, complete branch diff, implementation commits, validation evidence, tests, and applicable instructions. When the latest `Re-entry` in the Change Log is `user-request`, scope the review to the commits since the previous `Reviewed head` plus every criterion the new tasks touch.
 2. Build an acceptance trace: each criterion maps to implementation evidence and verification evidence.

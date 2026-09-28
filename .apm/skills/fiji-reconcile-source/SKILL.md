@@ -4,6 +4,8 @@ description: Detects and reconciles drift between a FIJIₕ work item and its Ji
 ---
 # Reconcile FIJIₕ Source
 
+Every commit in this skill stays local unless the invocation grants `may_push: true`. Commit only on `artifacts.branch`: when the worktree is detached at that branch's tip and the branch is not checked out in another worktree, check the branch out first; in any other state than being on that branch, return the blocked result naming the observed HEAD.
+
 1. Read from the invocation's lifecycle state the work item (approved, or the Plan draft pending approval), its `source.revision`, and the suspended phase (`plan` or `implementation`).
 2. Fetch the current Jira issue read-only.
 3. Compare product intent only: title, description, acceptance criteria, priority, links, and design references. When only the revision changed, update `source.revision` and the Change Log, commit, and return with `evidence.adopted_differences: []`. When nothing differs, `lifecycle.checkpoint` is `source-reconciliation`, and the invocation carries no approval of it, return the `Reconciliation risk:` entries recorded since the latest `Approved: source-reconciliation` under `risks` without committing.
@@ -12,7 +14,7 @@ description: Detects and reconciles drift between a FIJIₕ work item and its Ji
 
    When the invocation follows the approved `source-reconciliation` checkpoint and `lifecycle.checkpoint` still names it, your first work-item commit adds the Change Log entry `Approved: source-reconciliation — <decision>` with the user's decision verbatim and sets `lifecycle.checkpoint: null` (`plan-approval` instead when the suspended phase is `plan`, since the Plan draft still awaits approval). Then re-fetch the Jira issue. When its revision equals the one that escalation reported under `evidence.source_revision` (passed with the approval), continue at step 6 adopting only the differences the user approved and set `source.revision` to that revision; otherwise re-run from step 3 against the current issue and escalate again with the new differences.
 6. Adopt editorial and additive differences directly, and approved differences after step 5. Update normalized acceptance criteria, tasks, `source.revision`, and the Change Log together, leave `lifecycle.phase` as the suspended stage's phase, and record each adopted difference under `evidence.adopted_differences`. When the suspended phase is `implementation` and an adopted difference adds or changes a task or criterion, the same commit sets `lifecycle.checkpoint: null`, so Implementation finishes the new work before `implementation-approval` is presented again.
-7. Commit the reconciled work item; when you return non-empty `risks`, that same commit also sets `lifecycle.checkpoint: source-reconciliation` and adds each risk to the Change Log as `Reconciliation risk: <risk>`. Keep commits local unless the invocation grants `may_push: true`.
+7. Commit the reconciled work item; when you return non-empty `risks`, that same commit also sets `lifecycle.checkpoint: source-reconciliation` and adds each risk to the Change Log as `Reconciliation risk: <risk>`.
 
 Change execution decisions recorded in the work item only through the step-5 checkpoint; keep implementation-only details in the work item; the Jira issue stays read-only.
 
