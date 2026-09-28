@@ -189,6 +189,26 @@ grep -F 'the first row whose observed state matches decides the action' \
 grep -F '`git branch --list` (without `--output`)' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator lacks its read-only terminal allowlist"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'T is `lifecycle.transition`' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol does not route on the recorded transition"
+grep -F '"transition"' "$CONTRACT_ROOT/assets/schemas/work-item.schema.json" >/dev/null || \
+  fiji_die "work-item schema lacks lifecycle.transition"
+grep -F '  transition: null' "$CONTRACT_ROOT/assets/templates/work-item.md" >/dev/null || \
+  fiji_die "work-item template lacks lifecycle.transition"
+for skill in \
+  fiji-draft-work-item \
+  fiji-reconcile-source \
+  fiji-implement-work-item \
+  fiji-quality-review \
+  fiji-finalize-work-item \
+  fiji-deliver-change \
+  fiji-address-pr-review
+do
+  grep -F 'lifecycle.transition' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill does not record its transition: $skill"
+done
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
@@ -262,6 +282,7 @@ for required_line in \
   'workflow: fiji/orchestrate-development/v1' \
   '  status: active' \
   '  phase: implementation' \
+  '  transition: plan-complete' \
   '  jira_context_comment_id: null' \
   '  base_branch: null' \
   '## Acceptance Criteria' \
