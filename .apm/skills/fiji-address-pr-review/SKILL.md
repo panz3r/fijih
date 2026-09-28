@@ -10,7 +10,7 @@ This skill runs in two distinct contexts, told by the orchestrator's invocation:
 2. Classify every active finding as valid, already addressed, not applicable, or clarification required.
 3. For each valid finding, make the smallest in-scope fix, add focused verification, and commit coherent remediation with work-item evidence.
 4. Reply with concrete evidence; resolve only after GitHub confirms the reply and fix are durable.
-5. Run affected project validation, push, and request re-review when required. Push only when the invocation grants `may_push: true`; under `hold`, commit locally and list the unpushed commits under `evidence.held_commits`.
+5. Run affected project validation, push, and request re-review when required. Push only when the invocation grants `may_push: true`; under `hold`, commit locally and list the unpushed commits under `evidence.held_commits`. In the Copilot pass, if you pushed anything beyond the work-item file, re-measure every `(verify: ci)` criterion on your final head and record `ci-met` or `ci-unmet` with its run ID and head SHA; any `ci-unmet` returns transition `ci-unmet` with those criteria under `evidence.ci_unmet_criteria` and `next_recommended_phase: implementation`. Before returning from the Copilot pass, push any unpushed work-item-only commits so the branch tip equals the pull request head; that push needs no re-measurement.
 6. Repeat within workflow retry limits until no blocking finding remains.
 
 Do not dismiss valid findings without evidence, expand product scope, alter acceptance criteria, hand off Jira context, or mark the PR ready — marking ready stays owned by `fiji-deliver-change`'s Ready-for-review subphase, gated by its own checkpoint, in both contexts.

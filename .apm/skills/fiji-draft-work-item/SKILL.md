@@ -16,7 +16,7 @@ description: Create an execution-ready, committed FIJIₕ work item from a Jira 
 2. Inspect only the project context needed to identify controlling code, conventions, tests, dependencies, and design constraints.
 3. Create the branch per the project's branching convention in `AGENTS.md`/instructions.
 4. Populate every required work-item section from the installed template.
-5. Make acceptance criteria measurable and map each task to one or more criteria.
+5. Make acceptance criteria measurable and map each task to one or more criteria. Tag a criterion that only CI can measure (job timings, shard balance, coverage merged across shards) `(verify: ci)` and name the workflow or job that measures it; ask rather than guess when unsure.
 6. Include required happy, unhappy, integration, migration, design, and release work per the project's testing conventions.
 7. If the issue references a Figma URL, read its design context, screenshots, and metadata, and incorporate relevant requirements without copying unrelated design content.
 8. Mark unresolved scope explicitly; never invent product decisions.

@@ -26,6 +26,8 @@ Expected absence after verified cleanup always takes precedence over restoration
 | Approved Local QA review with no delivery evidence | Automated review stage: push, draft PR, request Copilot review |
 | Approved Local QA review after `user-request` rework, pull request already open | Continue Automated review: push, re-request Copilot review on the existing pull request |
 | Draft PR with pending Copilot findings | Continue Automated review: `fiji-address-pr-review` remediates Copilot's findings |
+| `(verify: ci)` criterion still `pending-ci`, or measured on a head that no longer counts for the tip | Continue Automated review: measure on the current head |
+| `(verify: ci)` criterion `ci-unmet` | Re-enter Implementation with reason `ci-fail` and `may_push: true` (CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md)) |
 | Copilot findings clear, checkpoint pending | Present Ready-for-review checkpoint (verify first) |
 | Approved Ready-for-review with PR still draft | Remote reviews and handoff stage: mark PR ready, request human reviewers |
 | Approved Ready-for-review with PR already ready after `user-request` rework | Continue Remote reviews and handoff: skip marking ready; re-request review from human reviewers whose reviews predate the rework commits |

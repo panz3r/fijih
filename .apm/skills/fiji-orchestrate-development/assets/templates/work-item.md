@@ -32,6 +32,7 @@ so that I receive value.
 ## Acceptance Criteria
 
 1. Define measurable behavior.
+2. (verify: ci) Define behavior only CI can measure — measured by <workflow/job>.
 
 ## Tasks and Subtasks
 

@@ -43,15 +43,29 @@ The orchestrator verifies directly, at most once per stage or interrupt, immedia
 - Cleanup requires the handoff decision to be recorded before it may delete the work item. Post-cleanup reverification checks post-cleanup checks, approvals, threads, and branch state automatically, with no separate checkpoint; any discrepancy transitions to `blocked` and escalates per the workflow's risk-escalation rules rather than silently completing. Delivery, Ready-for-review, Jira context handoff, Cleanup, and post-cleanup reverification remain internal subphases of the Automated review and Remote-reviews-and-handoff stages, not separate top-level lifecycle phases — `lifecycle.phase` stays `automated-review` for the first and `remote-review` for the rest. FIJIₕ marks the pull request ready but never writes Jira status here; the observed Jira status is informational evidence only.
 - Any missing or contradictory required evidence transitions to `blocked`, not success.
 
+## CI-Verified Acceptance Criteria
+
+Some acceptance criteria can only be measured on CI (job timings, shard balance, coverage merged across shards). Plan tags them `(verify: ci)` and names the workflow or job that measures them; untagged criteria are verified locally. Every phase records them in Validation Evidence with one wording:
+
+- `AC-<n>: pending-ci — <what will be measured> (<workflow/job>)` until CI has measured it.
+- `AC-<n>: ci-met — <measured value> (run <run_id> on <head_sha>)` or `AC-<n>: ci-unmet — <measured value> (run <run_id> on <head_sha>)` once it has.
+
+Rules:
+
+- `pending-ci` on a `(verify: ci)` criterion is deferred evidence, not missing evidence: Implementation may complete, Local QA may still `PASS`, and finalize does not block on it. `pending-ci` on an untagged criterion is missing evidence.
+- Automated review owns the measurement. Delivery measures every tagged criterion on the head it pushed; the Copilot pass re-measures on its final head if it pushed anything beyond the work-item file.
+- A measurement on head H counts for the current branch tip only when the tip is H, or a read-only GitHub compare of H to the tip shows that only the work-item file changed. A commit that only records CI results is never pushed while a CI run is being watched; it goes out with the next push, and at the latest as the Copilot pass's final push, which needs no re-measurement since only the work-item file changed.
+- Any `ci-unmet` criterion re-enters Implementation with reason `ci-fail` (see the Attempt Counter). On that re-entry the draft pull request exists, so Implementation is granted `may_push: true` to measure on CI (see Push Rights in [phase-contract.md](phase-contract.md)); it still never creates the pull request, marks it ready, or requests review.
+
 ## Attempt Counter
 
 `lifecycle.attempt` is a single rework-cycle counter for the whole work item, not a per-stage counter:
 
-- It starts at `1` and increments by one only on a **backward re-entry**, when the lifecycle returns to an earlier stage. Backward re-entries are a Local QA `FAIL` into Implementation (reason `quality-fail`) and User-requested rework (reason `user-request`).
-- `user-request` re-entries always run: they never consume the quality fix/re-review budget, which counts only `quality-fail` re-entries.
+- It starts at `1` and increments by one only on a **backward re-entry**, when the lifecycle returns to an earlier stage. Backward re-entries are a Local QA `FAIL` into Implementation (reason `quality-fail`), a CI-verified criterion measured unmet (reason `ci-fail`), and User-requested rework (reason `user-request`).
+- `user-request` re-entries always run: they never consume the quality fix/re-review budget, which counts only `quality-fail` and `ci-fail` re-entries.
 - Forward transitions never change it. Interrupts (Source reconciliation, Review remediation) never change it: they suspend and resume a stage rather than re-entering one.
 - A rejected Plan or Implementation checkpoint that returns to the same owning phase for targeted repair is not a re-entry and never changes it.
-- The re-entered phase agent increments it and records the reason in the work item's Change Log in the same commit, as `Re-entry <attempt>: <reason> — <reference>`, where `<reference>` identifies the trigger (for `quality-fail`, the commit that recorded the `FAIL` gate; for `user-request`, the checkpoint, the branch tip it was presented at, and the user's decision). An entry with the same reference already present means the re-entry was already counted; it is never counted twice. Agents read the reason from that entry, never infer it from `attempt > 1`. On resume, `attempt` must equal one plus the number of `Re-entry` entries.
+- The re-entered phase agent increments it and records the reason in the work item's Change Log in the same commit, as `Re-entry <attempt>: <reason> — <reference>`, where `<reference>` identifies the trigger (for `quality-fail`, the commit that recorded the `FAIL` gate; for `ci-fail`, the CI run ID and head SHA that measured the criterion unmet; for `user-request`, the checkpoint, the branch tip it was presented at, and the user's decision). An entry with the same reference already present means the re-entry was already counted; it is never counted twice. Agents read the reason from that entry, never infer it from `attempt > 1`. On resume, `attempt` must equal one plus the number of `Re-entry` entries.
 
 ## Capability Preflight
 

@@ -158,6 +158,15 @@ grep -F '## Attempt Counter' \
 grep -F '**User-requested rework**' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle reference lacks the user-requested rework rule"
+grep -F '## CI-Verified Acceptance Criteria' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle reference lacks CI-verified acceptance criteria"
+grep -F '(verify: ci)' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill does not tag CI-verified criteria"
+for skill in fiji-implement-work-item fiji-finalize-work-item fiji-quality-review; do
+  grep -F 'pending-ci' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill lacks pending-ci handling: $skill"
+done
 grep -F 'Re-enter Implementation with reason `user-request`' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks user-requested rework routing"
