@@ -69,7 +69,9 @@ def check_validations:
             then "validations[\($i)].outcome must be one of: passed, failed, not-run" else empty end),
           (if has("details") and (.details | type) != "string"
             then "validations[\($i)].details must be a string" else empty end)
-        end)
+        end),
+    (if any(.[]; type == "object" and .name == "phase-result-schema" and .outcome == "passed") | not
+      then "validations must include a passed phase-result-schema entry" else empty end)
   end;
 
 def check_result:

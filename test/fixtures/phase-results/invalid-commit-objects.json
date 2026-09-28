@@ -8,7 +8,7 @@
     "changed_files": ["src/example.ts"],
     "commits": [{ "sha": "0123456789abcdef", "message": "feat: example" }]
   },
-  "validations": [],
+  "validations": [{ "name": "phase-result-schema", "outcome": "passed" }],
   "risks": [],
   "evidence": {},
   "next_recommended_phase": "qa-review"

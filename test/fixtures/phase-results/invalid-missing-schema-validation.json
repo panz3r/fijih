@@ -1,0 +1,15 @@
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "implementation",
+  "outcome": "success",
+  "transition": "implementation-complete",
+  "summary": "Omits the phase-result-schema self-validation.",
+  "artifacts": {
+    "changed_files": ["src/example.ts"],
+    "commits": ["0123456789abcdef"]
+  },
+  "validations": [],
+  "risks": [],
+  "evidence": {},
+  "next_recommended_phase": "qa-review"
+}

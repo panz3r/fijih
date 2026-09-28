@@ -30,7 +30,7 @@ When `artifacts.base_branch` names a sibling work item's branch and that sibling
 
 1. If this work item already has a pull request, read its base. GitHub normally retargets it when the merged base branch is deleted; if it did not, change the pull request's base to the merged pull request's own base. Changing the base is allowed only here.
 2. Set `artifacts.base_branch` to that new base (`null` for the default branch) and record the retarget in the Change Log.
-3. Fetch, then check whether the old base tip is contained in the new base (`verify-git-evidence --branch <new-base> --expect-base <old-base-tip>`). If it is not (the base was squash- or rebase-merged), this branch needs a history rewrite: that is non-fast-forward synchronization, so return `blocked` for a checkpoint instead of rebasing or force-pushing.
+3. Fetch, then check whether the old base tip is contained in the new base (`{project-root}/.agents/skills/fiji-orchestrate-development/scripts/verify-git-evidence --target {project-root} --branch <new-base> --expect-base <old-base-tip>`). If it is not (the base was squash- or rebase-merged), this branch needs a history rewrite: that is non-fast-forward synchronization, so return `blocked` for a checkpoint instead of rebasing or force-pushing.
 
 This step can run during any stage. Report it under the work item's current `lifecycle.phase` with transition `base-retargeted`; it pushes nothing.
 

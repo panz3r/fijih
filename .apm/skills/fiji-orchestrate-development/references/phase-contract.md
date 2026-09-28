@@ -66,7 +66,7 @@ Every invocation states `may_push` for the work-item branch:
 | Automated review (Delivery, Copilot pass) | `true` |
 | Remote reviews and handoff, Review remediation | `true` |
 
-The orchestrator may narrow a default, never widen it, with one exception: a `ci-fail` re-entry into Implementation gets `may_push: true` so it can measure on CI (see CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md)). At most one running invocation per branch has `may_push: true`. While any invocation is watching a CI run on the branch, every other invocation on that branch gets `hold`, so a push cannot cancel the run being watched.
+The orchestrator may narrow a default, never widen it, with one exception: a `ci-fail` re-entry into Implementation gets `may_push: true` so it can measure on CI (see CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md)). At most one running invocation per branch has `may_push: true`. While any invocation is watching a CI run on the branch, every other invocation on that branch gets `hold`, so a push cannot cancel the run being watched. Before presenting a checkpoint that compares the branch tip with the pull request head, the orchestrator lets an invocation with `may_push: true` push every held commit.
 
 ## CI Evidence
 

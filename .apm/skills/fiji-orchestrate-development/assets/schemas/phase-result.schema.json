@@ -38,6 +38,10 @@
     },
     "validations": {
       "type": "array",
+      "contains": {
+        "properties": { "name": { "const": "phase-result-schema" }, "outcome": { "const": "passed" } },
+        "required": ["name", "outcome"]
+      },
       "items": {
         "type": "object",
         "additionalProperties": false,

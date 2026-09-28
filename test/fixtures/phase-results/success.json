@@ -13,7 +13,8 @@
       "name": "unit",
       "outcome": "passed",
       "details": "Focused unit test passed."
-    }
+    },
+    { "name": "phase-result-schema", "outcome": "passed" }
   ],
   "risks": [],
   "evidence": {
