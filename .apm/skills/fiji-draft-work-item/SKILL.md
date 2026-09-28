@@ -12,9 +12,9 @@ description: Create an execution-ready, committed FIJIₕ work item from a Jira 
 
 ## Procedure
 
-1. Read the full Jira issue, record its revision, and assign it to the current user.
+1. Read the full Jira issue and record its revision. Assign it to the current user unless it already is.
 2. Inspect only the project context needed to identify controlling code, conventions, tests, dependencies, and design constraints.
-3. Create the branch per the project's branching convention in `AGENTS.md`/instructions.
+3. Create the branch per the project's branching convention in `AGENTS.md`/instructions, from the tip of `artifacts.base_branch` when set (see Multiple Work Items per Jira Issue), otherwise from the default branch.
 4. Populate every required work-item section from the installed template.
 5. Make acceptance criteria measurable and map each task to one or more criteria. Tag a criterion that only CI can measure (job timings, shard balance, coverage merged across shards) `(verify: ci)` and name the workflow or job that measures it; ask rather than guess when unsure.
 6. Include required happy, unhappy, integration, migration, design, and release work per the project's testing conventions.
@@ -23,6 +23,16 @@ description: Create an execution-ready, committed FIJIₕ work item from a Jira 
 9. Commit the draft work item and return its path and commit SHA.
 
 Do not implement source code, approve the draft checkpoint, or push unless the invocation grants `may_push: true`.
+
+## Multiple Work Items per Jira Issue
+
+One Jira issue can need several work items, e.g. a frontend pull request and a stacked backend pull request. The first work item uses the Jira key as its `id`. Each later one, drafted when an item for the same `source.key` is already active or has already posted its `FIJI-CONTEXT` comment:
+
+- uses `id: <KEY>-<suffix>` with a short lowercase kebab-case suffix (e.g. `PROJ-123-backend`), path `_plans/fiji-work-items/<id>.md`, and the same `source.key: <KEY>`;
+- gets its own handoff marker automatically, since the marker is built from the work-item id;
+- sets `artifacts.base_branch` to the earlier item's branch when its pull request stacks on that one's, or `null` when it targets the default branch.
+
+Ask the user for the suffix and whether the item stacks; never guess either.
 
 ## Result
 

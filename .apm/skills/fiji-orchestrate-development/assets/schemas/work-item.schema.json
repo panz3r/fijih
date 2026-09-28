@@ -56,9 +56,14 @@
     "artifacts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["branch", "pull_request", "jira_context_comment_id"],
+      "required": ["branch", "base_branch", "pull_request", "jira_context_comment_id"],
       "properties": {
         "branch": { "type": "string", "minLength": 1 },
+        "base_branch": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "Branch this work item's pull request targets, e.g. a sibling work item's branch for a stacked pull request; null means the repository default branch."
+        },
         "pull_request": { "type": ["string", "null"] },
         "jira_context_comment_id": { "type": ["string", "null"] }
       }

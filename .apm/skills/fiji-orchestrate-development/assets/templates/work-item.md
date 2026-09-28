@@ -15,6 +15,7 @@ quality:
   gate: pending
 artifacts:
   branch: work-item-id-short-description
+  base_branch: null
   pull_request: null
   jira_context_comment_id: null
 ---

@@ -12,4 +12,4 @@ Read-only procedure:
 4. Identify source drift, missing prerequisites, pending checkpoints, or contradictory state.
 5. Recommend one next valid phase, checkpoint decision, or recovery action.
 
-Do not mutate files, git, Jira, GitHub, or workflow state. When multiple active work items exist and none was specified, list them and ask the user to select one.
+Do not mutate files, git, Jira, GitHub, or workflow state. When multiple active work items exist and none was specified, list them grouped by `source.key` (sibling work items share one Jira issue) and ask the user to select one.

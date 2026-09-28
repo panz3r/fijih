@@ -221,6 +221,7 @@ for required_line in \
   '  status: active' \
   '  phase: implementation' \
   '  jira_context_comment_id: null' \
+  '  base_branch: null' \
   '## Acceptance Criteria' \
   '## Validation Evidence' \
   '## Quality Gate' \

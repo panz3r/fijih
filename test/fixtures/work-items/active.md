@@ -15,6 +15,7 @@ quality:
   gate: pending
 artifacts:
   branch: fiji-test-1-active-fixture
+  base_branch: null
   pull_request: null
   jira_context_comment_id: null
 ---
