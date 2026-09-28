@@ -11,7 +11,7 @@ description: Reconcile a FIJIₕ work item's tasks, files, implementation eviden
 5. Keep lifecycle phase at `qa-review`; do not set terminal completion yet.
 6. Commit the reconciled work item.
 
-Do not change product source, erase unresolved findings, or delete the work item.
+Do not change product source, erase unresolved findings, delete the work item, or push unless the invocation grants `may_push: true`.
 
 Return `fiji/phase-result/v1` with phase `qa-review` and transition `qa-reviewed`; put the work-item commit under `artifacts.commits`, the follow-up summary and any task/evidence discrepancies under `evidence`, residual risk under `risks`, and `automated-review` in `next_recommended_phase`. This step runs automatically as part of the Local QA review stage, chained after `fiji-quality-review`; the orchestrator presents one combined checkpoint for the pair, without an intervening verify call.
 

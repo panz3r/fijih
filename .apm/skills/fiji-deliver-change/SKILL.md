@@ -12,6 +12,10 @@ Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instruct
 4. **Cleanup** (phase `remote-review`): record the handoff decision (verified comment ID, or the no-handoff-needed rationale), mark complete, delete only the exact work item, commit, and push.
 5. **Post-cleanup reverification** (phase `remote-review`): reverify post-cleanup evidence — checks, review state, branch state. Do not transition the Jira issue: project automation owns every status change after `work-started`. Read the issue's current status once and report it under `evidence` as informational only; a status that has not caught up yet never blocks. Any discrepancy from the expected post-cleanup state is `blocked`, escalating per the workflow's risk-escalation rules rather than silently completing.
 
+## Push Rights and CI Evidence
+
+Every subphase that pushes (Delivery, Cleanup) pushes only when the invocation grants `may_push: true`. Under `hold`, commit locally and list the unpushed commits under `evidence.held_commits`; batch work-item-only commits the same way while a CI run on the branch is being watched. Report every CI run you rely on under `evidence.ci_runs` with its `run_id`, `head_sha`, and `conclusion`. Only a run on the current branch tip is evidence for it, and a run cancelled by a newer push is `inconclusive`, never a pass or a fail.
+
 ## GitHub Pull Request Metadata
 
 Every pull request FIJIₕ creates or updates carries:

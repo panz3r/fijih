@@ -12,7 +12,7 @@ description: Detect and reconcile drift between approved FIJIₕ execution inten
 6. After approval, update normalized acceptance criteria, tasks, source revision, and Change Log together.
 7. Commit the reconciled work item.
 
-Never silently overwrite approved execution decisions or synchronize implementation-only details back to the source.
+Never silently overwrite approved execution decisions or synchronize implementation-only details back to the source. Do not push unless the invocation grants `may_push: true`.
 
 Return `fiji/phase-result/v1` with phase `source-reconciliation` and transition `source-reconciled`; put adopted differences under `evidence`, the commit SHA under `artifacts.commits`, and unresolved risk under `risks`.
 

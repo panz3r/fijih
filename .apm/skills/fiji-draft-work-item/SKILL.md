@@ -22,7 +22,7 @@ description: Create an execution-ready, committed FIJIₕ work item from a Jira 
 8. Mark unresolved scope explicitly; never invent product decisions.
 9. Commit the draft work item and return its path and commit SHA.
 
-Do not implement source code or approve the draft checkpoint.
+Do not implement source code, approve the draft checkpoint, or push unless the invocation grants `may_push: true`.
 
 ## Result
 

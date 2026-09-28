@@ -164,6 +164,12 @@ grep -F 'Re-enter Implementation with reason `user-request`' \
 grep -F 'Expected absence after verified cleanup always takes precedence' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks cleanup precedence"
+grep -F '## Push Rights' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract lacks push rights"
+grep -F 'evidence.ci_runs' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract lacks CI evidence rules"
 
 for skill in \
   fiji-draft-work-item \
@@ -178,6 +184,8 @@ do
     fiji_die "phase skill lacks the FIJIₕ result contract: $skill"
   grep -F 'validate-phase-result' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill does not self-validate its result: $skill"
+  grep -F 'may_push' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill does not state its push rights: $skill"
   example=$(fiji_skill_example "$SKILLS_ROOT/$skill/SKILL.md") || \
     fiji_die "phase skill lacks an example result: $skill"
   printf '%s\n' "$example" | "$VALIDATE_PHASE_RESULT" >/dev/null || \

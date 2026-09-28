@@ -14,7 +14,7 @@ description: Independently trace FIJIₕ acceptance criteria to implementation a
    - `FAIL`: a criterion, required validation, or production-safety condition is unmet.
 6. Update only Quality Gate and related review evidence in the work item, recording `Reviewed head: <sha>` (the branch tip you reviewed) in the Quality Gate section, then commit it.
 
-Do not modify source code, tests, acceptance criteria, or delivery state.
+Do not modify source code, tests, acceptance criteria, or delivery state, and do not push unless the invocation grants `may_push: true`.
 
 Return `fiji/phase-result/v1` with phase `qa-review` and transition `quality-gate-recorded`; place the gate under `evidence.gate` and findings under `evidence.findings`, the work-item commit under `artifacts.commits`, and residual risk under `risks`. On `PASS` or `CONCERNS`, the orchestrator chains `fiji-finalize-work-item` automatically before presenting the single Local QA review checkpoint; do not present that checkpoint yourself.
 

@@ -11,6 +11,7 @@ Every phase invocation must include:
 - Required inputs and prior evidence.
 - The verified Jira/GitHub/Figma tool availability produced by Preflight.
 - Exact mutation systems and work-item sections owned by the phase.
+- Push rights for the work-item branch: `may_push` of `true`, `false`, or `hold` (see Push Rights).
 - Required validations and retry budget.
 - Required `fiji/phase-result/v1` output.
 
@@ -47,6 +48,27 @@ A `blocked` or `failed` result sets `transition` to the invocation's expected bl
 ## Result Validation
 
 The phase agent validates its own result; the orchestrator never runs the validator. A result that lacks a passed `phase-result-schema` validation, or visibly contradicts [phase-result.schema.json](../assets/schemas/phase-result.schema.json), may be returned once to the same agent for a format-only re-emit: the agent must not re-run the phase or mutate anything. The re-emit does not consume the failed-invocation retry. A second malformed result blocks.
+
+## Push Rights
+
+Every invocation states `may_push` for the work-item branch:
+
+- `true`: the agent may push the branch.
+- `false`: the agent must not push; its commits stay local.
+- `hold`: the agent may commit but must not push, and reports its unpushed commits under `evidence.held_commits`. A later invocation with `may_push: true` pushes them with its own work.
+
+| Phase or subphase | Default `may_push` |
+|---|---|
+| Plan, Source reconciliation | `false` |
+| Implementation, Local QA review | `false` |
+| Automated review (Delivery, Copilot pass) | `true` |
+| Remote reviews and handoff, Review remediation | `true` |
+
+The orchestrator may narrow a default, never widen it. At most one running invocation per branch has `may_push: true`. While any invocation is watching a CI run on the branch, every other invocation on that branch gets `hold`, so a push cannot cancel the run being watched.
+
+## CI Evidence
+
+Every CI run a phase relies on is reported under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`. Only a run whose `head_sha` equals the branch tip being verified counts as evidence for that tip. A run cancelled because a newer push superseded it has conclusion `inconclusive`: it is neither a pass nor a fail, and the result must be observed again on the current tip.
 
 ## Checkpoint Verification
 
