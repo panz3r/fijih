@@ -1,0 +1,66 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint shell scripts
+        run: |
+          shellcheck \
+            scripts/validate \
+            .apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence \
+            .apm/skills/fiji-orchestrate-development/scripts/validate-phase-result \
+            test/*.sh
+
+  validate:
+    name: Validate and test
+    runs-on: ubuntu-latest
+    env:
+      APM_VERSION: 0.31.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install APM
+        run: python -m pip install "apm-cli==${APM_VERSION}"
+
+      - name: Show tool versions
+        run: |
+          apm --version
+          jq --version
+          git --version
+
+      - name: Validate source
+        run: bash scripts/validate
+
+      - name: Test verify-git-evidence
+        run: bash test/test-verify-git-evidence.sh
+
+      - name: Test APM install, replay, repair, and uninstall
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash test/test-apm-install.sh
+
+      - name: Test APM MCP upgrade
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash test/test-apm-mcp-upgrade.sh

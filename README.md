@@ -104,6 +104,8 @@ Test the bundled git-evidence script against temporary repositories and worktree
 bash test/test-verify-git-evidence.sh
 ```
 
+The [Validate workflow](.github/workflows/validate.yml) runs `shellcheck`, `scripts/validate`, and every test above on each pull request and on pushes to `main`.
+
 ## License
 
 FIJIₕ is licensed under the [MIT License](LICENSE).

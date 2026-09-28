@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 SCRIPT="$ROOT/.apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence"
 TEMPORARY_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-verify-test.XXXXXX")
 trap 'rm -rf "$TEMPORARY_ROOT"' EXIT HUP INT TERM
 # git reports worktree paths physically resolved (e.g. /private/var on macOS).
-TEMPORARY_ROOT=$(CDPATH= cd -P -- "$TEMPORARY_ROOT" && pwd)
+TEMPORARY_ROOT=$(CDPATH='' cd -P -- "$TEMPORARY_ROOT" && pwd)
 REPO="$TEMPORARY_ROOT/repo"
 STACKED_WORKTREE="$TEMPORARY_ROOT/stacked"
 

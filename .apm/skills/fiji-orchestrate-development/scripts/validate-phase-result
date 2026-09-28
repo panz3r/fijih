@@ -35,6 +35,7 @@ if [ "$CHECK" -eq 1 ]; then
 fi
 
 # Hand-written mirror of assets/schemas/phase-result.schema.json; keep both in sync.
+# shellcheck disable=SC2016 # jq program, not shell expansions
 FILTER='
 def phases: ["preflight", "plan", "source-reconciliation", "implementation", "qa-review", "automated-review", "remote-review", "review-remediation"];
 def required_keys: ["schema", "phase", "outcome", "transition", "summary", "artifacts", "validations", "risks", "evidence", "next_recommended_phase"];

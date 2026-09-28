@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 
 command -v apm >/dev/null 2>&1 || {
   printf 'fiji: required command not found: apm\n' >&2
@@ -169,6 +169,7 @@ for skill in fiji-implement-work-item fiji-finalize-work-item fiji-quality-revie
   grep -F 'pending-ci' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill lacks pending-ci handling: $skill"
 done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Re-enter Implementation with reason `user-request`' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks user-requested rework routing"
