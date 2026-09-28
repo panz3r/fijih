@@ -1,44 +1,50 @@
 # Full Story Lifecycle
 
-FIJIₕ groups the story lifecycle into five sequential stages, each ending at exactly one checkpoint, plus two on-risk interrupts that can suspend the current stage without becoming stages of their own. Checkpoint verification is performed by the orchestrator itself, inline, rather than by a separate subagent, and checks only the evidence each stage actually claims to have produced (see [phase-contract.md](phase-contract.md)'s Checkpoint Verification section).
+FIJIₕ runs Preflight, then five sequential stages that each end at exactly one checkpoint, plus two on-risk interrupts that suspend the current stage without becoming stages of their own. `lifecycle.checkpoint` holds the name of the pending checkpoint, or `null`.
 
-| Stage | Owning skill(s) | Success transition | Default checkpoint | Verify before checkpoint |
-|---|---|---|---|---|
-| Preflight | `fiji-orchestrate-development` | `preflight-complete` | Automatic unless blocked | No |
-| Plan | `fiji-draft-work-item` | `plan-complete` | Required approval | Yes |
-| Implementation | `fiji-implement-work-item` | `implementation-complete` | Required approval | Yes |
-| Local QA review | `fiji-quality-review` then `fiji-finalize-work-item` | `qa-reviewed` | Required approval | **No** |
-| Automated review | `fiji-deliver-change` (Delivery subphase) then `fiji-address-pr-review` (Copilot findings) | `ready-for-review` | Required approval | Yes |
-| Remote reviews and handoff | `fiji-deliver-change` (+ `fiji-address-pr-review` interrupt) | `ready` | Required approval | Yes |
+| Stage | Owning skill(s) | `lifecycle.phase` | Success transition | Checkpoint | Verify before checkpoint |
+|---|---|---|---|---|---|
+| Preflight | `fiji-orchestrate-development` | `preflight` | `preflight-complete` | Automatic unless blocked | No |
+| Plan | `fiji-draft-work-item` | `plan` | `plan-complete` | `plan-approval` (required) | Yes |
+| Implementation | `fiji-implement-work-item` | `implementation` | `implementation-complete` | `implementation-approval` (required) | Yes |
+| Local QA review | `fiji-quality-review` then `fiji-finalize-work-item` | `qa-review` | `qa-reviewed` | `local-qa-review` (required) | **No** |
+| Automated review | `fiji-deliver-change` (Delivery subphase) then `fiji-address-pr-review` (Copilot findings) | `automated-review` | `ready-for-review` | `ready-for-review` (required) | Yes |
+| Remote reviews and handoff | `fiji-deliver-change` (+ `fiji-address-pr-review` interrupt) | `remote-review` | `ready` | `jira-handoff` (required) | Yes |
 
-| Interrupt | Owning skill | Suspends which stage | Success transition | Default checkpoint |
+Subphases are not lifecycle phases and keep their stage's `lifecycle.phase`: Delivery and the Copilot pass stay `automated-review`; Ready-for-review, Jira context handoff, Cleanup, and post-cleanup reverification stay `remote-review`. Interrupts keep the suspended stage's `lifecycle.phase`.
+
+| Interrupt | Owning skill | Suspends which stage | Success transition | Checkpoint |
 |---|---|---|---|---|
-| Source reconciliation | `fiji-reconcile-source` | Plan or Implementation | `source-reconciled` | On risk |
-| Review remediation | `fiji-address-pr-review` | Remote reviews and handoff | `review-remediated` | On risk |
+| Source reconciliation | `fiji-reconcile-source` | Plan or Implementation | `source-reconciled` | `source-reconciliation` (on risk) |
+| Review remediation | `fiji-address-pr-review` | Remote reviews and handoff | `review-remediated` | `review-remediation` (on risk) |
 
 ## The Verify Rule
 
-The orchestrator verifies directly, at most once per stage or interrupt, immediately before its checkpoint is presented — never before an `automatic` transition, and never merely because a phase or subphase completed. The stage table's last column says which checkpoints verify:
+The orchestrator verifies at most once per stage or interrupt, and only immediately before presenting a checkpoint whose Verify column says Yes. An `automatic` transition or a completed phase or subphase on its own never triggers verification.
 
 - Local QA review is the one `required` checkpoint without verify: `fiji-quality-review` is already an independent adversarial review.
-- Interrupts verify only when risk escalation turns their `on-risk` checkpoint into `required`.
-- What gets checked is stage-specific: see [phase-contract.md](phase-contract.md)'s Checkpoint Verification.
+- Interrupts verify only when [Risk Escalation](#risk-escalation) turns their `on-risk` checkpoint into `required`.
+- What gets checked is stage-specific: see Checkpoint Verification in [phase-contract.md](phase-contract.md).
+
+## Risk Escalation
+
+An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcome` is not `success` (other than a result blocked only by `hold`, per Push Rights in [phase-contract.md](phase-contract.md)), its `risks` array is non-empty, Source reconciliation reports a `conflicting` or `scope-removing` difference, or Review remediation leaves a `clarification-required` finding. The project's `AGENTS.md` may add triggers. Otherwise the interrupt resumes the suspended stage automatically.
 
 ## Transition Rules
 
 - Preflight is read-only and checks policy, repository state, source identity, and active work items; tool availability follows Capability Preflight below.
 - Source drift always suspends the current stage into the Source reconciliation interrupt before another mutating action.
-- Local QA review runs `fiji-quality-review` then `fiji-finalize-work-item` back-to-back, with one checkpoint for the pair. A `FAIL` gate re-enters Implementation as a `quality-fail` re-entry (see the Attempt Counter); Implementation always returns to Local QA review, so re-review is never skipped. `CONCERNS` follows the stage's default checkpoint; `PASS` goes through finalize to the Local QA review checkpoint.
+- Local QA review runs `fiji-quality-review` then `fiji-finalize-work-item` back-to-back, with one checkpoint for the pair. A `FAIL` gate re-enters Implementation as a `quality-fail` re-entry (see the Attempt Counter). Implementation always returns to Local QA review, so every re-entry is reviewed again. `PASS` and `CONCERNS` both go through finalize to the Local QA review checkpoint.
 - **User-requested rework**: at the Local QA review, Ready-for-review, or Jira handoff checkpoint, the user may ask for more work instead of approving. That re-enters Implementation with reason `user-request` (see the Attempt Counter); it is a backward re-entry, not an interrupt. At the Plan or Implementation checkpoint the same request is a targeted repair within that phase instead. The lifecycle then runs forward again, skipping what is already satisfied:
   - Implementation works only the newly requested tasks; Local QA review is scoped to the commits since the last reviewed head.
   - Automated review pushes and re-requests Copilot review on the existing pull request, if there is one, instead of opening a new one. A pull request that is already ready stays ready; it is never converted back to draft.
-  - Remote reviews and handoff does not mark an already-ready pull request ready again, and re-requests review only from human reviewers whose reviews predate the rework commits.
+  - Remote reviews and handoff keeps an already-ready pull request as it is, and re-requests review only from human reviewers whose reviews predate the rework commits.
   - A Jira handoff draft written before the re-entry is stale: it is rewritten from current evidence before the Jira handoff checkpoint is presented again.
 - Automated review pushes, opens a **draft** PR, and requests a Copilot automated review; `fiji-address-pr-review` then fixes Copilot's findings. This pass is routine for every story, not an interrupt. The PR stays draft, with no human reviewer requested, until the Ready-for-review checkpoint is approved.
 - Remote reviews and handoff starts only after that approval: `fiji-deliver-change` marks the PR ready and requests human review, which must happen before the stage can be suspended into Review remediation. That interrupt covers human-reviewer findings only; a review with no findings never triggers it.
-- Jira context handoff starts only once no human-reviewer findings remain. `fiji-deliver-change` drafts a handoff comment or a no-handoff-needed rationale from final evidence and presents it at the Jira handoff checkpoint; nothing is posted or recorded before approval. When a comment is warranted is defined in that skill.
-- Cleanup deletes the work item only after the handoff decision is recorded. Post-cleanup reverification runs automatically with no checkpoint; any discrepancy is `blocked` and escalates per the workflow's risk-escalation rules. Delivery, Ready-for-review, Jira context handoff, Cleanup, and post-cleanup reverification are subphases, not lifecycle phases: `lifecycle.phase` stays `automated-review` for Delivery and `remote-review` for the rest. FIJIₕ never writes Jira status here; the observed status is informational.
-- Any missing or contradictory required evidence transitions to `blocked`, not success.
+- Jira context handoff starts only once human review is clear: every requested human reviewer has submitted a review and no human-reviewer finding is unresolved. `fiji-deliver-change` drafts a handoff comment or a no-handoff-needed rationale from final evidence and presents it at the Jira handoff checkpoint; it is posted or recorded only after approval. When a comment is warranted is defined in that skill.
+- Cleanup deletes the work item only after the handoff decision is recorded. Post-cleanup reverification runs automatically with no checkpoint; any discrepancy is `blocked` (see [Risk Escalation](#risk-escalation)). Jira status is only observed here, as information; FIJIₕ writes no status change.
+- Any missing, contradictory, or ambiguous required evidence transitions to `blocked`, not success.
 
 ## CI-Verified Acceptance Criteria
 
@@ -52,23 +58,23 @@ Rules:
 - `pending-ci` on a `(verify: ci)` criterion is deferred evidence, not missing evidence: Implementation may complete, Local QA may still `PASS`, and finalize does not block on it. `pending-ci` on an untagged criterion is missing evidence.
 - Automated review owns the measurement. Delivery measures every tagged criterion on the head it pushed; the Copilot pass re-measures on its final head if it pushed anything beyond the work-item file.
 - A measurement on head H counts for the current branch tip only when the tip is H, or a read-only GitHub compare of H to the tip shows that only the work-item file changed. A commit that only records CI results is never pushed while a CI run is being watched; it goes out with the next push, and at the latest as the Copilot pass's final push, which needs no re-measurement since only the work-item file changed.
-- Any `ci-unmet` criterion re-enters Implementation with reason `ci-fail` (see the Attempt Counter). On that re-entry the draft pull request exists, so Implementation is granted `may_push: true` to measure on CI (see Push Rights in [phase-contract.md](phase-contract.md)); it still never creates the pull request, marks it ready, or requests review.
+- Any `ci-unmet` criterion re-enters Implementation with reason `ci-fail` (see the Attempt Counter), with the push rights that Push Rights in [phase-contract.md](phase-contract.md) grants that re-entry.
 
 ## Attempt Counter
 
 `lifecycle.attempt` is a single rework-cycle counter for the whole work item, not a per-stage counter:
 
 - It starts at `1` and increments by one only on a **backward re-entry**, when the lifecycle returns to an earlier stage. Backward re-entries are a Local QA `FAIL` into Implementation (reason `quality-fail`), a CI-verified criterion measured unmet (reason `ci-fail`), and User-requested rework (reason `user-request`).
-- `user-request` re-entries always run: they never consume the quality fix/re-review budget, which counts only `quality-fail` and `ci-fail` re-entries.
+- The quality fix/re-review budget is two rounds; a round is one `quality-fail` or `ci-fail` re-entry. `user-request` re-entries always run and never consume it. When the budget is spent, the next `quality-fail` or `ci-fail` blocks and presents the gate history instead of re-entering Implementation.
 - Forward transitions never change it. Interrupts (Source reconciliation, Review remediation) never change it: they suspend and resume a stage rather than re-entering one.
 - A rejected Plan or Implementation checkpoint that returns to the same owning phase for targeted repair is not a re-entry and never changes it.
-- The re-entered phase agent increments it and records the reason in the work item's Change Log in the same commit, as `Re-entry <attempt>: <reason> — <reference>`, where `<reference>` identifies the trigger (for `quality-fail`, the commit that recorded the `FAIL` gate; for `ci-fail`, the CI run ID and head SHA that measured the criterion unmet; for `user-request`, the checkpoint, the branch tip it was presented at, and the user's decision). An entry with the same reference already present means the re-entry was already counted; it is never counted twice. Agents read the reason from that entry, never infer it from `attempt > 1`. On resume, `attempt` must equal one plus the number of `Re-entry` entries.
+- The re-entered phase agent increments it and records the reason in the work item's Change Log in the same commit, as `Re-entry <attempt>: <reason> — <reference>`, where `<reference>` identifies the trigger (for `quality-fail`, the commit that recorded the `FAIL` gate; for `ci-fail`, the CI run ID and head SHA that measured the criterion unmet; for `user-request`, the checkpoint, the branch tip it was presented at, and the user's decision). An entry with the same reference already present means the re-entry was already counted, so it is counted once. Agents read the reason from that entry, not from `attempt > 1`. On resume, `attempt` must equal one plus the number of `Re-entry` entries.
 
 ## Capability Preflight
 
-Before the first mutation, probe the required Jira (Atlassian MCP), GitHub, and Figma tool surface with a harmless read against known repository or issue identity, including the GitHub Copilot automated-review tool; mutation capability is checked by tool availability and schema discovery, never by performing a test mutation.
+Every run, before the first mutation, probe Jira (Atlassian MCP) and GitHub, including the GitHub Copilot automated-review tool, with a harmless read against known repository or issue identity; probe Figma as well when the source issue references a Figma URL. Check mutation capability through tool availability and schema discovery only, never by performing a test mutation.
 
-Preflight records available tool names and probe results under `evidence.tool_availability`. A missing or ambiguous required tool blocks the phases that depend on it. FIJIₕ must not substitute a broader wildcard tool or silently skip a required verification operation.
+Preflight records available tool names and probe results under `evidence.tool_availability`. A missing or ambiguous required tool blocks every phase that depends on it; the orchestrator stops before the first such phase and reports the missing tool. FIJIₕ uses only the probed tools, never a broader wildcard substitute, and runs every required verification operation.
 
 Preflight also runs the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result --check` to confirm `jq` is available, and records its output under `evidence.tool_availability`. Phase agents and the orchestrator both validate every result with that script, so a missing `jq` blocks every phase.
 

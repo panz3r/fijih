@@ -7,6 +7,7 @@ Every phase invocation must include:
 - The phase's owning skill, given to the spawned subagent as its complete instructions.
 - Work-item path and source identity.
 - Current lifecycle state and accepted `from` states.
+- When the invocation follows an approved checkpoint, the checkpoint name and the user's decision verbatim; for `source-reconciliation`, also the `evidence.source_revision` its escalating result reported.
 - The re-entry reason (e.g. `quality-fail`) when the invocation is a backward re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter; for `user-request`, also the checkpoint, the branch tip it was presented at, and the user's decision verbatim.
 - Expected success and blocked transitions.
 - Applicable `AGENTS.md`/project instructions and the phase's default checkpoint.
@@ -24,7 +25,6 @@ Every result is a `fiji/phase-result/v1` object matching [phase-result.schema.js
 - `transition` is the name in Result Transitions below.
 - `next_recommended_phase` is a lifecycle phase or `null`, never a skill or subphase name; a next subphase goes under `evidence.next_subphase`.
 - Durable IDs, such as the pull request or Jira comment ID, go under `evidence`.
-- The agent runs `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on its final result before returning it (on stdin, or `--file` outside the project worktree so the worktree stays clean) and reports it as the `phase-result-schema` validation.
 
 ## Result Transitions
 
@@ -49,15 +49,15 @@ A `blocked` or `failed` result sets `transition` to the invocation's expected bl
 
 ## Result Validation
 
-The phase agent validates its own result before returning it, so most problems never reach the orchestrator, but that self-report is informational only. Before accepting or routing any result, the orchestrator itself runs `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the result exactly as returned, passed on stdin through a quoted heredoc (`<<'FIJI_RESULT'`) so the shell cannot alter it. Besides `verify-git-evidence`, this read-only script is the only terminal command the orchestrator runs. A result the orchestrator's run rejects may be returned once to the same agent for a format-only re-emit: the agent must not re-run the phase or mutate anything. The re-emit does not consume the failed-invocation retry. A second malformed result blocks.
+Each phase agent validates its own result and reports that run as the `phase-result-schema` validation, but the self-report is informational only. Before accepting or routing any result, the orchestrator itself runs `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the result exactly as returned. It passes the result on stdin through a quoted heredoc (`<<'FIJI_RESULT'`) so the shell cannot alter it. If the orchestrator's run rejects a result, it may return it once to the same agent for a format-only re-emit, in which the agent changes only the result's format, without re-running the phase or mutating anything. The re-emit does not consume the failed-invocation retry. A second malformed result blocks.
 
 ## Push Rights
 
 Every invocation states `may_push` for the work-item branch:
 
 - `true`: the agent may push the branch.
-- `false`: the agent must not push; its commits stay local.
-- `hold`: the agent may commit but must not push, and reports its unpushed commits under `evidence.held_commits`. A later invocation with `may_push: true` pushes them with its own work.
+- `false`: the agent's commits stay local.
+- `hold`: the agent may commit, keeps its commits local, and reports them under `evidence.held_commits`. A later invocation with `may_push: true` pushes them with its own work. A result that is `outcome: blocked` only because it ran under `hold` is not a failure and does not trigger Risk Escalation in [lifecycle.md](lifecycle.md): once no CI run on the branch is being watched, the orchestrator re-invokes the same skill with `may_push: true`.
 
 | Phase or subphase | Default `may_push` |
 |---|---|
@@ -66,7 +66,7 @@ Every invocation states `may_push` for the work-item branch:
 | Automated review (Delivery, Copilot pass) | `true` |
 | Remote reviews and handoff, Review remediation | `true` |
 
-The orchestrator may narrow a default, never widen it, with one exception: a `ci-fail` re-entry into Implementation gets `may_push: true` so it can measure on CI (see CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md)). At most one running invocation per branch has `may_push: true`. While any invocation is watching a CI run on the branch, every other invocation on that branch gets `hold`, so a push cannot cancel the run being watched. Before presenting a checkpoint that compares the branch tip with the pull request head, the orchestrator lets an invocation with `may_push: true` push every held commit.
+The orchestrator may narrow a default and widens one only for a `ci-fail` re-entry into Implementation. That re-entry gets `may_push: true` so it can measure on CI against the existing pull request (see CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md)). Its remote work stays limited to pushing the branch, while creating the pull request, marking it ready, and requesting review stay with `fiji-deliver-change`. At most one running invocation per branch has `may_push: true`. While any invocation is watching a CI run on the branch, every other invocation on that branch gets `hold`, so a push cannot cancel the run being watched. Before presenting a checkpoint that compares the branch tip with the pull request head, the orchestrator lets an invocation with `may_push: true` push every held commit.
 
 ## CI Evidence
 
@@ -85,8 +85,8 @@ Each stage's owning skill(s) only claim to have produced certain evidence; the o
 | Plan approval | Work-item file exists at the claimed path and its frontmatter matches the claimed `lifecycle.phase`/`status` (Read). Claimed branch tip equals the claimed commit and, if the branch is checked out in any worktree, that worktree is clean (`verify-git-evidence --branch <branch> --expect-head <commit>`, adding `--expect-base <base_branch>` when `artifacts.base_branch` is set). Jira issue is assigned to the current user and its revision matches the recorded source revision (read-only Jira call). The Operational Requirements section is present: either its "None" line, or entries that each name their evidence, or are marked `unverified` and listed under the result's `risks`. No pull request, check, review, or comment evidence is checked — none exists yet by design. |
 | Implementation approval | Claimed branch tip equals the latest claimed commit, clean where checked out (`verify-git-evidence --branch <branch> --expect-head <commit>`). Claimed commit SHAs and changed files match the work item's File List. Every task the phase claims complete is checked off with matching Implementation Record evidence. Claimed validations appear in Validation Evidence; a criterion may be `pending-ci` only when it is tagged `(verify: ci)`. Still no pull request or review evidence expected. |
 | Ready-for-review | Claimed branch tip equals the latest claimed commit, clean where checked out (`verify-git-evidence --branch <branch> --expect-head <commit>`), and equals the pull request's head SHA (read-only GitHub call). A read-only GitHub call confirms the pull request exists at the claimed URL/number and is draft (or already ready, only when the latest `Re-entry` is `user-request`), carries the claimed assignee and `AI` plus `bug`/`enhancement` labels, targets `artifacts.base_branch` (the default branch when `null`), and Copilot's automated review has no unresolved findings. Every `(verify: ci)` criterion is `ci-met` on a head that counts for the current tip (read-only GitHub calls on the recorded run and, when the heads differ, a compare showing only the work-item file changed). No human-reviewer evidence is checked — that belongs to the next checkpoint. |
-| Jira handoff | A read-only GitHub call confirms the pull request is ready (not draft) and no unresolved human-reviewer findings remain. The drafted handoff comment, or the no-handoff-needed rationale, in the work item is not marked stale and matches what will be posted or recorded. The work item still exists — cleanup runs only after this checkpoint is approved. |
-| Source reconciliation (only if escalated to `required`) | Claimed source revision and adopted differences match a fresh read-only Jira fetch of the issue. |
+| Jira handoff | A read-only GitHub call confirms the pull request is ready (not draft) and human review is clear (Transition Rules in [lifecycle.md](lifecycle.md)). The drafted handoff comment, or the no-handoff-needed rationale, in the work item is not marked stale and matches what will be posted or recorded. The work item still exists — cleanup runs only after this checkpoint is approved. |
+| Source reconciliation (only if escalated to `required`) | The source revision recorded in the result matches a fresh read-only Jira fetch. Any claimed pending differences match that fetch and are not yet adopted. Any claimed adopted differences appear in the work item's acceptance criteria, tasks, and Change Log. |
 | Review remediation (only if escalated to `required`) | Claimed finding dispositions match current thread/comment state (read-only GitHub call); claimed fix commits are contained in the branch tip (`verify-git-evidence --branch <branch> --expect-base <fix-commit>`, once per fix commit) and recorded in the work item's Implementation Record. |
 
 ### What checkpoint verification confirms, scoped to that stage's checklist above
@@ -97,9 +97,9 @@ Each stage's owning skill(s) only claim to have produced certain evidence; the o
 4. Required files, commits, and Jira/GitHub IDs for that stage's checklist exist.
 5. Required validation passed or is explicitly blocking.
 6. Work-item evidence matches durable state.
-7. Project checkpoint and risk-escalation policy are satisfied.
+7. Project checkpoint policy is satisfied, and any interrupt checkpoint is escalated per Risk Escalation in [lifecycle.md](lifecycle.md).
 8. Every Jira/GitHub/Figma tool used by the phase was present in the Preflight tool-availability evidence.
 
-Checkpoint verification uses only read-only Jira and GitHub operations, plus `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/verify-git-evidence --target {project-root}` for local git state — never another terminal command, and never a mutating call. Add `--branch <name>` to inspect a named branch without a checkout (e.g. one checked out in another worktree, or not at all), `--expect-head <commit>` to assert its tip, and `--expect-base <commit>` to assert its tip contains a commit. Exit `2` means an expectation failed: that is false evidence, not unavailable evidence. Exit `1` is a usage or environment error. If a required read capability is unavailable, verification is unavailable and the transition blocks; FIJIₕ never grants itself a generic mutating namespace for this purpose. Distinguish unavailable evidence (not applicable to this stage) from false evidence (claimed but contradicted).
+Checkpoint verification uses read-only Jira and GitHub operations, plus `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/verify-git-evidence --target {project-root}` for local git state. Add `--branch <name>` to inspect a named branch without a checkout (e.g. one checked out in another worktree, or not at all), `--expect-head <commit>` to assert its tip, and `--expect-base <commit>` to assert its tip contains a commit. Exit `2` means an expectation failed: that is false evidence, not unavailable evidence. Exit `1` is a usage or environment error. If a required read capability is unavailable, verification is unavailable and the transition blocks; FIJIₕ never grants itself a generic mutating namespace for this purpose. Distinguish unavailable evidence (not applicable to this stage) from false evidence (claimed but contradicted).
 
-A transient read-tool failure during checkpoint verification may be retried once. Contradictory or missing evidence is not retried; it blocks or returns to the same owning phase for a targeted repair. Quality fix/re-review loops default to two rounds; for the Local QA gate, a round is one `quality-fail` or `ci-fail` re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter.
+A transient read-tool failure during checkpoint verification may be retried once. Contradictory or missing evidence gets no retry: it blocks or returns to the same owning phase for a targeted repair.
