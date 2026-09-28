@@ -165,6 +165,9 @@ grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md"
 grep -F 'evidence.tool_availability' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle reference lacks capability preflight evidence"
+grep -F '## Attempt Counter' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle reference lacks the attempt counter rule"
 grep -F 'Expected absence after verified cleanup always takes precedence' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks cleanup precedence"

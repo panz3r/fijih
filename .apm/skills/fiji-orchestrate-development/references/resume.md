@@ -5,7 +5,7 @@
 3. When multiple items match or no identifier was supplied, ask the user to select one.
 4. When the item is absent, first test for verified cleanup evidence: a cleanup commit that deletes the exact work-item path, final context-handoff evidence when applicable, and a branch tip containing that cleanup commit. If verified, do not restore the item; route to post-cleanup reverification.
 5. Only when verified cleanup evidence is absent is the work item unexpectedly missing. Restore the latest committed copy from branch history through the owning mutation agent. If no committed copy exists, reconstruct conservatively from Jira, git, GitHub, and the project's `AGENTS.md`/instructions, mark unknowns, and require confirmation before mutation.
-6. Validate schema version, workflow version, status, phase, checkpoint, attempt count, source revision, branch, pull request, and Jira context handoff comment ID.
+6. Validate schema version, workflow version, status, phase, checkpoint, attempt count (one plus the number of `Re-entry` Change Log entries, per [lifecycle.md](lifecycle.md)'s Attempt Counter), source revision, branch, pull request, and Jira context handoff comment ID.
 7. Verify the latest phase evidence against durable state.
 
 Expected absence after verified cleanup always takes precedence over restoration or reconstruction.
@@ -19,7 +19,7 @@ Expected absence after verified cleanup always takes precedence over restoration
 | Approved Plan | Implementation |
 | Active Implementation | Resume Implementation from first incomplete task |
 | Implementation complete with pending approval | Present Implementation checkpoint (verify first) |
-| Local QA review with `FAIL` | Re-enter Implementation (same stage, `lifecycle.attempt` incremented) |
+| Local QA review with `FAIL` | Re-enter Implementation with reason `quality-fail` (Attempt Counter in [lifecycle.md](lifecycle.md)) |
 | Local QA review with `PASS` or `CONCERNS`, finalize not yet run | Run `fiji-finalize-work-item`, then present the Local QA review checkpoint |
 | Local QA review checkpoint pending (finalize already complete) | Present Local QA review checkpoint (no verify) |
 | Approved Local QA review with no delivery evidence | Automated review stage: push, draft PR, request Copilot review |

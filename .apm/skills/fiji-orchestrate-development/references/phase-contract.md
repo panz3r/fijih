@@ -5,6 +5,7 @@ Every phase invocation must include:
 - The phase's owning skill, given to the spawned subagent as its complete instructions.
 - Work-item path and source identity.
 - Current lifecycle state and accepted `from` states.
+- The re-entry reason (e.g. `quality-fail`) when the invocation is a backward re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter.
 - Expected success and blocked transitions.
 - Applicable `AGENTS.md`/project instructions and the phase's default checkpoint.
 - Required inputs and prior evidence.
@@ -53,4 +54,4 @@ Each stage's owning skill(s) only claim to have produced certain evidence; the o
 
 Checkpoint verification uses only read-only Jira and GitHub operations, plus `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/verify-git-evidence --target {project-root}` for local git state — never another terminal command, and never a mutating call. If a required read capability is unavailable, verification is unavailable and the transition blocks; FIJIₕ never grants itself a generic mutating namespace for this purpose. Distinguish unavailable evidence (not applicable to this stage) from false evidence (claimed but contradicted).
 
-A transient read-tool failure during checkpoint verification may be retried once. Contradictory or missing evidence is not retried; it blocks or returns to the same owning phase for a targeted repair. Quality fix/re-review loops default to two rounds.
+A transient read-tool failure during checkpoint verification may be retried once. Contradictory or missing evidence is not retried; it blocks or returns to the same owning phase for a targeted repair. Quality fix/re-review loops default to two rounds; for the Local QA gate, a round is one `quality-fail` re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter.

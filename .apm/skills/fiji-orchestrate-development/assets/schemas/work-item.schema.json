@@ -38,7 +38,11 @@
           ]
         },
         "checkpoint": { "type": ["string", "null"] },
-        "attempt": { "type": "integer", "minimum": 1 }
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Rework-cycle counter for the whole work item: starts at 1 and increments only on a backward re-entry into an earlier stage, never on forward transitions or interrupts."
+        }
       }
     },
     "quality": {
