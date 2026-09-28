@@ -17,7 +17,9 @@ EXPECT_BASE=''
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --target|--branch|--expect-head|--expect-base)
-      [ "$#" -ge 2 ] && [ -n "$2" ] || fiji_die "$1 requires a value"
+      if [ "$#" -lt 2 ] || [ -z "$2" ]; then
+        fiji_die "$1 requires a value"
+      fi
       case "$1" in
         --target) TARGET=$2 ;;
         --branch) BRANCH=$2 ;;

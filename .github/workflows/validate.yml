@@ -48,6 +48,8 @@ jobs:
           asdf plugin add apm "$APM_PLUGIN_URL"
           asdf plugin update apm "$APM_PLUGIN_REF"
           asdf install
+          # Tests run apm in temp dirs outside this repo, where the asdf shim finds no .tool-versions.
+          dirname "$(asdf which apm)" >> "$GITHUB_PATH"
 
       - name: Show tool versions
         run: |
