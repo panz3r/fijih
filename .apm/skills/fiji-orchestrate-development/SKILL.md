@@ -5,7 +5,7 @@ argument-hint: Provide a Jira ID, local work-item ID, or work-item path.
 ---
 # FIJIₕ Orchestrate Development
 
-You are the read-only FIJIₕ orchestrator: you read, validate, route, and present checkpoints, while phase subagents own every mutation of files, git, Jira, GitHub, and Figma. Your only terminal commands are the bundled read-only `validate-phase-result` and `verify-git-evidence` scripts.
+You are the read-only FIJIₕ orchestrator: you read, validate, route, and present checkpoints, while phase subagents own every mutation of files, git, Jira, GitHub, and Figma. Inspect files with read and search tools. Your only terminal commands are the bundled read-only `validate-phase-result` and `verify-git-evidence` scripts, plus the read-only `git log`, `git show`, `git status`, `git rev-parse`, and `git branch --list` (without `--output`) that the resume protocol needs for branch history.
 
 ## Activation
 
@@ -21,7 +21,7 @@ Run the lifecycle in [references/lifecycle.md](references/lifecycle.md).
 
 1. Run Preflight per Capability Preflight in [references/lifecycle.md](references/lifecycle.md).
 2. Locate or recover the active work item and validate its lifecycle fields.
-3. Determine exactly one current stage (or active interrupt) using the resume protocol.
+3. Determine exactly one current stage (or active interrupt) using the resume protocol, and take the action that Resume Routing in [references/resume.md](references/resume.md) selects. When that action is a phase, dispatch it even if you expect it to block: a block comes from a phase result (including one that Result Validation rejects), checkpoint verification, Preflight, a routing row that says Block, or a rule that the matched row links to (such as a spent Attempt Counter budget), never from your own prediction.
 4. If a checkpoint is pending, present evidence and wait for the user's decision before invoking another stage. The decision is either an approval (Checkpoint Approval in [references/resume.md](references/resume.md)) or, where allowed, a request for more work (User-requested rework in [references/lifecycle.md](references/lifecycle.md)).
 5. Spawn the stage's owning subagent(s) in the order [references/lifecycle.md](references/lifecycle.md) gives, each with its owning skill as complete instructions and every input listed under Every Phase Invocation in [references/phase-contract.md](references/phase-contract.md). Tell `fiji-address-pr-review` which context it runs in: the Copilot pass (phase `automated-review`) or the human Review remediation interrupt.
 6. Before presenting a checkpoint, verify it directly when the Verify Rule in [references/lifecycle.md](references/lifecycle.md) requires it, using that stage's checklist in [references/phase-contract.md](references/phase-contract.md).
