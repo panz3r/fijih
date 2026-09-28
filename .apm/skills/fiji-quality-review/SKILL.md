@@ -4,7 +4,7 @@ description: Independently trace FIJIₕ acceptance criteria to implementation a
 ---
 # FIJIₕ Quality Review
 
-1. Read the approved work item, complete branch diff, implementation commits, validation evidence, tests, and applicable instructions.
+1. Read the approved work item, complete branch diff, implementation commits, validation evidence, tests, and applicable instructions. When the latest `Re-entry` in the Change Log is `user-request`, scope the review to the commits since the previous `Reviewed head` plus every criterion the new tasks touch.
 2. Build an acceptance trace: each criterion maps to implementation evidence and verification evidence.
 3. Review changed behavior adversarially for correctness, boundary cases, regressions, security, performance, maintainability, and test quality.
 4. Report only reproducible or directly evidenced findings with severity and file references.
@@ -12,7 +12,7 @@ description: Independently trace FIJIₕ acceptance criteria to implementation a
    - `PASS`: every criterion is evidenced and no blocking issue remains.
    - `CONCERNS`: non-blocking residual risk or minor follow-up remains.
    - `FAIL`: a criterion, required validation, or production-safety condition is unmet.
-6. Update only Quality Gate and related review evidence in the work item, then commit it.
+6. Update only Quality Gate and related review evidence in the work item, recording `Reviewed head: <sha>` (the branch tip you reviewed) in the Quality Gate section, then commit it.
 
 Do not modify source code, tests, acceptance criteria, or delivery state.
 

@@ -155,6 +155,12 @@ grep -F 'evidence.tool_availability' \
 grep -F '## Attempt Counter' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle reference lacks the attempt counter rule"
+grep -F '**User-requested rework**' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle reference lacks the user-requested rework rule"
+grep -F 'Re-enter Implementation with reason `user-request`' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol lacks user-requested rework routing"
 grep -F 'Expected absence after verified cleanup always takes precedence' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks cleanup precedence"
