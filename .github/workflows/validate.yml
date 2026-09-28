@@ -31,17 +31,23 @@ jobs:
   validate:
     name: Validate and test
     runs-on: ubuntu-latest
-    env:
-      APM_VERSION: 0.32.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: asdf-vm/actions/setup@b7bcd026f18772e44fe1026d729e1611cc435d47 # v4.0.1
         with:
-          python-version: "3.12"
+          asdf_version: 0.20.2
 
-      - name: Install APM
-        run: python -m pip install "apm-cli==${APM_VERSION}"
+      - name: Install tools from .tool-versions
+        env:
+          GITHUB_API_TOKEN: ${{ github.token }}
+          # apm is not in the asdf plugin index; pin its plugin to a reviewed commit.
+          APM_PLUGIN_URL: https://github.com/edwinhern/asdf-apm.git
+          APM_PLUGIN_REF: 4a40c50396ebbe0560ede6ac0e32086c09feca48
+        run: |
+          asdf plugin add apm "$APM_PLUGIN_URL"
+          asdf plugin update apm "$APM_PLUGIN_REF"
+          asdf install
 
       - name: Show tool versions
         run: |

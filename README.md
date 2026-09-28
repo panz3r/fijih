@@ -77,6 +77,13 @@ apm uninstall panz3r/fijih#v0.2.0
 
 ## Local Development
 
+The repository pins its APM version in [`.tool-versions`](.tool-versions). With [asdf](https://asdf-vm.com/), install it the same way CI does:
+
+```sh
+asdf plugin add apm https://github.com/edwinhern/asdf-apm.git
+asdf install
+```
+
 Validate the source before installing a local checkout (requires `jq`):
 
 ```sh
