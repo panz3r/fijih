@@ -190,6 +190,14 @@ grep -F '`git branch --list` (without `--output`)' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator lacks its read-only terminal allowlist"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When `lifecycle.transition` is missing' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol lacks the legacy transition inference"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'a read-only `git ls-remote <remote>` succeeds' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle reference lacks the push-capability preflight"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'T is `lifecycle.transition`' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol does not route on the recorded transition"
