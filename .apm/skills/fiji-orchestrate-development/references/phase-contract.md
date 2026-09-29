@@ -14,10 +14,20 @@ Every phase invocation must include:
 - Applicable `AGENTS.md`/project instructions and the phase's default checkpoint.
 - Required inputs and prior evidence.
 - The verified Jira/GitHub/Figma tool availability produced by Preflight.
-- Exact mutation systems and work-item sections owned by the phase.
+- Exact mutation systems and work-item sections owned by the phase, including its Jira writes from Jira Mutations by Phase below.
 - Push rights for the work-item branch: `may_push` of `true`, `false`, or `hold` (see Push Rights).
 - Required validations and retry budget.
 - Required `fiji/phase-result/v1` output.
+
+## Jira Mutations by Phase
+
+Pass each phase exactly its Jira writes; every other phase gets none:
+
+| Phase | Jira write |
+|---|---|
+| Plan (`fiji-draft-work-item`) | Assign the issue to the current user, unless it already is |
+| Implementation (`fiji-implement-work-item`) | One transition to the work-started status, only while the issue's status category is still "To Do" |
+| Remote reviews and handoff (`fiji-deliver-change` Jira context handoff Record) | The one marked handoff comment, after the `jira-handoff` approval |
 
 ## Every Phase Result
 
