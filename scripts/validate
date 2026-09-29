@@ -253,7 +253,7 @@ grep -F 'ask the user for it before dispatching Plan' \
 grep -F 'a check that only CI can run instead measures a `(verify: ci)` criterion' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill turns CI-only checks into tasks"
-grep -F 'planned manual, live-app, or end-to-end check task that cannot run keeps its task unchecked' \
+grep -F 'planned manual, live-app, or end-to-end check task that cannot run keeps its task unchecked while you complete every other task you can' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill may drop a planned check"
 grep -F 'A task that is a planned manual, live-app, or end-to-end check with no evidence leaves its criteria unmet' \
@@ -282,6 +282,12 @@ grep -F 'or any `(verify: ci)` criterion is still `pending-ci`' \
 grep -F 'only in the work-item file measured it' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Delivery ignores a run on a head that differs only in the work item"
+grep -F 'quote it verbatim, attributed to the user, in the task' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill does not record a user-reported check result"
+grep -F 'the user'"'"'s reported result for that check, verbatim, naming the task it answers' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator does not pass a user-reported check result to Implementation"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
