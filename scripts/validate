@@ -249,6 +249,16 @@ grep -F 'Every manual, live-app, or end-to-end check in Testing Strategy is also
 grep -F 'ask the user for it before dispatching Plan' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator does not ask for a description of media-only issues"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'a check that only CI can run instead measures a `(verify: ci)` criterion' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill turns CI-only checks into tasks"
+grep -F 'planned manual, live-app, or end-to-end check task that cannot run keeps its task unchecked' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill may drop a planned check"
+grep -F 'A task that is a planned manual, live-app, or end-to-end check with no evidence leaves its criteria unmet' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review does not fail an unevidenced planned check"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
