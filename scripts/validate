@@ -259,6 +259,9 @@ grep -F 'planned manual, live-app, or end-to-end check task that cannot run keep
 grep -F 'A task that is a planned manual, live-app, or end-to-end check with no evidence leaves its criteria unmet' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review does not fail an unevidenced planned check"
+grep -F 'quote the user'"'"'s description the invocation passes verbatim in Product Context' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill does not keep the user's description of a media-only issue"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
