@@ -262,6 +262,18 @@ grep -F 'A task that is a planned manual, live-app, or end-to-end check with no 
 grep -F 'quote the user'"'"'s description the invocation passes verbatim in Product Context' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill does not keep the user's description of a media-only issue"
+grep -F 'A skipped job, or one not triggered for that head, is neither a pass nor a fail' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver-change skill treats skipped CI jobs as evidence"
+grep -F 'A skipped job, or one not triggered for that head, is neither a pass nor a fail' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address-pr-review skill treats skipped CI jobs as evidence"
+grep -F 'A skipped job, or one not triggered for that head, is neither a pass nor a fail' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement-work-item skill treats skipped CI jobs as evidence"
+grep -F 'When the measuring job is skipped or not triggered for the pushed head' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill has no rule for a skipped measuring job"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
