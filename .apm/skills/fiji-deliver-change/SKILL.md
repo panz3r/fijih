@@ -7,7 +7,7 @@ description: Delivers a finalized FIJIₕ change through change intent, push, dr
 Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for branch, change-intent, and reviewer conventions. Own these ordered subphases, spanning the Automated review and Remote reviews and handoff stages. When the invocation follows the approved `<checkpoint>` checkpoint and `lifecycle.checkpoint` still names it, the work-item commit that subphase names below adds the Change Log entry `Approved: <checkpoint> — <decision>` with the user's decision verbatim and sets `lifecycle.checkpoint: null`. Write `lifecycle.transition` only in the commits the subphases below name; Cleanup, Stacked Pull Requests, and Post-cleanup reverification leave it unchanged.
 
 1. **Delivery** (Automated review stage; phase `automated-review`):
-   - Create the change intent `AGENTS.md` requires (the project's release-note or changeset entry) unless the branch already holds one for this work item (a re-run or re-entry updates that one in place), commit it, push, then create or update the **draft** pull request with the GitHub Pull Request Metadata below and request a Copilot automated review. Record durable IDs and URLs.
+   - Create the change intent `AGENTS.md` requires (the project's release-note or changeset entry, summarised with the pull request title's key and text per GitHub Pull Request Metadata below) unless the branch already holds one for this work item (a re-run or re-entry updates that one in place), commit it, push, then create or update the **draft** pull request with the GitHub Pull Request Metadata below and request a Copilot automated review. Record durable IDs and URLs.
    - Then commit the work item: `Approved: local-qa-review — <decision>` when following that approval, `lifecycle.phase: automated-review`, `lifecycle.checkpoint: null`, `artifacts.pull_request: <PR URL>`.
    - Take any operational or merge instructions in the pull request body only from the work item's Operational Requirements, keeping their `unverified` markers.
    - Leave the pull request in draft with Copilot as its only requested reviewer: `fiji-address-pr-review` handles Copilot's findings next, and subphase 2 readies it.
@@ -35,6 +35,7 @@ Keep commits local unless the invocation grants `may_push: true`. Commit only on
 
 Every pull request FIJIₕ creates or updates carries:
 
+- Title: the Jira key plus the release text, in the format the project's `AGENTS.md`/instructions define, otherwise `[<KEY>] <text>`. The release text follows the project's naming rule when it has one, otherwise it is the Jira issue summary unchanged. The change intent's summary uses the same key and text, so the pull request title and the release note always match.
 - Assignee: the authenticated GitHub user.
 - Labels: `AI` always (every FIJIₕ-authored change contains AI-generated code), plus exactly one of `bug` (source Jira issue type is Bug/Defect) or `enhancement` (every other type).
 - Base: `artifacts.base_branch`, or the default branch when it is `null`.
