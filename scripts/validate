@@ -217,6 +217,9 @@ do
   grep -F 'lifecycle.transition' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill does not record its transition: $skill"
 done
+grep -F 'Complete steps 1–3 before any code or test change' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill does not record its entry gate before code changes"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
