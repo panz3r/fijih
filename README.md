@@ -54,7 +54,7 @@ Once installed, invoke the orchestrator from your agent's chat with a Jira ID, l
 /fiji-orchestrate-development PROJ-123
 ```
 
-The orchestrator resolves the source, runs the current stage, and pauses at each checkpoint to present evidence and wait for your decision before continuing. At any point, ask `/fiji-help` to check the current lifecycle position and get a recommended next action without mutating anything.
+The orchestrator resolves the source, runs the current stage, and pauses at each checkpoint to present evidence and wait for your decision before continuing. At any point, ask `/fiji-help` to check the current lifecycle position and get a recommended next action without mutating anything. When a run completes or ends blocked, the orchestrator offers an optional wrap-up (`/fiji-retrospective`): save learnings for the project, to your agent's memory or the project's instructions, and file redacted feedback issues on this repository. Each item needs your approval first.
 
 ## Upgrade And Uninstall
 
