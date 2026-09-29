@@ -240,6 +240,9 @@ grep -F 'request review from every member of the owning team except the pull req
 grep -F 'copied from the owning skill'"'"'s scope statement and Entry Gate' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not copy mutation scope from the owning skill"
+grep -F 'A skipped job, or one the workflow does not trigger for that head' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract treats skipped CI jobs as evidence"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"

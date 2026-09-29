@@ -84,7 +84,7 @@ The orchestrator may narrow a default and widens one only for a `ci-fail` re-ent
 
 ## CI Evidence
 
-Every CI run a phase relies on is reported under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`. Only a run whose `head_sha` equals the branch tip being verified counts as evidence for that tip. A run cancelled because a newer push superseded it has conclusion `inconclusive`: it is neither a pass nor a fail, and the result must be observed again on the current tip.
+Every CI run a phase relies on is reported under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`. Only a run whose `head_sha` equals the branch tip being verified counts as evidence for that tip. A run cancelled because a newer push superseded it has conclusion `inconclusive`: it is neither a pass nor a fail, and the result must be observed again on the current tip. A skipped job, or one the workflow does not trigger for that head (for example a job that runs only on `workflow_dispatch`), is neither a pass nor a fail and is not evidence for any criterion or claim.
 
 ## Checkpoint Verification
 
