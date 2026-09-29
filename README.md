@@ -18,16 +18,22 @@ flowchart LR
     QA -->|approval| Auto[Automated review]
     Auto -->|approval| Remote[Remote reviews & handoff]
     Remote --> Done([Ready])
+    Done -. optional .-> Retro[Wrap-up: learnings & feedback]
 
     Plan -. on risk .-> Reconcile[Source reconciliation]
     Implementation -. on risk .-> Reconcile
-    Reconcile -. resumes .-> Plan
+    Reconcile -. resumes the suspended stage .-> Plan
+    Reconcile -.-> Implementation
 
     Remote -. on risk .-> Remediate[Review remediation]
     Remediate -. resumes .-> Remote
 ```
 
-The orchestrator itself verifies claimed evidence directly, immediately before each checkpoint, rather than delegating verification to a separate subagent. See [`references/lifecycle.md`](.apm/skills/fiji-orchestrate-development/references/lifecycle.md) for the full stage-by-stage contract.
+The orchestrator itself verifies claimed evidence directly before presenting a checkpoint, rather than delegating verification to a separate subagent. Local QA review is the one checkpoint it does not verify, because the quality review is already an independent check. Verification runs again whenever the branch tip or the presented result has changed.
+
+Every phase records its result in the work item under `_plans/fiji-work-items/`: the current phase, the last transition it completed, and the checkpoint waiting for you. You can stop at any point and run the same command again. The orchestrator resumes from that recorded state, not from the chat history. An approval counts only for the checkpoint you gave it to, so a later checkpoint always asks again.
+
+See [`references/lifecycle.md`](.apm/skills/fiji-orchestrate-development/references/lifecycle.md) for the full stage-by-stage contract.
 
 ## Install Into A Project
 
@@ -45,6 +51,26 @@ apm install --frozen --target vscode
 ```
 
 Installation deploys FIJIₕ's complete skill bundles and configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`. FIJIₕ ships no prompt or custom agent files: the built-in general-purpose agent mode runs the `fiji-orchestrate-development` skill and spawns subagents per phase as needed. FIJIₕ reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file.
+
+### What a run needs
+
+Preflight checks these before anything changes, and blocks only the phases that depend on a missing one:
+
+- Jira, through the Atlassian MCP server.
+- GitHub, including the Copilot code review tool, through the GitHub MCP server.
+- Figma, only when the Jira issue links a design.
+- A git remote the work-item branch can be pushed to.
+- `jq` on the `PATH`.
+
+### What FIJIₕ takes from your project
+
+Put these in `AGENTS.md` or the instructions it points to:
+
+- Branch naming, commit rules, and test, lint, and type-check commands.
+- The change intent each branch needs, such as a changeset or release note.
+- Who reviews pull requests: the owning team and its QA Engineer (for example in a `TEAMS.md`). Ready-for-review blocks when these cannot be resolved.
+- Optionally, the pull request title rule. Without one, FIJIₕ uses `[<KEY>] <Jira issue summary>`, and the change intent always uses the same text.
+- Optionally, the Jira status to use when work starts. Without one, FIJIₕ picks the available status that best matches work starting.
 
 ## Usage
 
@@ -105,6 +131,12 @@ bash test/test-apm-install.sh
 
 `test/test-apm-install.sh` covers the primary APM install, frozen replay, drift repair, project-file preservation, MCP scope, audit, and uninstall.
 
+Check that MCP server configuration converges across FIJIₕ upgrades:
+
+```sh
+bash test/test-apm-mcp-upgrade.sh
+```
+
 Test the bundled git-evidence script against temporary repositories and worktrees:
 
 ```sh
@@ -112,6 +144,12 @@ bash test/test-verify-git-evidence.sh
 ```
 
 The [Validate workflow](.github/workflows/validate.yml) runs `shellcheck`, `scripts/validate`, and every test above on each pull request and on pushes to `main`.
+
+## Contributing
+
+The easiest way to help is to report what went wrong in a real run. When a run completes, or ends blocked in a way you cannot fix in the session, the orchestrator offers the wrap-up (`/fiji-retrospective`). Accept the FIJIₕ feedback question, and it drafts one issue per problem for this repository. Each draft names the FIJIₕ version, the skill, and the rule involved. It is redacted so nothing from your project leaves it: no code, paths, ticket or pull-request content, or names. It checks for an existing issue first, and it files only the drafts you approve. You can also open an issue by hand the same way.
+
+To change FIJIₕ itself, read [AGENTS.md](AGENTS.md) first. It explains what ships through APM, why each phase skill must stand on its own, and which rules `scripts/validate` protects. Run the checks from [Local Development](#local-development) before each commit, and use [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## License
 
