@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 TEMPORARY_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-apm-test.XXXXXX")
 CONSUMER="$TEMPORARY_ROOT/consumer"
 AUDIT_REPORT="$TEMPORARY_ROOT/audit.json"
@@ -42,6 +42,9 @@ assert_file "$CONSUMER/.vscode/mcp.json"
 assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/SKILL.md"
 assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/references/lifecycle.md"
 assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/scripts/verify-git-evidence"
+assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result"
+[ -x "$CONSUMER/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result" ] || \
+  fail "validate-phase-result was deployed without its executable bit"
 assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/assets/licenses/FIJI-MIT.txt"
 [ ! -e "$CONSUMER/.github/prompts" ] || fail "FIJIₕ deployed prompt files"
 grep -F 'apm_modules/' "$CONSUMER/.gitignore" >/dev/null || fail "APM cache ignore is missing"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 TEMPORARY_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-apm-upgrade.XXXXXX")
 PACKAGE="$TEMPORARY_ROOT/package"
 CONSUMER="$TEMPORARY_ROOT/consumer"

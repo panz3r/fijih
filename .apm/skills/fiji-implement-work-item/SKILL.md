@@ -6,7 +6,15 @@ description: Implement or remediate an approved FIJIₕ work item with focused t
 
 ## Entry Gate
 
-Require an approved work item and a clean or understood worktree. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for lint, type-check, and test commands per affected package. Set lifecycle phase to `implementation` (a quality-gate `FAIL` re-enters this same phase with `lifecycle.attempt` incremented, rather than a distinct remediation phase), then transition the Jira issue to whichever available status best matches active work starting (discover via `getTransitionsForJiraIssue`, matching on status name; ask once if ambiguous and reuse that choice for later phases). If `lifecycle.attempt` is greater than 1, this is a FAIL-triggered re-entry: read the work item's Quality Gate section first and treat its findings as the priority tasks for this pass, ahead of any other outstanding task in Tasks and Subtasks.
+Require an approved work item and a clean or understood worktree. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for lint, type-check, and test commands per affected package.
+
+1. Set lifecycle phase to `implementation`.
+2. Only while the Jira issue's status category is still "To Do", transition it to the available status that best matches active work starting (discover via `getTransitionsForJiraIssue`, matching on status name; ask once if ambiguous and reuse that choice). A re-entry never moves the issue backwards.
+3. When the invocation names a re-entry reason, this is a backward re-entry into this same phase. `lifecycle.attempt` counts those for the whole work item, not entries into this phase. Unless the Change Log already has a `Re-entry` entry for the same trigger, increment `lifecycle.attempt` and add `Re-entry <attempt>: <reason> — <reference>` in your first commit. The reference identifies the trigger: for `quality-fail`, the commit that recorded the `FAIL` gate; for `ci-fail`, the CI run ID and head SHA; for `user-request`, the checkpoint, the branch tip it was presented at, and the user's decision.
+4. Prioritize by the latest `Re-entry` reason, never by `attempt > 1` alone:
+   - `quality-fail`: the Quality Gate findings come first, ahead of any other outstanding task.
+   - `user-request`: append the requested changes as new tasks referencing that entry and work only those. If the work item holds a Jira handoff draft, mark it `Stale — superseded by re-entry <attempt>` in the same commit.
+   - `ci-fail`: the `ci-unmet` criteria come first. You are granted `may_push: true` to push to the existing draft pull request branch and measure on CI; record each measurement as `ci-met` or `ci-unmet` with its run ID and head SHA. Never create the pull request, mark it ready, or request review.
 
 ## Procedure
 
@@ -22,6 +30,34 @@ For each task in order:
 8. Update File List, Implementation Record, Validation Evidence, and Change Log.
 9. Commit the logical code/test unit with its work-item evidence.
 
-Stop as `blocked` when requirements conflict, a required dependency needs approval, validation cannot run, or repeated local repair does not converge. Do not mark incomplete or unverified work complete, approve your own quality gate, create or ready the pull request, resolve unrelated review findings, or broaden scope without an explicit work-item decision.
+A criterion tagged `(verify: ci)` that you cannot measure locally is recorded in Validation Evidence as `AC-<n>: pending-ci — <what will be measured> (<workflow/job>)`. That is deferred evidence and does not block completion; the same wording on an untagged criterion is missing evidence.
 
-Return `fiji/phase-result/v1` with phase `implementation`, changed files, all commit SHAs, validation outcomes, residual risks, and next recommended phase `qa-review` only when every task and criterion is satisfied.
+Stop as `blocked` when requirements conflict, a required dependency needs approval, validation cannot run, or repeated local repair does not converge. Do not mark incomplete or unverified work complete, approve your own quality gate, create or ready the pull request, push unless the invocation grants `may_push: true`, resolve unrelated review findings, or broaden scope without an explicit work-item decision.
+
+Return `fiji/phase-result/v1` with phase `implementation`, transition `implementation-complete`, changed files, all commit SHAs, validation outcomes, residual risks, and next recommended phase `qa-review` only when every task and criterion is satisfied (a `(verify: ci)` criterion recorded `pending-ci` counts as satisfied here).
+
+Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+
+```json
+{
+  "schema": "fiji/phase-result/v1",
+  "phase": "implementation",
+  "outcome": "success",
+  "transition": "implementation-complete",
+  "summary": "Implemented CSV export with focused tests; all tasks checked off.",
+  "artifacts": {
+    "changed_files": ["src/export/csv.ts", "src/export/csv.test.ts", "_plans/fiji-work-items/PROJ-123.md"],
+    "commits": ["c7e19a4", "d2f0b63"]
+  },
+  "validations": [
+    { "name": "unit", "outcome": "passed", "details": "src/export: 14 tests passed." },
+    { "name": "type-check", "outcome": "passed" },
+    { "name": "phase-result-schema", "outcome": "passed" }
+  ],
+  "risks": [],
+  "evidence": {
+    "acceptance_criteria_verified": ["AC-1", "AC-2", "AC-3"]
+  },
+  "next_recommended_phase": "qa-review"
+}
+```

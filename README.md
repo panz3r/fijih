@@ -31,6 +31,8 @@ The orchestrator itself verifies claimed evidence directly, immediately before e
 
 ## Install Into A Project
 
+FIJIₕ phase agents validate their results with [`jq`](https://jqlang.org/), so it must be on the `PATH` wherever the agent runs commands.
+
 ```sh
 cd /path/to/project
 apm install panz3r/fijih#v0.1.0 --target vscode
@@ -75,7 +77,14 @@ apm uninstall panz3r/fijih#v0.2.0
 
 ## Local Development
 
-Validate the source before installing a local checkout:
+The repository pins its APM version in [`.tool-versions`](.tool-versions). With [asdf](https://asdf-vm.com/), install it the same way CI does:
+
+```sh
+asdf plugin add apm https://github.com/edwinhern/asdf-apm.git
+asdf install
+```
+
+Validate the source before installing a local checkout (requires `jq`):
 
 ```sh
 bash scripts/validate
@@ -95,6 +104,14 @@ bash test/test-apm-install.sh
 ```
 
 `test/test-apm-install.sh` covers the primary APM install, frozen replay, drift repair, project-file preservation, MCP scope, audit, and uninstall.
+
+Test the bundled git-evidence script against temporary repositories and worktrees:
+
+```sh
+bash test/test-verify-git-evidence.sh
+```
+
+The [Validate workflow](.github/workflows/validate.yml) runs `shellcheck`, `scripts/validate`, and every test above on each pull request and on pushes to `main`.
 
 ## License
 

@@ -15,6 +15,7 @@ quality:
   gate: pending
 artifacts:
   branch: fiji-test-1-active-fixture
+  base_branch: null
   pull_request: null
   jira_context_comment_id: null
 ---
@@ -42,6 +43,10 @@ Foundation test fixture.
 ## Engineering Context
 
 ## Testing Strategy
+
+## Operational Requirements
+
+None — delivery depends only on in-repository configuration.
 
 ## File List
 

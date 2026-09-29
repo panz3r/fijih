@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 
 command -v apm >/dev/null 2>&1 || {
   printf 'fiji: required command not found: apm\n' >&2
@@ -101,40 +101,24 @@ fiji_validate_frontmatter() {
   done
 }
 
-fiji_validate_phase_result_fixture() {
+fiji_skill_example() {
   local file=$1
-  local line rest key seen
-  seen=' '
-  [ -s "$file" ] || fiji_die "phase-result fixture is missing or empty: $file"
+  local line inside
+  inside=0
 
   while IFS= read -r line || [ -n "$line" ]; do
-    case "$line" in
-      '  "'*)
-        rest=${line#  \"}
-        key=${rest%%\"*}
-        case "$key" in
-          schema|phase|outcome|transition|summary|artifacts|validations|risks|evidence|next_recommended_phase) ;;
-          *) fiji_die "unknown top-level phase-result key in $file: $key" ;;
-        esac
-        case "$seen" in
-          *" $key "*) fiji_die "duplicate top-level phase-result key in $file: $key" ;;
-        esac
-        seen="$seen$key "
-        ;;
-    esac
+    if [ "$inside" -eq 1 ]; then
+      [ "$line" = '```' ] && return 0
+      printf '%s\n' "$line"
+    elif [ "$line" = '```json' ]; then
+      inside=1
+    fi
   done < "$file"
-
-  for key in schema phase outcome transition summary artifacts validations risks evidence next_recommended_phase; do
-    case "$seen" in
-      *" $key "*) ;;
-      *) fiji_die "phase-result fixture lacks top-level key in $file: $key" ;;
-    esac
-  done
-  grep -F '"schema": "fiji/phase-result/v1"' "$file" >/dev/null || \
-    fiji_die "phase-result fixture has the wrong schema: $file"
+  return 1
 }
 
 fiji_require_command grep
+fiji_require_command jq
 fiji_read_version "$ROOT"
 
 [ -s "$ROOT/LICENSE" ] || fiji_die "FIJIₕ LICENSE is missing or empty"
@@ -161,13 +145,46 @@ grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md"
 
 [ -s "$CONTRACT_ROOT/scripts/verify-git-evidence" ] || \
   fiji_die "verify-git-evidence script is missing"
+VALIDATE_PHASE_RESULT="$CONTRACT_ROOT/scripts/validate-phase-result"
+[ -x "$VALIDATE_PHASE_RESULT" ] || \
+  fiji_die "validate-phase-result script is missing or not executable"
 
 grep -F 'evidence.tool_availability' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle reference lacks capability preflight evidence"
+grep -F '## Attempt Counter' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle reference lacks the attempt counter rule"
+grep -F '**User-requested rework**' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle reference lacks the user-requested rework rule"
+grep -F '## CI-Verified Acceptance Criteria' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle reference lacks CI-verified acceptance criteria"
+grep -F '(verify: ci)' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill does not tag CI-verified criteria"
+grep -F 'Operational Requirements' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill does not record external delivery requirements"
+for skill in fiji-implement-work-item fiji-finalize-work-item fiji-quality-review; do
+  grep -F 'pending-ci' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill lacks pending-ci handling: $skill"
+done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Re-enter Implementation with reason `user-request`' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol lacks user-requested rework routing"
 grep -F 'Expected absence after verified cleanup always takes precedence' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks cleanup precedence"
+grep -F '## Push Rights' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract lacks push rights"
+grep -F 'the orchestrator itself runs' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract lacks independent result validation"
+grep -F 'evidence.ci_runs' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract lacks CI evidence rules"
 
 for skill in \
   fiji-draft-work-item \
@@ -180,9 +197,27 @@ for skill in \
 do
   grep -F 'fiji/phase-result/v1' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill lacks the FIJIₕ result contract: $skill"
+  grep -F 'validate-phase-result' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill does not self-validate its result: $skill"
+  grep -F 'may_push' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill does not state its push rights: $skill"
+  example=$(fiji_skill_example "$SKILLS_ROOT/$skill/SKILL.md") || \
+    fiji_die "phase skill lacks an example result: $skill"
+  printf '%s\n' "$example" | "$VALIDATE_PHASE_RESULT" >/dev/null || \
+    fiji_die "phase skill example result is invalid: $skill"
 done
 
-fiji_validate_phase_result_fixture "$ROOT/test/fixtures/phase-results/success.json"
+"$VALIDATE_PHASE_RESULT" --file "$ROOT/test/fixtures/phase-results/success.json" >/dev/null || \
+  fiji_die "valid phase-result fixture was rejected"
+invalid_fixtures=0
+for fixture in "$ROOT"/test/fixtures/phase-results/invalid-*.json; do
+  [ -f "$fixture" ] || continue
+  if "$VALIDATE_PHASE_RESULT" --file "$fixture" >/dev/null 2>&1; then
+    fiji_die "invalid phase-result fixture was accepted: $fixture"
+  fi
+  invalid_fixtures=$((invalid_fixtures + 1))
+done
+[ "$invalid_fixtures" -gt 0 ] || fiji_die "no invalid phase-result fixtures found"
 
 WORK_ITEM_FIXTURE="$ROOT/test/fixtures/work-items/active.md"
 [ -s "$WORK_ITEM_FIXTURE" ] || fiji_die "active work-item fixture is missing"
@@ -192,7 +227,9 @@ for required_line in \
   '  status: active' \
   '  phase: implementation' \
   '  jira_context_comment_id: null' \
+  '  base_branch: null' \
   '## Acceptance Criteria' \
+  '## Operational Requirements' \
   '## Validation Evidence' \
   '## Quality Gate' \
   '## Review Record'
@@ -203,7 +240,9 @@ done
 
 for script in \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence" \
+  "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/validate-phase-result" \
   "$ROOT/test/test-apm-install.sh" \
+  "$ROOT/test/test-verify-git-evidence.sh" \
   "$ROOT/test/test-apm-mcp-upgrade.sh"
 do
   /bin/bash -n "$script"

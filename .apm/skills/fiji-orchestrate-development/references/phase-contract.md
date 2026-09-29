@@ -1,27 +1,76 @@
 # Phase Contract Protocol
 
+## Every Phase Invocation
+
 Every phase invocation must include:
 
 - The phase's owning skill, given to the spawned subagent as its complete instructions.
 - Work-item path and source identity.
 - Current lifecycle state and accepted `from` states.
+- The re-entry reason (e.g. `quality-fail`) when the invocation is a backward re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter; for `user-request`, also the checkpoint, the branch tip it was presented at, and the user's decision verbatim.
 - Expected success and blocked transitions.
 - Applicable `AGENTS.md`/project instructions and the phase's default checkpoint.
 - Required inputs and prior evidence.
 - The verified Jira/GitHub/Figma tool availability produced by Preflight.
 - Exact mutation systems and work-item sections owned by the phase.
+- Push rights for the work-item branch: `may_push` of `true`, `false`, or `hold` (see Push Rights).
 - Required validations and retry budget.
 - Required `fiji/phase-result/v1` output.
 
-Every phase result must contain:
+## Every Phase Result
 
-- `schema`, `phase`, `outcome`, `transition`, and concise `summary`.
-- Changed files and commit SHAs.
-- Validation names, outcomes, and useful failure details.
-- Residual risks.
-- A JSON-compatible `evidence` object for phase-specific gates, findings, Jira/GitHub IDs, dispositions, or adopted differences.
-- One next recommended phase or `null`.
-- Phase-specific durable IDs such as pull request or Jira comment ID under `evidence` when applicable.
+Every result is a `fiji/phase-result/v1` object matching [phase-result.schema.json](../assets/schemas/phase-result.schema.json), which `validate-phase-result` enforces. Beyond the schema:
+
+- `transition` is the name in Result Transitions below.
+- `next_recommended_phase` is a lifecycle phase or `null`, never a skill or subphase name; a next subphase goes under `evidence.next_subphase`.
+- Durable IDs, such as the pull request or Jira comment ID, go under `evidence`.
+- The agent runs `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on its final result before returning it (on stdin, or `--file` outside the project worktree so the worktree stays clean) and reports it as the `phase-result-schema` validation.
+
+## Result Transitions
+
+| Result from | `transition` on success |
+|---|---|
+| `fiji-draft-work-item` | `plan-complete` |
+| `fiji-reconcile-source` | `source-reconciled` |
+| `fiji-implement-work-item` | `implementation-complete` |
+| `fiji-quality-review` | `quality-gate-recorded` (the gate itself goes under `evidence.gate`) |
+| `fiji-finalize-work-item` | `qa-reviewed` |
+| `fiji-deliver-change` Delivery | `delivery-complete` |
+| `fiji-address-pr-review` Copilot pass | `ready-for-review` |
+| `fiji-deliver-change` Ready-for-review | `review-requested` |
+| `fiji-address-pr-review` Review remediation | `review-remediated` |
+| `fiji-deliver-change` Jira context handoff | `handoff-drafted` before approval, `handoff-recorded` after |
+| `fiji-deliver-change` Cleanup | `cleanup-complete` |
+| `fiji-deliver-change` Post-cleanup reverification | `ready` |
+| `fiji-deliver-change` Stacked Pull Requests step | `base-retargeted` (reported under the current `lifecycle.phase`) |
+| `fiji-deliver-change` Delivery or `fiji-address-pr-review` Copilot pass with a `ci-unmet` criterion | `ci-unmet` (routes a `ci-fail` re-entry) |
+
+A `blocked` or `failed` result sets `transition` to the invocation's expected blocked transition, or `null`.
+
+## Result Validation
+
+The phase agent validates its own result before returning it, so most problems never reach the orchestrator, but that self-report is informational only. Before accepting or routing any result, the orchestrator itself runs `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the result exactly as returned, passed on stdin through a quoted heredoc (`<<'FIJI_RESULT'`) so the shell cannot alter it. Besides `verify-git-evidence`, this read-only script is the only terminal command the orchestrator runs. A result the orchestrator's run rejects may be returned once to the same agent for a format-only re-emit: the agent must not re-run the phase or mutate anything. The re-emit does not consume the failed-invocation retry. A second malformed result blocks.
+
+## Push Rights
+
+Every invocation states `may_push` for the work-item branch:
+
+- `true`: the agent may push the branch.
+- `false`: the agent must not push; its commits stay local.
+- `hold`: the agent may commit but must not push, and reports its unpushed commits under `evidence.held_commits`. A later invocation with `may_push: true` pushes them with its own work.
+
+| Phase or subphase | Default `may_push` |
+|---|---|
+| Plan, Source reconciliation | `false` |
+| Implementation, Local QA review | `false` |
+| Automated review (Delivery, Copilot pass) | `true` |
+| Remote reviews and handoff, Review remediation | `true` |
+
+The orchestrator may narrow a default, never widen it, with one exception: a `ci-fail` re-entry into Implementation gets `may_push: true` so it can measure on CI (see CI-Verified Acceptance Criteria in [lifecycle.md](lifecycle.md)). At most one running invocation per branch has `may_push: true`. While any invocation is watching a CI run on the branch, every other invocation on that branch gets `hold`, so a push cannot cancel the run being watched. Before presenting a checkpoint that compares the branch tip with the pull request head, the orchestrator lets an invocation with `may_push: true` push every held commit.
+
+## CI Evidence
+
+Every CI run a phase relies on is reported under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`. Only a run whose `head_sha` equals the branch tip being verified counts as evidence for that tip. A run cancelled because a newer push superseded it has conclusion `inconclusive`: it is neither a pass nor a fail, and the result must be observed again on the current tip.
 
 ## Checkpoint Verification
 
@@ -33,12 +82,12 @@ Each stage's owning skill(s) only claim to have produced certain evidence; the o
 
 | Checkpoint | Checked |
 |---|---|
-| Plan approval | Work-item file exists at the claimed path and its frontmatter matches the claimed `lifecycle.phase`/`status` (Read). Claimed branch is checked out, claimed commit is `HEAD`, worktree is clean (`scripts/verify-git-evidence`). Jira issue is assigned to the current user and its revision matches the recorded source revision (read-only Jira call). No pull request, check, review, or comment evidence is checked — none exists yet by design. |
-| Implementation approval | Branch/`HEAD`/clean state (`scripts/verify-git-evidence`). Claimed commit SHAs and changed files match the work item's File List. Every task the phase claims complete is checked off with matching Implementation Record evidence. Claimed validations appear in Validation Evidence. Still no pull request or review evidence expected. |
-| Ready-for-review | Branch/`HEAD`/clean state (`scripts/verify-git-evidence`). A read-only GitHub call confirms a draft pull request exists at the claimed URL/number, carries the claimed assignee and `AI` plus `bug`/`enhancement` labels, and Copilot's automated review has no unresolved findings. No human-reviewer evidence is checked — that belongs to the next checkpoint. |
-| Jira handoff | A read-only GitHub call confirms the pull request is ready (not draft) and no unresolved human-reviewer findings remain. The drafted handoff comment, or the no-handoff-needed rationale, in the work item matches what will be posted or recorded. The work item still exists — cleanup runs only after this checkpoint is approved. |
+| Plan approval | Work-item file exists at the claimed path and its frontmatter matches the claimed `lifecycle.phase`/`status` (Read). Claimed branch tip equals the claimed commit and, if the branch is checked out in any worktree, that worktree is clean (`verify-git-evidence --branch <branch> --expect-head <commit>`, adding `--expect-base <base_branch>` when `artifacts.base_branch` is set). Jira issue is assigned to the current user and its revision matches the recorded source revision (read-only Jira call). The Operational Requirements section is present: either its "None" line, or entries that each name their evidence, or are marked `unverified` and listed under the result's `risks`. No pull request, check, review, or comment evidence is checked — none exists yet by design. |
+| Implementation approval | Claimed branch tip equals the latest claimed commit, clean where checked out (`verify-git-evidence --branch <branch> --expect-head <commit>`). Claimed commit SHAs and changed files match the work item's File List. Every task the phase claims complete is checked off with matching Implementation Record evidence. Claimed validations appear in Validation Evidence; a criterion may be `pending-ci` only when it is tagged `(verify: ci)`. Still no pull request or review evidence expected. |
+| Ready-for-review | Claimed branch tip equals the latest claimed commit, clean where checked out (`verify-git-evidence --branch <branch> --expect-head <commit>`), and equals the pull request's head SHA (read-only GitHub call). A read-only GitHub call confirms the pull request exists at the claimed URL/number and is draft (or already ready, only when the latest `Re-entry` is `user-request`), carries the claimed assignee and `AI` plus `bug`/`enhancement` labels, targets `artifacts.base_branch` (the default branch when `null`), and Copilot's automated review has no unresolved findings. Every `(verify: ci)` criterion is `ci-met` on a head that counts for the current tip (read-only GitHub calls on the recorded run and, when the heads differ, a compare showing only the work-item file changed). No human-reviewer evidence is checked — that belongs to the next checkpoint. |
+| Jira handoff | A read-only GitHub call confirms the pull request is ready (not draft) and no unresolved human-reviewer findings remain. The drafted handoff comment, or the no-handoff-needed rationale, in the work item is not marked stale and matches what will be posted or recorded. The work item still exists — cleanup runs only after this checkpoint is approved. |
 | Source reconciliation (only if escalated to `required`) | Claimed source revision and adopted differences match a fresh read-only Jira fetch of the issue. |
-| Review remediation (only if escalated to `required`) | Claimed finding dispositions match current thread/comment state (read-only GitHub call); claimed fix commits exist (`scripts/verify-git-evidence` plus the work item's Implementation Record). |
+| Review remediation (only if escalated to `required`) | Claimed finding dispositions match current thread/comment state (read-only GitHub call); claimed fix commits are contained in the branch tip (`verify-git-evidence --branch <branch> --expect-base <fix-commit>`, once per fix commit) and recorded in the work item's Implementation Record. |
 
 ### What checkpoint verification confirms, scoped to that stage's checklist above
 
@@ -51,6 +100,6 @@ Each stage's owning skill(s) only claim to have produced certain evidence; the o
 7. Project checkpoint and risk-escalation policy are satisfied.
 8. Every Jira/GitHub/Figma tool used by the phase was present in the Preflight tool-availability evidence.
 
-Checkpoint verification uses only read-only Jira and GitHub operations, plus `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/verify-git-evidence --target {project-root}` for local git state — never another terminal command, and never a mutating call. If a required read capability is unavailable, verification is unavailable and the transition blocks; FIJIₕ never grants itself a generic mutating namespace for this purpose. Distinguish unavailable evidence (not applicable to this stage) from false evidence (claimed but contradicted).
+Checkpoint verification uses only read-only Jira and GitHub operations, plus `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/verify-git-evidence --target {project-root}` for local git state — never another terminal command, and never a mutating call. Add `--branch <name>` to inspect a named branch without a checkout (e.g. one checked out in another worktree, or not at all), `--expect-head <commit>` to assert its tip, and `--expect-base <commit>` to assert its tip contains a commit. Exit `2` means an expectation failed: that is false evidence, not unavailable evidence. Exit `1` is a usage or environment error. If a required read capability is unavailable, verification is unavailable and the transition blocks; FIJIₕ never grants itself a generic mutating namespace for this purpose. Distinguish unavailable evidence (not applicable to this stage) from false evidence (claimed but contradicted).
 
-A transient read-tool failure during checkpoint verification may be retried once. Contradictory or missing evidence is not retried; it blocks or returns to the same owning phase for a targeted repair. Quality fix/re-review loops default to two rounds.
+A transient read-tool failure during checkpoint verification may be retried once. Contradictory or missing evidence is not retried; it blocks or returns to the same owning phase for a targeted repair. Quality fix/re-review loops default to two rounds; for the Local QA gate, a round is one `quality-fail` or `ci-fail` re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter.

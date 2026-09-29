@@ -1,0 +1,74 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Lint shell scripts
+        run: |
+          shellcheck \
+            scripts/validate \
+            .apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence \
+            .apm/skills/fiji-orchestrate-development/scripts/validate-phase-result \
+            test/*.sh
+
+  validate:
+    name: Validate and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: asdf-vm/actions/setup@b7bcd026f18772e44fe1026d729e1611cc435d47 # v4.0.1
+        with:
+          asdf_version: 0.20.2
+
+      - name: Install tools from .tool-versions
+        env:
+          GITHUB_API_TOKEN: ${{ github.token }}
+          # apm is not in the asdf plugin index; pin its plugin to a reviewed commit.
+          APM_PLUGIN_URL: https://github.com/edwinhern/asdf-apm.git
+          APM_PLUGIN_REF: 4a40c50396ebbe0560ede6ac0e32086c09feca48
+        run: |
+          asdf plugin add apm "$APM_PLUGIN_URL"
+          asdf plugin update apm "$APM_PLUGIN_REF"
+          asdf install
+          # Tests run apm in temp dirs outside this repo, where the asdf shim finds no .tool-versions.
+          dirname "$(asdf which apm)" >> "$GITHUB_PATH"
+
+      - name: Show tool versions
+        run: |
+          apm --version
+          jq --version
+          git --version
+
+      - name: Validate source
+        run: bash scripts/validate
+
+      - name: Test verify-git-evidence
+        run: bash test/test-verify-git-evidence.sh
+
+      - name: Test APM install, replay, repair, and uninstall
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash test/test-apm-install.sh
+
+      - name: Test APM MCP upgrade
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash test/test-apm-mcp-upgrade.sh

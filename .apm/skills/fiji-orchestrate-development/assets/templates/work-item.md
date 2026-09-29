@@ -15,6 +15,7 @@ quality:
   gate: pending
 artifacts:
   branch: work-item-id-short-description
+  base_branch: null
   pull_request: null
   jira_context_comment_id: null
 ---
@@ -32,6 +33,7 @@ so that I receive value.
 ## Acceptance Criteria
 
 1. Define measurable behavior.
+2. (verify: ci) Define behavior only CI can measure — measured by <workflow/job>.
 
 ## Tasks and Subtasks
 
@@ -40,6 +42,10 @@ so that I receive value.
 ## Engineering Context
 
 ## Testing Strategy
+
+## Operational Requirements
+
+None — delivery depends only on in-repository configuration.
 
 ## File List
 
