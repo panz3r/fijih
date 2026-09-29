@@ -223,6 +223,9 @@ grep -F 'Complete steps 1–3 before any code or test change' \
 grep -F '## Jira Mutations by Phase' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not assign Jira writes to phases"
+grep -F 'so the pull request title and the release note always match' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill does not keep the pull request title and change intent in sync"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
