@@ -234,6 +234,9 @@ grep -F 'check each remaining specific term against the FIJIₕ bundle' "$SKILLS
   fiji_die "retrospective skill lacks the redaction allowlist check"
 grep -F 'A store counts as memory only when it stays outside the repository' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective skill does not keep personal memory out of tracked files"
+grep -F 'request review from every member of the owning team except the pull request author' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill does not request every owning-team member"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
