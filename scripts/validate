@@ -282,6 +282,8 @@ do
     fiji_die "phase skill does not state its push rights: $skill"
   grep -F 'pass the final result on stdin' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill does not keep the worktree clean when self-validating: $skill"
+  grep -F 'Validate the exact JSON you return, as your last step' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill may return a result it did not validate: $skill"
   # shellcheck disable=SC2016 # literal backticks are part of the searched text
   grep -F 'return `outcome: blocked`' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill lacks a blocked result: $skill"

@@ -63,7 +63,7 @@ A `blocked` or `failed` result sets `transition` to the invocation's expected bl
 
 ## Result Validation
 
-Each phase agent validates its own result and reports that run as the `phase-result-schema` validation, but the self-report is informational only. Before accepting or routing any result, the orchestrator itself runs `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the result exactly as returned. It passes the result on stdin through a quoted heredoc (`<<'FIJI_RESULT'`) so the shell cannot alter it. If the orchestrator's run rejects a result, it may return it once to the same agent for a format-only re-emit, in which the agent changes only the result's format, without re-running the phase or mutating anything. The re-emit does not consume the failed-invocation retry. A second malformed result blocks.
+Each phase agent validates the exact result it returns, as its last step, and reports that run as the `phase-result-schema` validation, but the self-report is informational only. Before accepting or routing any result, the orchestrator itself runs `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the result exactly as returned. It passes the result on stdin through a quoted heredoc (`<<'FIJI_RESULT'`) so the shell cannot alter it. If the orchestrator's run rejects a result, it may return it once to the same agent for a format-only re-emit, in which the agent changes only the result's format, without re-running the phase or mutating anything. The re-emit does not consume the failed-invocation retry. A second malformed result blocks.
 
 ## Push Rights
 

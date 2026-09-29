@@ -38,7 +38,7 @@ Transition `ready-for-review` only means Copilot's findings are clear: the orche
 
 When you cannot finish (in the Copilot pass, a `clarification-required` finding still open at the end or a spent retry budget with a blocking finding left), return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. List each open `clarification-required` finding under `risks`. Blocked results, hold results included, never write `lifecycle.transition`. You cannot ask the user directly: put any question the user must answer in `risks`.
 
-Before returning, pass the final result on stdin to `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` (or `--file` with a path outside the project worktree, so the worktree stays clean) and include it as the passing `phase-result-schema` validation. Example:
+Before returning, pass the final result on stdin to `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` (or `--file` with a path outside the project worktree, so the worktree stays clean) and include it as the passing `phase-result-schema` validation. Validate the exact JSON you return, as your last step: add every field the invocation asks for first, and make no edits after the validation passes. Example:
 
 ```json
 {
