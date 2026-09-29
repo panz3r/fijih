@@ -44,7 +44,7 @@ Every pull request FIJIₕ creates or updates carries:
 | FIJIₕ operation | Allowed mutation |
 |---|---|
 | Assign work item (Draft) | Assignee only, and only when the issue is not already assigned to the current user |
-| Transition work started (Implementation) | One status transition, matched dynamically, only while the issue's status category is still "To Do" |
+| Transition work started (Implementation) | One status transition to the status the project's `AGENTS.md` names for work starting, or else matched dynamically, only while the issue's status category is still "To Do" |
 | Hand off context (here) | At most one marked comment per work item on the original issue, only when there is significant deferred work or notable implementation rationale to hand off |
 
 No other Jira field may be written by any phase. `work-started` is the only status FIJIₕ ever writes; every later status change belongs to project automation and is read-only to FIJIₕ.
