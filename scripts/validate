@@ -327,7 +327,7 @@ grep -F 'and counts only approvals the pull request still shows' \
 grep -F 'approval rule from `AGENTS.md`/instructions is met by approvals the pull request still shows' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill ignores the project approval rule"
-grep -F 'Never wait for a check in progress' \
+grep -F 'Read each check'"'"'s current state once and continue' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "post-cleanup reverification waits for CI"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
