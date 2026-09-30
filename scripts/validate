@@ -305,6 +305,12 @@ grep -F 'and that it runs on pull requests for this branch' \
 grep -F 'check the task off only when that result reports the check passed' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill checks off a task whose reported check failed"
+grep -F 'For Plan after a block on a missing blocking decision' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator does not pass the user's answer to a Plan block"
+grep -F 'the user'"'"'s answers to an earlier Plan block'"'"'s blocking decisions, verbatim' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill cannot receive answers to its blocking decisions"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
