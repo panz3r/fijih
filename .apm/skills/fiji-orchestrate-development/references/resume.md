@@ -39,6 +39,6 @@ Evaluate the rows top to bottom; the first row whose observed state matches deci
 | 17 | Phase `automated-review`, any other T | Re-run Delivery (it reuses the existing change intent and pull request) |
 | 18 | Phase `remote-review`, T `handoff-recorded` | Cleanup (idempotent: it skips the status commit when `status` is already `complete`) |
 | 19 | Phase `remote-review`, T `review-requested`, `review-remediated`, or `handoff-drafted`, and pending human-reviewer findings | Review remediation interrupt (it marks any handoff draft stale); submitted findings do not wait for the remaining reviewers |
-| 20 | Phase `remote-review`, T `review-requested`, `review-remediated`, or `handoff-drafted`, and requested human reviews not all submitted | Report the pending reviewers and stop until the user resumes |
+| 20 | Phase `remote-review`, T `review-requested`, `review-remediated`, or `handoff-drafted`, and the project's approval rule not yet met (without one, requested human reviews not all submitted; Transition Rules in [lifecycle.md](lifecycle.md)) | Report the missing approvals and pending reviewers and stop until the user resumes |
 | 21 | Phase `remote-review`, T `review-requested`, `review-remediated`, or `handoff-drafted`, and human review clear (Transition Rules in [lifecycle.md](lifecycle.md)) | Jira handoff Draft: write or rewrite the draft from current evidence, then present `jira-handoff` |
 | 22 | Anything else, or contradictory or unverifiable state | Block and present evidence |

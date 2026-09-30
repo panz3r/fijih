@@ -320,6 +320,13 @@ grep -F 'or its media cannot be viewed and the text alone does not say which pag
 grep -F 'submitted findings do not wait for the remaining reviewers' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing makes submitted findings wait for remaining reviewers"
+grep -F 'and counts only approvals the pull request still shows' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "human review clear ignores the project approval rule"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'approval rule from `AGENTS.md`/instructions is met by approvals the pull request still shows' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill ignores the project approval rule"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
