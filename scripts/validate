@@ -408,6 +408,13 @@ grep -F 'report an earlier failed run of that workflow with it instead of treati
 grep -F 'and on any later completed run of its workflow that counts for the tip' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "ready-for-review verification checks only the recorded run"
+grep -F 'and pending otherwise, whoever wrote that latest comment' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle leaves some human-reviewer findings unclassified"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'C `jira-handoff`, and human review not clear' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing blocks a jira-handoff checkpoint whose review stopped being clear"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
