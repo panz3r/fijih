@@ -37,7 +37,7 @@ Every pull request FIJIₕ creates or updates carries:
 
 - Title: the Jira key plus the release text, in the format the project's `AGENTS.md`/instructions define, otherwise `[<KEY>] <text>`. The release text follows the project's naming rule when it has one, otherwise it is the Jira issue summary unchanged. The change intent's summary uses the same key and text, so the pull request title and the release note always match.
 - Assignee: the authenticated GitHub user.
-- Labels: `AI` always (every FIJIₕ-authored change contains AI-generated code), plus exactly one of `bug` (source Jira issue type is Bug/Defect) or `enhancement` (every other type).
+- Labels: the ones the project's `AGENTS.md`/instructions require, chosen by the rule they give (for example a type label decided by whether the change fixes a defect); none when the project names none.
 - Base: `artifacts.base_branch`, or the default branch when it is `null`.
 
 ## Jira Mutation Allowlist

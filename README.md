@@ -70,6 +70,7 @@ Put these in `AGENTS.md` or the instructions it points to:
 - The change intent each branch needs, such as a changeset or release note.
 - Who reviews pull requests: the owning team and its QA Engineer (for example in a `TEAMS.md`). Ready-for-review blocks when these cannot be resolved.
 - Optionally, the approvals a pull request needs, such as one from the QA Engineer and one from a developer. Without a rule, FIJIₕ waits for every requested reviewer before the Jira handoff.
+- Optionally, the labels a pull request needs and how to choose them. Without a rule, FIJIₕ adds none.
 - Optionally, the pull request title rule. Without one, FIJIₕ uses `[<KEY>] <Jira issue summary>`, and the change intent always uses the same text.
 - Optionally, the Jira status to use when work starts. Without one, FIJIₕ picks the available status that best matches work starting.
 
