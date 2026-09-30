@@ -386,6 +386,28 @@ grep -F 'the orchestrator does not run `gh`, so the phase that resolves threads 
 grep -F 'first confirm `gh auth status` succeeds' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill trusts an unconfirmed gh CLI"
+grep -F 'supersedes no earlier run of that workflow' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "a run that skipped the measuring job supersedes an earlier run"
+grep -F 'supersedes no earlier run of that workflow' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "a run that skipped the measuring job supersedes an earlier run"
+grep -F 'supersedes no earlier run of that workflow' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "a run that skipped the measuring job supersedes an earlier run"
+grep -F 'supersedes no earlier run of that workflow' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a run that skipped the measuring job supersedes an earlier run"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the completed run created last (highest `run_number`) decides' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "fiji-address-pr-review lets a superseded CI failure decide"
+grep -F 'report an earlier failed run of that workflow with it instead of treating it as a discrepancy' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "post-cleanup blocks on a failure a run in progress may supersede"
+grep -F 'and on any later completed run of its workflow that counts for the tip' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "ready-for-review verification checks only the recorded run"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
