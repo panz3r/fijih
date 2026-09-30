@@ -57,7 +57,7 @@ Installation deploys FIJIₕ's complete skill bundles and configures official Gi
 Preflight checks these before anything changes, and blocks only the phases that depend on a missing one:
 
 - Jira, through the Atlassian MCP server.
-- GitHub, including the Copilot code review tool, through the GitHub MCP server.
+- GitHub, including the Copilot code review tool and a tool that resolves review threads, through the GitHub MCP server (or the `gh` CLI when your instructions allow it).
 - Figma, only when the Jira issue links a design.
 - A git remote the work-item branch can be pushed to.
 - `jq` on the `PATH`.

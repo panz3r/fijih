@@ -73,7 +73,7 @@ Rules:
 
 ## Capability Preflight
 
-Every run, before the first mutation, probe Jira (Atlassian MCP) and GitHub, including the GitHub Copilot automated-review tool and a way to resolve pull-request review threads (a GitHub MCP tool, or the `gh` CLI when the project's instructions allow it), with a harmless read against known repository or issue identity; probe Figma as well when the source issue references a Figma URL. Check mutation capability through tool availability and schema discovery only, never by performing a test mutation.
+Every run, before the first mutation, probe Jira (Atlassian MCP) and GitHub, including the GitHub Copilot automated-review tool and a way to resolve pull-request review threads (a GitHub MCP tool found by schema discovery, or, when the project's instructions allow the `gh` CLI, `gh` recorded as allowed by instructions; the orchestrator does not run `gh`, so the phase that resolves threads confirms it), with a harmless read against known repository or issue identity; probe Figma as well when the source issue references a Figma URL. Check mutation capability through tool availability and schema discovery only, never by performing a test mutation.
 
 Preflight records available tool names and probe results under `evidence.tool_availability`. A missing or ambiguous required tool blocks every phase that depends on it; the orchestrator stops before the first such phase and reports the missing tool. FIJIₕ uses only the probed tools, never a broader wildcard substitute, and runs every required verification operation.
 

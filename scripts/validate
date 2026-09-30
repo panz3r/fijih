@@ -378,6 +378,14 @@ grep -F 'the completed run created last (highest `run_number`) decides' \
 grep -F 'shows that only the work-item file changed (CI-Verified Acceptance Criteria' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "CI Evidence rejects runs on a work-item-only earlier head"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the orchestrator does not run `gh`, so the phase that resolves threads confirms it' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "Preflight asks the orchestrator to run gh"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'first confirm `gh auth status` succeeds' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill trusts an unconfirmed gh CLI"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
