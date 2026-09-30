@@ -336,6 +336,12 @@ grep -F 'the most recent completed one decides' \
 grep -F 'Before returning a failed run as a risk, observe every run already started on your final pushed head' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill escalates on a superseded CI failure"
+grep -F 'a way to resolve pull-request review threads' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "Preflight does not probe thread resolution"
+grep -F 'Resolve threads only with the thread-resolution tool the Preflight tool availability names' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill resolves threads with an unprobed tool"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
