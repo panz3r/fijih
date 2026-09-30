@@ -1,6 +1,6 @@
 ---
 name: fiji-draft-work-item
-description: Create an execution-ready, committed FIJIₕ work item from a Jira issue. Use during the FIJIₕ Plan stage.
+description: Drafts and commits an execution-ready FIJIₕ work item from a Jira issue. Use during the FIJIₕ Plan stage, when dispatched by fiji-orchestrate-development to plan a Jira story.
 ---
 # Draft FIJIₕ Work Item
 
@@ -8,22 +8,25 @@ description: Create an execution-ready, committed FIJIₕ work item from a Jira 
 
 - Jira issue key.
 - The project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent root instructions).
-- `_plans/fiji-work-items/` destination.
+- Template `{project-root}/.agents/skills/fiji-orchestrate-development/assets/templates/work-item.md` and destination `_plans/fiji-work-items/`.
+- Invocation-supplied: `may_push`; the Preflight tool availability (Jira, GitHub including the read surface for rulesets, branch protection, and `isRequired`, and Figma when the issue references a Figma URL); the active work items, used to detect an earlier item for the same Jira issue.
 
 ## Procedure
 
-1. Read the full Jira issue and record its revision. Assign it to the current user unless it already is.
+When the invocation carries a `plan-approval` request for changes or a checkpoint-verification repair, this is a targeted repair, not a new item: check out `artifacts.branch`, edit the existing work item to apply the request, add a Change Log entry quoting it, keep `lifecycle.checkpoint: plan-approval` and `lifecycle.transition: plan-complete`, commit, and return the same result. The item under repair is never an earlier item.
+
+1. Read the full Jira issue, including its comments, and record its last-updated timestamp as frontmatter `source.revision`. Assign it to the current user unless it already is.
 2. Inspect only the project context needed to identify controlling code, conventions, tests, dependencies, and design constraints.
-3. Create the branch per the project's branching convention in `AGENTS.md`/instructions, from the tip of `artifacts.base_branch` when set (see Multiple Work Items per Jira Issue), otherwise from the default branch.
-4. Populate every required work-item section from the installed template.
-5. Make acceptance criteria measurable and map each task to one or more criteria. Tag a criterion that only CI can measure (job timings, shard balance, coverage merged across shards) `(verify: ci)` and name the workflow or job that measures it; ask rather than guess when unsure.
+3. Before creating the branch or writing any file, confirm every blocking decision is known: for a later work item, its suffix and whether it stacks (see Multiple Work Items per Jira Issue); for each criterion only CI can measure, the workflow or job that measures it. If any is missing, return the blocked result (see Result). Then create and check out the branch per the project's branching convention in `AGENTS.md`/instructions, from the tip of `artifacts.base_branch` when set, otherwise from the default branch.
+4. Create `_plans/fiji-work-items/<id>.md` from the template. Set frontmatter `id`, `source.key`, `source.revision`, `artifacts.branch`, `artifacts.base_branch`, and `lifecycle` (`status: draft`, `phase: plan`); keep the other template values. Fill Story, Product Context, Acceptance Criteria, Tasks and Subtasks, Engineering Context, Testing Strategy, and Operational Requirements; later phases own File List through Review Record.
+5. Make acceptance criteria measurable and map each task to one or more criteria. Tag a criterion that only CI can measure (job timings, shard balance, coverage merged across shards) `(verify: ci)` and name the workflow or job confirmed in step 3.
 6. Include required happy, unhappy, integration, migration, design, and release work per the project's testing conventions.
 7. If the issue references a Figma URL, read its design context, screenshots, and metadata, and incorporate relevant requirements without copying unrelated design content.
 8. Answer, with read-only evidence, whether delivery depends on configuration outside this repository (see External Delivery Requirements), and record the answer in Operational Requirements.
-9. Mark unresolved scope explicitly; never invent product decisions.
-10. Commit the draft work item and return its path and commit SHA.
+9. Record unresolved scope and open product decisions in the work item and under `risks`, taking product decisions only from the issue or the user.
+10. Set `lifecycle.checkpoint: plan-approval` and `lifecycle.transition: plan-complete`, commit the draft work item, and return its path and commit SHA.
 
-Do not implement source code, approve the draft checkpoint, or push unless the invocation grants `may_push: true`.
+Change only the work-item file and its commit, the work-item branch, and the Jira issue's assignee; source code belongs to `fiji-implement-work-item`. Leave Plan approval to the user at the `plan-approval` checkpoint. Keep commits local unless the invocation grants `may_push: true`.
 
 ## External Delivery Requirements
 
@@ -43,19 +46,21 @@ Use the GitHub MCP tools recorded at Preflight for these reads; use read-only `g
 
 ## Multiple Work Items per Jira Issue
 
-One Jira issue can need several work items, e.g. a frontend pull request and a stacked backend pull request. The first work item uses the Jira key as its `id`. Each later one, drafted when an item for the same `source.key` is already active or has already posted its `FIJI-CONTEXT` comment:
+One Jira issue can need several work items, e.g. a frontend pull request and a stacked backend pull request. The first work item uses the Jira key as its `id`. An earlier item exists when the invocation's active work items include one with this `source.key`, or a Jira comment on the issue contains `FIJI-CONTEXT:<KEY>` (marker format `FIJI-CONTEXT:<work-item-id>:<workflow-version>`). Each later one:
 
 - uses `id: <KEY>-<suffix>` with a short lowercase kebab-case suffix (e.g. `PROJ-123-backend`), path `_plans/fiji-work-items/<id>.md`, and the same `source.key: <KEY>`;
 - gets its own handoff marker automatically, since the marker is built from the work-item id;
 - sets `artifacts.base_branch` to the earlier item's branch when its pull request stacks on that one's, or `null` when it targets the default branch.
 
-Ask the user for the suffix and whether the item stacks; never guess either.
+Take the suffix and stacking decision from the invocation or the Jira issue; when either is missing, block per step 3.
 
 ## Result
 
-Return `fiji/phase-result/v1` with phase `plan`, transition `plan-complete`, changed work-item path, commit SHA, validations performed, risks, and next recommended phase `implementation` only after Plan approval.
+Return `fiji/phase-result/v1` with phase `plan`, transition `plan-complete`, the work-item path under `artifacts.changed_files` and `evidence.work_item_path`, the commit SHA, the branch and `source_revision` under `evidence`, validations performed, risks, and `next_recommended_phase: implementation`; the orchestrator holds it at the Plan approval checkpoint.
 
-Before returning, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` on the final result and include it as the passing `phase-result-schema` validation. Example:
+When you cannot finish, return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. You cannot ask the user directly: put any question the user must answer in `risks`. Blocked results never write `lifecycle.transition`.
+
+Before returning, pass the final result on stdin to `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` (or `--file` with a path outside the project worktree, so the worktree stays clean) and include it as the passing `phase-result-schema` validation. Validate the exact JSON you return, as your last step: add every field the invocation asks for first, and make no edits after the validation passes. Example:
 
 ```json
 {

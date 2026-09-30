@@ -176,6 +176,88 @@ grep -F 'Re-enter Implementation with reason `user-request`' \
 grep -F 'Expected absence after verified cleanup always takes precedence' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks cleanup precedence"
+grep -F '## Risk Escalation' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle reference lacks risk escalation triggers"
+grep -F '## Checkpoint Approval' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol lacks the checkpoint approval rule"
+grep -F 'the first row whose observed state matches decides the action' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol lacks first-match routing precedence"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`git branch --list` (without `--output`)' \
+  "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator lacks its read-only terminal allowlist"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When `lifecycle.transition` is missing' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol lacks the legacy transition inference"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'a read-only `git ls-remote <remote>` succeeds' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle reference lacks the push-capability preflight"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'T is `lifecycle.transition`' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol does not route on the recorded transition"
+grep -F '"transition"' "$CONTRACT_ROOT/assets/schemas/work-item.schema.json" >/dev/null || \
+  fiji_die "work-item schema lacks lifecycle.transition"
+grep -F '  transition: null' "$CONTRACT_ROOT/assets/templates/work-item.md" >/dev/null || \
+  fiji_die "work-item template lacks lifecycle.transition"
+for skill in \
+  fiji-draft-work-item \
+  fiji-reconcile-source \
+  fiji-implement-work-item \
+  fiji-quality-review \
+  fiji-finalize-work-item \
+  fiji-deliver-change \
+  fiji-address-pr-review
+do
+  grep -F 'lifecycle.transition' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill does not record its transition: $skill"
+done
+grep -F 'Complete steps 1–3 before any code or test change' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill does not record its entry gate before code changes"
+grep -F '## Jira Mutations by Phase' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract does not assign Jira writes to phases"
+grep -F 'so the pull request title and the release note always match' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill does not keep the pull request title and change intent in sync"
+grep -F 'fiji-retrospective/SKILL.md' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator does not offer the retrospective wrap-up"
+grep -F 'Redact every draft before showing it' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill lacks the feedback redaction rule"
+grep -F 'check each remaining specific term against the FIJIₕ bundle' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill lacks the redaction allowlist check"
+grep -F 'A store counts as memory only when it stays outside the repository' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill does not keep personal memory out of tracked files"
+grep -F 'request review from every member of the owning team except the pull request author' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill does not request every owning-team member"
+grep -F 'copied from the owning skill'"'"'s scope statement and Entry Gate' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract does not copy mutation scope from the owning skill"
+grep -F 'dispatch it even if you expect it to block' \
+  "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
+for skill in \
+  fiji-reconcile-source \
+  fiji-implement-work-item \
+  fiji-quality-review \
+  fiji-finalize-work-item \
+  fiji-deliver-change \
+  fiji-address-pr-review
+do
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F 'Commit only on `artifacts.branch`' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill does not state which branch it commits on: $skill"
+done
+grep -F 'lifecycle.checkpoint: local-qa-review' \
+  "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize skill does not record that finalize ran"
 grep -F '## Push Rights' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract lacks push rights"
@@ -201,6 +283,13 @@ do
     fiji_die "phase skill does not self-validate its result: $skill"
   grep -F 'may_push' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill does not state its push rights: $skill"
+  grep -F 'pass the final result on stdin' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill does not keep the worktree clean when self-validating: $skill"
+  grep -F 'Validate the exact JSON you return, as your last step' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill may return a result it did not validate: $skill"
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F 'return `outcome: blocked`' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill lacks a blocked result: $skill"
   example=$(fiji_skill_example "$SKILLS_ROOT/$skill/SKILL.md") || \
     fiji_die "phase skill lacks an example result: $skill"
   printf '%s\n' "$example" | "$VALIDATE_PHASE_RESULT" >/dev/null || \
@@ -226,6 +315,7 @@ for required_line in \
   'workflow: fiji/orchestrate-development/v1' \
   '  status: active' \
   '  phase: implementation' \
+  '  transition: plan-complete' \
   '  jira_context_comment_id: null' \
   '  base_branch: null' \
   '## Acceptance Criteria' \

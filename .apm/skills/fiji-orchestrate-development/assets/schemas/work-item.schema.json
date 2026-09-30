@@ -22,7 +22,7 @@
     "lifecycle": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status", "phase", "checkpoint", "attempt"],
+      "required": ["status", "phase", "checkpoint", "transition", "attempt"],
       "properties": {
         "status": { "enum": ["draft", "active", "blocked", "complete"] },
         "phase": {
@@ -38,6 +38,24 @@
           ]
         },
         "checkpoint": { "type": ["string", "null"] },
+        "transition": {
+          "enum": [
+            "plan-complete",
+            "source-reconciled",
+            "implementation-complete",
+            "quality-gate-recorded",
+            "qa-reviewed",
+            "delivery-complete",
+            "ci-unmet",
+            "ready-for-review",
+            "review-requested",
+            "review-remediated",
+            "handoff-drafted",
+            "handoff-recorded",
+            null
+          ],
+          "description": "Last success transition a phase recorded in its result commit, or null; resume routes on it together with checkpoint."
+        },
         "attempt": {
           "type": "integer",
           "minimum": 1,
