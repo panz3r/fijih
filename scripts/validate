@@ -327,6 +327,9 @@ grep -F 'and counts only approvals the pull request still shows' \
 grep -F 'approval rule from `AGENTS.md`/instructions is met by approvals the pull request still shows' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill ignores the project approval rule"
+grep -F 'Never wait for a check in progress' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "post-cleanup reverification waits for CI"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
