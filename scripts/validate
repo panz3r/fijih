@@ -342,6 +342,18 @@ grep -F 'a way to resolve pull-request review threads' \
 grep -F 'Resolve threads only with the thread-resolution tool the Preflight tool availability names' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill resolves threads with an unprobed tool"
+grep -F 'it is awaiting the reviewer when FIJIₕ' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not define pending and awaiting-reviewer findings"
+grep -F 'has not submitted a review since their latest review request' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing counts a review from before a re-request"
+grep -F 'row 7 finding human review no longer clear' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing loses a jira-handoff approval when review stops being clear"
+grep -F 'every requested human reviewer has submitted a review since their latest review request' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill counts a review from before a re-request"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
