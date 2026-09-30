@@ -288,6 +288,20 @@ grep -F 'quote it verbatim, attributed to the user, in the task' \
 grep -F 'the user'"'"'s reported result for that check, verbatim, naming the task it answers' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator does not pass a user-reported check result to Implementation"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or as soon as any is `ci-unmet` (the others stay `pending-ci`)' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery withholds its ci-unmet commit while another criterion is pending"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Any `ci-unmet` criterion takes precedence: return the `ci-unmet` result even when another criterion' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Copilot pass blocks on a skipped job when a criterion already failed"
+grep -F 'When a criterion'"'"'s measuring job is skipped or not triggered for your final head' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Copilot pass has no rule for a skipped measuring job"
+grep -F 'and that it runs on pull requests for this branch' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill accepts a CI-only criterion whose job skips pull requests"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
