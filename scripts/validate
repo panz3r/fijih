@@ -330,7 +330,8 @@ grep -F 'approval rule from `AGENTS.md`/instructions is met by approvals the pul
 grep -F 'Never wait for a check in progress' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "post-cleanup reverification waits for CI"
-grep -F 'the most recent completed one decides' \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the completed run created last (highest `run_number`) decides' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "CI evidence lets a superseded failure decide"
 grep -F 'Before returning a failed run as a risk, observe every run already started on your final pushed head' \
@@ -354,6 +355,29 @@ grep -F 'row 7 finding human review no longer clear' \
 grep -F 'every requested human reviewer has submitted a review since their latest review request' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill counts a review from before a re-request"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "fiji-address-pr-review counts only runs on the exact tip"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "fiji-deliver-change counts only runs on the exact tip"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "fiji-implement-work-item counts only runs on the exact tip"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the completed run created last (highest `run_number`) decides' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "fiji-deliver-change lets a superseded CI failure decide"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the completed run created last (highest `run_number`) decides' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "fiji-implement-work-item lets a superseded CI failure decide"
+grep -F 'shows that only the work-item file changed (CI-Verified Acceptance Criteria' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "CI Evidence rejects runs on a work-item-only earlier head"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
