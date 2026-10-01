@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to FIJIₕ are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-10-01
+
+The first release. FIJIₕ takes a Jira issue through planning, implementation, local QA, pull request delivery, human review, and the Jira handoff, stopping at a checkpoint for your decision after each stage.
+
+### Added
+
+- `fiji-orchestrate-development`, the read-only orchestrator, and phase skills for each stage: `fiji-draft-work-item`, `fiji-implement-work-item`, `fiji-quality-review`, `fiji-finalize-work-item`, `fiji-deliver-change`, `fiji-address-pr-review`, and `fiji-reconcile-source`.
+- A work item under `_plans/fiji-work-items/` that records the phase, the last transition, and the pending checkpoint. Running the same command again resumes from that state, not from chat history.
+- Checkpoint approvals that count only for the checkpoint they answer, with each approval recorded in the work item's Change Log.
+- Orchestrator checks of each phase's evidence before a checkpoint: git state, pull request state, CI runs, and Jira.
+- CI evidence rules: only a run on the tip counts (or one on a head that differs only in the work-item file), a skipped job is never a pass, and the run created last decides.
+- Conventions taken from the project's `AGENTS.md` and instructions: branch naming, change intent, pull request title, labels, reviewers, the approval rule for human review, and the Jira status for work started.
+- `fiji-help`, a read-only status and next-step report, and `fiji-diagnostic`, a read-only install check.
+- `fiji-retrospective`, an optional wrap-up that saves learnings for the project and files redacted feedback issues on this repository, each only with your approval.
+- Official GitHub, Atlassian, and Figma MCP servers configured through APM.
+
+### Known limitations
+
+- Real runs so far used one project and one agent runtime (Claude Code). Other runtimes that APM supports need skills and subagents, and have not been run end to end.
+- These paths have not yet run in a real project: source reconciliation, `quality-fail` and `ci-fail` re-entry, the block for a skipped CI-verified job, stacked work items for one Jira issue, Figma designs, and the question for a Jira issue whose media cannot be viewed.
+- The Jira MCP tools cannot download attachments, so FIJIₕ asks you to describe media it needs but cannot see.
+
+[0.1.0]: https://github.com/panz3r/fijih/releases/tag/v0.1.0
