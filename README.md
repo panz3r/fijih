@@ -57,7 +57,7 @@ Installation deploys FIJIₕ's complete skill bundles and configures official Gi
 Preflight checks these before anything changes, and blocks only the phases that depend on a missing one:
 
 - Jira, through the Atlassian MCP server.
-- GitHub, including the Copilot code review tool, through the GitHub MCP server.
+- GitHub, including the Copilot code review tool and a tool that resolves review threads, through the GitHub MCP server (or the `gh` CLI when your instructions allow it).
 - Figma, only when the Jira issue links a design.
 - A git remote the work-item branch can be pushed to.
 - `jq` on the `PATH`.
@@ -69,6 +69,8 @@ Put these in `AGENTS.md` or the instructions it points to:
 - Branch naming, commit rules, and test, lint, and type-check commands.
 - The change intent each branch needs, such as a changeset or release note.
 - Who reviews pull requests: the owning team and its QA Engineer (for example in a `TEAMS.md`). Ready-for-review blocks when these cannot be resolved.
+- Optionally, the approvals a pull request needs, such as one from the QA Engineer and one from a developer. Without a rule, FIJIₕ waits for every requested reviewer before the Jira handoff.
+- Optionally, the labels a pull request needs and how to choose them. Without a rule, FIJIₕ adds none.
 - Optionally, the pull request title rule. Without one, FIJIₕ uses `[<KEY>] <Jira issue summary>`, and the change intent always uses the same text.
 - Optionally, the Jira status to use when work starts. Without one, FIJIₕ picks the available status that best matches work starting.
 

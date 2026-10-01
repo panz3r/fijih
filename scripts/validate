@@ -317,6 +317,131 @@ grep -F 'or the issue'"'"'s media or attachments cannot be viewed and its text a
 grep -F 'or its media cannot be viewed and the text alone does not say which page, step, or state is affected' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill guesses the page when media cannot be viewed"
+grep -F 'submitted findings do not wait for the remaining reviewers' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing makes submitted findings wait for remaining reviewers"
+grep -F 'and counts only approvals the pull request still shows' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "human review clear ignores the project approval rule"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'approval rule from `AGENTS.md`/instructions is met by approvals the pull request still shows' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill ignores the project approval rule"
+grep -F 'Read each check'"'"'s current state once and continue' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "post-cleanup reverification waits for CI"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the completed run created last (highest `run_number`) decides' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "CI evidence lets a superseded failure decide"
+grep -F 'Before returning a failed run as a risk, observe every run already started on your final pushed head' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill escalates on a superseded CI failure"
+grep -F 'a way to resolve pull-request review threads' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "Preflight does not probe thread resolution"
+grep -F 'Resolve threads only with the thread-resolution tool the Preflight tool availability names' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill resolves threads with an unprobed tool"
+grep -F 'it is awaiting the reviewer when FIJIₕ' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not define pending and awaiting-reviewer findings"
+grep -F 'has not submitted a review since their latest review request' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing counts a review from before a re-request"
+grep -F 'row 7 finding human review no longer clear' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing loses a jira-handoff approval when review stops being clear"
+grep -F 'every requested human reviewer has submitted a review since their latest review request' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill counts a review from before a re-request"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "fiji-address-pr-review counts only runs on the exact tip"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "fiji-deliver-change counts only runs on the exact tip"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "fiji-implement-work-item counts only runs on the exact tip"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the completed run created last (highest `run_number`) decides' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "fiji-deliver-change lets a superseded CI failure decide"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the completed run created last (highest `run_number`) decides' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "fiji-implement-work-item lets a superseded CI failure decide"
+grep -F 'shows that only the work-item file changed (CI-Verified Acceptance Criteria' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "CI Evidence rejects runs on a work-item-only earlier head"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the orchestrator does not run `gh`, so the phase that resolves threads confirms it' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "Preflight asks the orchestrator to run gh"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'first confirm `gh auth status` succeeds' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill trusts an unconfirmed gh CLI"
+grep -F 'supersedes no earlier run of that workflow' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "a run that skipped the measuring job supersedes an earlier run"
+grep -F 'supersedes no earlier run of that workflow' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "a run that skipped the measuring job supersedes an earlier run"
+grep -F 'supersedes no earlier run of that workflow' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "a run that skipped the measuring job supersedes an earlier run"
+grep -F 'supersedes no earlier run of that workflow' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a run that skipped the measuring job supersedes an earlier run"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the completed run created last (highest `run_number`) decides' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "fiji-address-pr-review lets a superseded CI failure decide"
+grep -F 'report an earlier failed run of that workflow with it instead of treating it as a discrepancy' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "post-cleanup blocks on a failure a run in progress may supersede"
+grep -F 'and on any later completed run of its workflow that counts for the tip' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "ready-for-review verification checks only the recorded run"
+grep -F 'and pending otherwise, whoever wrote that latest comment' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle leaves some human-reviewer findings unclassified"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'C `jira-handoff`, and human review not clear' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing blocks a jira-handoff checkpoint whose review stopped being clear"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the ones the project'"'"'s `AGENTS.md`/instructions require, chosen by the rule they give' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill hard-codes pull request labels"
+grep -F 'carries the claimed assignee and the labels the project'"'"'s instructions require' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "ready-for-review verification checks fixed labels"
+grep -F 'Copilot is a bot and never appears in the requested-reviewers list' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill confirms the Copilot request from the reviewer list"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'read after that assignment, as frontmatter `source.revision`' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill records the source revision before its own assignment"
+grep -F 'a newer last-updated timestamp alone is not drift' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "FIJIh treats its own Jira writes as source drift"
+grep -F 'it shows no source drift since the recorded source revision' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "plan-approval verification compares raw Jira timestamps"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'first apply them to the `Jira handoff draft` entry so it holds exactly the text you post' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "handoff Record posts edits the work item draft does not hold"
+grep -F 'treats the file'"'"'s content as the result, never a copy typed from the reply' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator validates a hand-copied phase result"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
@@ -360,8 +485,11 @@ do
     fiji_die "phase skill does not self-validate its result: $skill"
   grep -F 'may_push' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill does not state its push rights: $skill"
-  grep -F 'pass the final result on stdin' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+  grep -F 'write the final result to a new file outside the project worktree' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill does not keep the worktree clean when self-validating: $skill"
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F 'then the line `Result file: <path>`' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "phase skill does not name the result file it validated: $skill"
   grep -F 'Validate the exact JSON you return, as your last step' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "phase skill may return a result it did not validate: $skill"
   # shellcheck disable=SC2016 # literal backticks are part of the searched text
