@@ -240,6 +240,83 @@ grep -F 'request review from every member of the owning team except the pull req
 grep -F 'copied from the owning skill'"'"'s scope statement and Entry Gate' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not copy mutation scope from the owning skill"
+grep -F 'A skipped job, or one the workflow does not trigger for that head' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract treats skipped CI jobs as evidence"
+grep -F 'Every manual, live-app, or end-to-end check in Testing Strategy is also a task' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill does not turn planned checks into tasks"
+grep -F 'ask the user for it before dispatching Plan' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator does not ask for a description of media-only issues"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'a check that only CI can run instead measures a `(verify: ci)` criterion' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill turns CI-only checks into tasks"
+grep -F 'planned manual, live-app, or end-to-end check task that cannot run keeps its task unchecked while you complete every other task you can' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill may drop a planned check"
+grep -F 'A task that is a planned manual, live-app, or end-to-end check with no evidence leaves its criteria unmet' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review does not fail an unevidenced planned check"
+grep -F 'quote the user'"'"'s description the invocation passes verbatim in Product Context' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill does not keep the user's description of a media-only issue"
+grep -F 'A skipped job, or one not triggered for that head, is neither a pass nor a fail' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver-change skill treats skipped CI jobs as evidence"
+grep -F 'A skipped job, or one not triggered for that head, is neither a pass nor a fail' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address-pr-review skill treats skipped CI jobs as evidence"
+grep -F 'A skipped job, or one not triggered for that head, is neither a pass nor a fail' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement-work-item skill treats skipped CI jobs as evidence"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'write no `lifecycle.transition`, list unpushed commits under `evidence.held_commits`, and return `blocked` naming the workflow' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill has no rule for a skipped measuring job"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or any `(verify: ci)` criterion is still `pending-ci`' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Copilot pass does not re-measure pending-ci criteria"
+grep -F 'only in the work-item file measured it' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery ignores a run on a head that differs only in the work item"
+grep -F 'quote it verbatim, attributed to the user, in the task' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill does not record a user-reported check result"
+grep -F 'the user'"'"'s reported result for that check, verbatim, naming the task it answers' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator does not pass a user-reported check result to Implementation"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or as soon as any is `ci-unmet` (the others stay `pending-ci`)' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery withholds its ci-unmet commit while another criterion is pending"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Any `ci-unmet` criterion takes precedence: return the `ci-unmet` result even when another criterion' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Copilot pass blocks on a skipped job when a criterion already failed"
+grep -F 'When a criterion'"'"'s measuring job is skipped or not triggered for your final head' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Copilot pass has no rule for a skipped measuring job"
+grep -F 'and that it runs on pull requests for this branch' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill accepts a CI-only criterion whose job skips pull requests"
+grep -F 'check the task off only when that result reports the check passed' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill checks off a task whose reported check failed"
+grep -F 'For Plan after a block on a missing blocking decision' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator does not pass the user's answer to a Plan block"
+grep -F 'the user'"'"'s answers to an earlier Plan block'"'"'s blocking decisions, verbatim' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill cannot receive answers to its blocking decisions"
+grep -F 'or the issue'"'"'s media or attachments cannot be viewed and its text alone does not say which page, step, or state is affected' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator does not ask when unviewable media is needed to locate the issue"
+grep -F 'or its media cannot be viewed and the text alone does not say which page, step, or state is affected' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill guesses the page when media cannot be viewed"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"

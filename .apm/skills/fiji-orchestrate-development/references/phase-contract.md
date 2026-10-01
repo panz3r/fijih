@@ -12,7 +12,7 @@ Every phase invocation must include:
 - The re-entry reason (e.g. `quality-fail`) when the invocation is a backward re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter; for `user-request`, also the checkpoint, the branch tip it was presented at, and the user's decision verbatim.
 - Expected success and blocked transitions.
 - Applicable `AGENTS.md`/project instructions and the phase's default checkpoint.
-- Required inputs and prior evidence.
+- Required inputs and prior evidence. For Plan, when the Jira description has no text (only embedded media or attachments), or the issue's media or attachments cannot be viewed and its text alone does not say which page, step, or state is affected, the user's own description of the issue, verbatim, unless the work item's Product Context already quotes one: ask the user for it before dispatching Plan. For Plan after a block on a missing blocking decision (suffix, stacking, or a CI-only criterion's pull-request-triggered job or the task that adds it), the user's answer, verbatim. For Implementation after a block on a planned manual, live-app, or end-to-end check task, the user's reported result for that check, verbatim, naming the task it answers.
 - The verified Jira/GitHub/Figma tool availability produced by Preflight.
 - Exact mutation systems and work-item sections owned by the phase, copied from the owning skill's scope statement and Entry Gate, including its Jira writes from Jira Mutations by Phase below. Never narrow them, except through Push Rights.
 - Push rights for the work-item branch: `may_push` of `true`, `false`, or `hold` (see Push Rights).
@@ -84,7 +84,7 @@ The orchestrator may narrow a default and widens one only for a `ci-fail` re-ent
 
 ## CI Evidence
 
-Every CI run a phase relies on is reported under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`. Only a run whose `head_sha` equals the branch tip being verified counts as evidence for that tip. A run cancelled because a newer push superseded it has conclusion `inconclusive`: it is neither a pass nor a fail, and the result must be observed again on the current tip.
+Every CI run a phase relies on is reported under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`. Only a run whose `head_sha` equals the branch tip being verified counts as evidence for that tip. A run cancelled because a newer push superseded it has conclusion `inconclusive`: it is neither a pass nor a fail, and the result must be observed again on the current tip. A skipped job, or one the workflow does not trigger for that head (for example a job that runs only on `workflow_dispatch`), is neither a pass nor a fail and is not evidence for any criterion or claim.
 
 ## Checkpoint Verification
 

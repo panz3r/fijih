@@ -13,7 +13,7 @@ description: Traces FIJIₕ acceptance criteria to implementation and tests, ass
 5. Select exactly one gate:
    - `pass`: every criterion is evidenced and no finding remains. A `(verify: ci)` criterion recorded `pending-ci` is deferred to Automated review, not missing; `pending-ci` on an untagged criterion is missing.
    - `concerns`: every criterion is evidenced and only `minor` findings or non-blocking residual risk remain.
-   - `fail`: a criterion, required validation, or production-safety condition is unmet, or any `blocking` finding remains. A criterion without evidence is `fail`, not a block.
+   - `fail`: a criterion, required validation, or production-safety condition is unmet, or any `blocking` finding remains. A criterion without evidence is `fail`, not a block. A task that is a planned manual, live-app, or end-to-end check with no evidence leaves its criteria unmet.
 6. Record the review in one work-item commit:
    - When the invocation follows the approved `implementation-approval` checkpoint and `lifecycle.checkpoint` still names it, add the Change Log entry `Approved: implementation-approval — <decision>` with the user's decision verbatim.
    - Set `lifecycle.phase: qa-review`, `lifecycle.checkpoint: null`, `lifecycle.transition: quality-gate-recorded`, and `quality.gate` to the selected gate (`pass`, `concerns`, or `fail`).
