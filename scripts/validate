@@ -435,6 +435,10 @@ grep -F 'a newer last-updated timestamp alone is not drift' \
 grep -F 'it shows no source drift since the recorded source revision' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "plan-approval verification compares raw Jira timestamps"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'first apply them to the `Jira handoff draft` entry so it holds exactly the text you post' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "handoff Record posts edits the work item draft does not hold"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
