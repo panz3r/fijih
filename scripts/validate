@@ -425,6 +425,16 @@ grep -F 'carries the claimed assignee and the labels the project'"'"'s instructi
 grep -F 'Copilot is a bot and never appears in the requested-reviewers list' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill confirms the Copilot request from the reviewer list"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'read after that assignment, as frontmatter `source.revision`' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill records the source revision before its own assignment"
+grep -F 'a newer last-updated timestamp alone is not drift' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "FIJIh treats its own Jira writes as source drift"
+grep -F 'it shows no source drift since the recorded source revision' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "plan-approval verification compares raw Jira timestamps"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
