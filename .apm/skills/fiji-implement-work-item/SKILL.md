@@ -40,7 +40,7 @@ Stop as `blocked` when requirements conflict, a required dependency needs approv
 
 Return `fiji/phase-result/v1` with phase `implementation`, transition `implementation-complete`, changed files, all commit SHAs, validation outcomes, residual risks, and next recommended phase `qa-review` only when every task and criterion is satisfied (a `(verify: ci)` criterion recorded `pending-ci` counts as satisfied here). On that success, your last work-item commit sets `lifecycle.checkpoint: implementation-approval` and `lifecycle.transition: implementation-complete`.
 
-Before returning, pass the final result on stdin to `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` (or `--file` with a path outside the project worktree, so the worktree stays clean) and include it as the passing `phase-result-schema` validation. Validate the exact JSON you return, as your last step: add every field the invocation asks for first, and make no edits after the validation passes. Example:
+Before returning, write the final result to a new file outside the project worktree (so the worktree stays clean), such as one under the system temporary directory, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result --file <path>` on it, and include that run as the passing `phase-result-schema` validation. Validate the exact JSON you return, as your last step: add every field the invocation asks for first, and make no edits after the validation passes. End your reply with that JSON, then the line `Result file: <path>`. Example:
 
 ```json
 {

@@ -60,7 +60,7 @@ Return `fiji/phase-result/v1` with phase `plan`, transition `plan-complete`, the
 
 When you cannot finish, return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. You cannot ask the user directly: put any question the user must answer in `risks`. Blocked results never write `lifecycle.transition`.
 
-Before returning, pass the final result on stdin to `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result` (or `--file` with a path outside the project worktree, so the worktree stays clean) and include it as the passing `phase-result-schema` validation. Validate the exact JSON you return, as your last step: add every field the invocation asks for first, and make no edits after the validation passes. Example:
+Before returning, write the final result to a new file outside the project worktree (so the worktree stays clean), such as one under the system temporary directory, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result --file <path>` on it, and include that run as the passing `phase-result-schema` validation. Validate the exact JSON you return, as your last step: add every field the invocation asks for first, and make no edits after the validation passes. End your reply with that JSON, then the line `Result file: <path>`. Example:
 
 ```json
 {
