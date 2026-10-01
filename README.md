@@ -41,16 +41,18 @@ FIJIₕ phase agents validate their results with [`jq`](https://jqlang.org/), so
 
 ```sh
 cd /path/to/project
-apm install panz3r/fijih#v0.1.0 --target vscode
+apm install panz3r/fijih#v0.1.0
 ```
+
+APM deploys to the targets your `apm.yml` lists under `targets:`, or to the ones it detects in the project. Pass `--target <target>` to choose one, for example `claude`, `copilot`, or `agent-skills`.
 
 Frozen replay uses the consumer's committed `apm.lock.yaml`:
 
 ```sh
-apm install --frozen --target vscode
+apm install --frozen
 ```
 
-Installation deploys FIJIₕ's complete skill bundles and configures official GitHub, Atlassian, and Figma MCP servers in project-local `.vscode/mcp.json`. FIJIₕ ships no prompt or custom agent files: the built-in general-purpose agent mode runs the `fiji-orchestrate-development` skill and spawns subagents per phase as needed. FIJIₕ reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file.
+Installation deploys FIJIₕ's complete skill bundles and configures the official GitHub, Atlassian, and Figma MCP servers in each target's project-level MCP configuration. FIJIₕ ships no prompt or custom agent files: your agent runs the `fiji-orchestrate-development` skill and starts a subagent for each phase, so the runtime must support skills and subagents. FIJIₕ reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file.
 
 ### What a run needs
 
@@ -86,22 +88,26 @@ The orchestrator resolves the source, runs the current stage, and pauses at each
 
 ## Upgrade And Uninstall
 
+To upgrade, change FIJIₕ's version in `apm.yml` (for example `panz3r/fijih#vX.Y.Z`), then reinstall and audit:
+
 ```sh
-apm install panz3r/fijih#v0.2.0 --target vscode
+apm install
 apm audit --ci
 ```
 
 If `apm audit --ci` reports drift after an upgrade, repair with a frozen reinstall:
 
 ```sh
-apm install --frozen --target vscode
+apm install --frozen
 ```
 
 Remove FIJIₕ:
 
 ```sh
-apm uninstall panz3r/fijih#v0.2.0
+apm uninstall panz3r/fijih
 ```
+
+See [CHANGELOG.md](CHANGELOG.md) for what each release changes.
 
 ## Local Development
 
@@ -122,7 +128,7 @@ Install a local checkout into a project — for testing changes before they're t
 
 ```sh
 cd /path/to/project
-apm install /path/to/fijih --target vscode
+apm install /path/to/fijih
 ```
 
 Run the foundation test:
