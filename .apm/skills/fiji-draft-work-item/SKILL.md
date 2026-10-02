@@ -46,7 +46,7 @@ Use the GitHub MCP tools recorded at Preflight for these reads; use read-only `g
 
 ## Multiple Work Items per Jira Issue
 
-One Jira issue can need several work items, e.g. a frontend pull request and a stacked backend pull request. The first work item uses the Jira key as its `id`. An earlier item exists when the invocation's active work items include one with this `source.key`, or a Jira comment on the issue contains `FIJI-CONTEXT:<KEY>` (marker format `FIJI-CONTEXT:<work-item-id>:<workflow-version>`). Each later one:
+One Jira issue can need several work items, e.g. a frontend pull request and a stacked backend pull request. The first work item uses the Jira key as its `id`. An earlier item exists when the invocation's active work items include one with this `source.key`, or a Jira comment on the issue contains `FIJI-CONTEXT:<KEY>` (marker format `FIJI-CONTEXT:<work-item-id>:<workflow-version>`, where `<workflow-version>` is the work item's `workflow` value). Each later one:
 
 - uses `id: <KEY>-<suffix>` with a short lowercase kebab-case suffix (e.g. `PROJ-123-backend`), path `_plans/fiji-work-items/<id>.md`, and the same `source.key: <KEY>`;
 - gets its own handoff marker automatically, since the marker is built from the work-item id;
