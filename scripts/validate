@@ -524,6 +524,14 @@ grep -F 'this is a Plan amendment of the existing, approved work item' \
 grep -F 'the amendment already appended the tasks' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill re-adds the tasks a Plan amendment appended"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'make no Result-table work-item write: no `lifecycle.transition` and no escalation checkpoint' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill lets a blocked result write an escalation checkpoint"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'In Review remediation, when the work item holds a `Jira handoff draft`, your first work-item commit marks it' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill leaves a handoff draft live during Review remediation"
 grep -F 'would change an acceptance criterion or asks for work beyond fixing the open findings, apply none of it' \
   "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
   fiji_die "address skill applies a scope-changing answer within the review"
