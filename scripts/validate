@@ -120,6 +120,16 @@ fiji_skill_example() {
 fiji_require_command grep
 fiji_require_command jq
 fiji_read_version "$ROOT"
+manifest_version=$(grep -E '^version:' "$ROOT/apm.yml" | head -n 1 | sed -E 's/^version:[[:space:]]*//')
+[ "$manifest_version" = "$FIJI_VERSION" ] || \
+  fiji_die "apm.yml version $manifest_version does not match VERSION $FIJI_VERSION"
+case $FIJI_VERSION in
+  *-dev) ;;
+  *)
+    grep -F "## [$FIJI_VERSION]" "$ROOT/CHANGELOG.md" >/dev/null 2>&1 || \
+      fiji_die "CHANGELOG.md has no entry for release $FIJI_VERSION"
+    ;;
+esac
 
 [ -s "$ROOT/LICENSE" ] || fiji_die "FIJIₕ LICENSE is missing or empty"
 grep -F 'MIT License' "$ROOT/LICENSE" >/dev/null || fiji_die "FIJIₕ LICENSE is not MIT"

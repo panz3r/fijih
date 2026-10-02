@@ -28,7 +28,17 @@ APM comes from [.tool-versions](.tool-versions) (`asdf install`); `jq` must be o
 - [validate-phase-result](.apm/skills/fiji-orchestrate-development/scripts/validate-phase-result) is a hand-written mirror of [phase-result.schema.json](.apm/skills/fiji-orchestrate-development/assets/schemas/phase-result.schema.json). Change both together, plus the fixtures in `test/fixtures/` and each phase skill's example result; `scripts/validate` checks every example.
 - Each invalid phase-result fixture must fail for exactly one reason, so keep the rest of it valid.
 - Shell scripts target bash 3.2 (macOS default) with `set -euo pipefail` and the `fiji_die` error style, and must stay shellcheck-clean. Scripts shipped under `.apm/skills/` run in consumer projects and may depend only on `git`, `grep`, and `jq`; the repo's own `scripts/validate` and APM tests also need `apm`, and contributors need `shellcheck`.
-- Schemas stay at `v1` until the first release is tagged. After that, a breaking work-item schema change bumps the major version and resume must migrate or block with guidance.
+- Schemas are frozen at `v1` from the first release, v0.1.0. A breaking work-item schema change bumps the schema's major version, and resume must migrate or block with guidance.
 - Write the product name as FIJIₕ in prose.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`, `chore:`), one logical change each, with `Closes #N` when they finish an issue.
 - `docs/plans/` holds local planning notes and is gitignored; never commit it.
+- Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for each change a consumer would notice. Create that heading at the top when it is missing.
+
+## Releasing
+
+The version lives in [VERSION](VERSION) and in `version` in [apm.yml](apm.yml); `scripts/validate` fails when they differ, and when a release version (one without `-dev`) has no changelog entry.
+
+1. On a branch from `main`, set both to `X.Y.Z`, and rename `## [Unreleased]` in CHANGELOG.md to `## [X.Y.Z] - YYYY-MM-DD` with the release date and a link reference for it.
+2. Run the checks in Build and Test, then squash-merge the pull request as `chore: release X.Y.Z`.
+3. Tag the merge commit on `main` as `vX.Y.Z`, push the tag, and publish a GitHub release whose notes are that changelog entry.
+4. Open the next cycle in a follow-up commit: set both version files to the next version with `-dev`, for example `0.2.0-dev`.
