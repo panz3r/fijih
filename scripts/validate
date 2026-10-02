@@ -525,6 +525,18 @@ grep -F 'the amendment already appended the tasks' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill re-adds the tasks a Plan amendment appended"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Report every run you rely on under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill drops the evidence.ci_runs shape"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'The revision changed but no product intent differs: update `source.revision`' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill does not commit a revision-only change"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'The revision equals `source.revision`, nothing differs, `lifecycle.checkpoint` is `source-reconciliation`, and the invocation carries no approval of it: return without committing' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill commits when nothing changed under a pending checkpoint"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'make no Result-table work-item write: no `lifecycle.transition` and no escalation checkpoint' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill lets a blocked result write an escalation checkpoint"
