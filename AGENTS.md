@@ -6,7 +6,8 @@ FIJIₕ is a skill bundle distributed through APM. Install, usage, and test comm
 
 - `.apm/skills/` is the only thing APM ships (`includes` in [apm.yml](apm.yml)). Consumers get it under `.agents/skills/`, so paths inside skills are written as `{project-root}/.agents/skills/...`, never as repo-relative paths.
 - A phase subagent receives only its own `SKILL.md`. Any rule a phase agent must follow lives in that skill, even if another skill repeats it.
-- The orchestrator reads [SKILL.md](.apm/skills/fiji-orchestrate-development/SKILL.md) plus [lifecycle.md](.apm/skills/fiji-orchestrate-development/references/lifecycle.md), [phase-contract.md](.apm/skills/fiji-orchestrate-development/references/phase-contract.md), and [resume.md](.apm/skills/fiji-orchestrate-development/references/resume.md) on every run. State each orchestrator rule once across those four files and link to it elsewhere.
+- The orchestrator reads [SKILL.md](.apm/skills/fiji-orchestrate-development/SKILL.md) plus [lifecycle.md](.apm/skills/fiji-orchestrate-development/references/lifecycle.md), [phase-contract.md](.apm/skills/fiji-orchestrate-development/references/phase-contract.md), and [resume.md](.apm/skills/fiji-orchestrate-development/references/resume.md) on every run. State each orchestrator rule once across those files and its on-demand references, and link to it elsewhere.
+- Keep always-read files lean: a rule needed only in a rare case goes in an on-demand file under the skill's `references/`, and the always-read file names the case and the file to read. lifecycle.md lists the orchestrator's on-demand references; a phase skill names its own, as `{project-root}/.agents/skills/<skill>/references/<file>.md`.
 
 ## Build and Test
 

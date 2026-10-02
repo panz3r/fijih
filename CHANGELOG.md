@@ -8,6 +8,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 - A scope change after Plan approval: when your answer or decision changes an acceptance criterion, Plan amends the work item and asks you to approve the plan again, then Implementation reworks it. An answer that only adds or changes tasks re-enters Implementation ([#36](https://github.com/panz3r/fijih/issues/36)).
 
+### Changed
+
+- The orchestrator reads about 17% less on every run: rules needed only for scope changes, CI-verified criteria, and pre-0.1.0 work items moved to files it reads only when that case applies.
+
 ## [0.1.0] - 2026-10-02
 
 The first release. FIJIₕ takes a Jira issue through planning, implementation, local QA, pull request delivery, human review, and the Jira handoff, stopping at a checkpoint for your decision after each stage.
