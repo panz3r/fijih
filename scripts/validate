@@ -536,6 +536,18 @@ grep -F 'A pending Plan amendment, a `Scope change:` Change Log entry with no la
 grep -F 'or a pending Plan amendment (phase `plan` or `implementation`, or C `plan-approval` with a later phase)' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing leaves source drift during a Plan amendment unhandled"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'leave `lifecycle.phase` unchanged' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill resets the phase of a suspended Plan amendment"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Keep `lifecycle.status`, `lifecycle.phase`, and `lifecycle.attempt` as they are' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill resets the lifecycle of an amended work item"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Add the Change Log entry `Scope change: <the user'"'"'s words> — <the question or checkpoint> at <branch tip>`' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill drops the provenance of a scope change"
 grep -F 'refer to it by its local path, describe its shape, and use invented values in the work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill may copy personal data into the work item"
