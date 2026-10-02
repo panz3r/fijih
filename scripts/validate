@@ -464,7 +464,7 @@ grep -F 'A decision that approves and also asks for changes' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol has no rule for an approval that also asks for changes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'At `source-reconciliation` or `review-remediation`, row 7 already passes the whole decision' \
+grep -F 'At `source-reconciliation` or `review-remediation`, row 7 passes any other decision' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol routes a mixed decision to a row 8 checkpoint it has no action for"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -477,6 +477,28 @@ grep -F 'from an earlier blocked pass, apply that answer to the finding' \
 grep -F 'apply that answer to the finding through steps 1–6' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill applies a clarification answer to stale pull request state"
+grep -F 'is a scope change, wherever it arrives' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle has no route for a scope change after Plan approval"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A pending `plan-approval` with a later `lifecycle.phase` is a Plan amendment' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume treats a Plan amendment as contradictory state"
+grep -F 'A Scope change (Checkpoint Approval above): Plan amendment' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing does not send a scope change to a Plan amendment"
+grep -F 'goes where Scope change in [lifecycle.md](lifecycle.md) routes it instead' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator passes a scope-changing answer to the phase that asked"
+grep -F 'this is a Plan amendment of the existing, approved work item' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill cannot amend an approved work item"
+grep -F 'the amendment already appended the tasks' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill re-adds the tasks a Plan amendment appended"
+grep -F 'would change an acceptance criterion or task, apply none of it' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill applies a scope-changing answer within the review"
 grep -F 'refer to it by its local path, describe its shape, and use invented values in the work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill may copy personal data into the work item"
