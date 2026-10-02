@@ -2,6 +2,8 @@
 
 All notable changes to FIJIₕ are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
 ## [0.1.0] - 2026-10-02
 
 The first release. FIJIₕ takes a Jira issue through planning, implementation, local QA, pull request delivery, human review, and the Jira handoff, stopping at a checkpoint for your decision after each stage.
