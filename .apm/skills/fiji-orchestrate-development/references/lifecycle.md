@@ -15,7 +15,7 @@ Subphases are not lifecycle phases and keep their stage's `lifecycle.phase`: Del
 
 | Interrupt | Owning skill | Suspends which stage | Success transition | Checkpoint |
 |---|---|---|---|---|
-| Source reconciliation | `fiji-reconcile-source` | Plan or Implementation | `source-reconciled` | `source-reconciliation` (on risk) |
+| Source reconciliation | `fiji-reconcile-source` | Plan (including a pending Plan amendment) or Implementation | `source-reconciled` | `source-reconciliation` (on risk) |
 | Review remediation | `fiji-address-pr-review` | Remote reviews and handoff | `review-remediated` | `review-remediation` (on risk) |
 
 ## The Verify Rule
@@ -41,7 +41,7 @@ An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcom
   - Remote reviews and handoff keeps an already-ready pull request as it is, and re-requests review only from human reviewers whose reviews predate the rework commits.
   - A Jira handoff draft written before the re-entry is stale: it is rewritten from current evidence before the Jira handoff checkpoint is presented again.
 - **Scope change**: once Plan is approved, a user's answer or decision that changes an acceptance criterion (adds one, removes one, or changes what one requires) is a scope change, wherever it arrives: as the answer to a question a blocked result asked, as a request for more work, or with an approval. Source reconciliation is the exception: it already adopts the differences the user approves. The orchestrator never passes a scope change to the phase that asked or to the checkpoint's usual action. Instead:
-  1. `fiji-draft-work-item` amends the approved work item (a Plan amendment), invoked with the user's words verbatim and what they answer: the question, or the checkpoint and the branch tip it was presented at. It keeps `lifecycle.phase` and sets `lifecycle.checkpoint: plan-approval`.
+  1. `fiji-draft-work-item` amends the approved work item (a Plan amendment), invoked with the user's words verbatim and what they answer: the question, or the checkpoint and the branch tip it was presented at. It keeps `lifecycle.phase` and sets `lifecycle.checkpoint: plan-approval`. The amendment stays pending until a later `Approved: plan-approval` entry follows its `Scope change:` entry in the Change Log, and source drift meanwhile suspends it like Plan.
   2. The orchestrator presents `plan-approval`, verifying first. A request for more work there is a targeted repair of the amendment.
   3. Once it is approved, Implementation re-enters with reason `user-request`, recording both the approval and the re-entry, and the lifecycle runs forward as User-requested rework does.
 

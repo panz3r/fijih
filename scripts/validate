@@ -524,6 +524,18 @@ grep -F 'delete a removed criterion, keep every remaining criterion'"'"'s number
 grep -F '`jira-handoff`, or `review-remediation`: Re-enter Implementation' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing loses a request for more work at review-remediation"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When the invocation follows the approved `plan-approval` checkpoint with reason `user-request` (an approved Plan amendment)' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill cannot tell an amended plan's re-entry from other rework"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A pending Plan amendment, a `Scope change:` Change Log entry with no later `Approved: plan-approval` entry, counts as `plan`' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill cannot resume a pending Plan amendment after source drift"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a pending Plan amendment (phase `plan` or `implementation`, or C `plan-approval` with a later phase)' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing leaves source drift during a Plan amendment unhandled"
 grep -F 'refer to it by its local path, describe its shape, and use invented values in the work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill may copy personal data into the work item"
