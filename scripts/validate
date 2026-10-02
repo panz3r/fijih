@@ -442,6 +442,40 @@ grep -F 'first apply them to the `Jira handoff draft` entry so it holds exactly 
 grep -F 'treats the file'"'"'s content as the result, never a copy typed from the reply' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator validates a hand-copied phase result"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'where `<workflow-version>` is the work item' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill leaves the handoff marker version undefined"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'where `<workflow-version>` is the work item' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill leaves the handoff marker version undefined"
+grep -F 'A decision that approves and also asks for changes' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol has no rule for an approval that also asks for changes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'At `source-reconciliation` or `review-remediation`, row 7 already passes the whole decision' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol routes a mixed decision to a row 8 checkpoint it has no action for"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'For any phase re-invoked after a blocked result whose `risks` asked the user a question' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator does not pass the user's answer to a blocked phase"
+grep -F 'from an earlier blocked pass, apply that answer to the finding' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill cannot receive the answer to a clarification it asked"
+grep -F 'apply that answer to the finding through steps 1–6' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill applies a clarification answer to stale pull request state"
+grep -F 'refer to it by its local path, describe its shape, and use invented values in the work item' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill may copy personal data into the work item"
+grep -F 'check that every product decision you record agrees with the acceptance criteria' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill does not check product decisions against criteria"
+grep -F 'a decision that contradicts a criterion is a finding' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review ignores product decisions that contradict criteria"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
