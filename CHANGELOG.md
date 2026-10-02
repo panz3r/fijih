@@ -11,7 +11,15 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Changed
 
 - The orchestrator reads about 17% less on every run: rules needed only for scope changes, CI-verified criteria, and pre-0.1.0 work items moved to files it reads only when that case applies.
-- The six larger phase skills are 14–35% shorter: rare cases such as stacked pull requests, Plan amendments, `ci-fail` and `user-request` re-entries, and feedback filing moved to files under the skill's `references/`, read only when that case applies.
+- `fiji-deliver-change` is a third shorter: stacked pull requests, the Jira handoff comment guidance, and post-cleanup reverification moved to files under its `references/`, read only when that step runs.
+- `fiji-address-pr-review`, `fiji-draft-work-item`, and `fiji-reconcile-source` are 14–21% shorter: what to do after a user decision, Plan amendments, multiple work items per Jira issue, CI check contexts, and an approved source reconciliation moved to files under each skill's `references/`.
+- `fiji-implement-work-item` and `fiji-retrospective` are 22% and 35% shorter: `user-request` and `ci-fail` re-entries and feedback filing moved to files under each skill's `references/`.
+
+### Fixed
+
+- `fiji-deliver-change` names results as `outcome: success` with a transition (it said "return `ready`"), counts a CI run on a head that differs only in the work-item file when saying a test passes, and lets a `ci-unmet` criterion take precedence over a skipped measuring job.
+- `fiji-address-pr-review`: a blocked result writes neither a transition nor the escalation checkpoint. `fiji-reconcile-source`: a changed revision with no product difference commits, while an unchanged revision with a pending checkpoint only reports; the two cases overlapped.
+- `fiji-implement-work-item` now also observes every run already started on its final pushed head before reporting a failed CI run, as the other phases do. `fiji-finalize-work-item` blocks on any quality gate other than `pass` or `concerns`, including a missing one.
 
 ## [0.1.0] - 2026-10-02
 
