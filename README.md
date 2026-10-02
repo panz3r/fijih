@@ -44,7 +44,7 @@ cd /path/to/project
 apm install panz3r/fijih#v0.1.0
 ```
 
-APM deploys to the targets your `apm.yml` lists under `targets:`, or to the ones it detects in the project. Pass `--target <target>` to choose one, for example `claude`, `copilot`, or `agent-skills`.
+APM deploys to the targets your `apm.yml` lists under `targets:`, or to the ones it detects in the project. Pass `--target <target>` to choose one, for example `claude`, `copilot`, or `codex`. Pick a target that configures MCP servers: a skills-only target such as `agent-skills` deploys the skills but no MCP configuration, so you would set up the servers below in your runtime yourself.
 
 Frozen replay uses the consumer's committed `apm.lock.yaml`:
 
@@ -52,7 +52,7 @@ Frozen replay uses the consumer's committed `apm.lock.yaml`:
 apm install --frozen
 ```
 
-Installation deploys FIJIₕ's complete skill bundles and configures the official GitHub, Atlassian, and Figma MCP servers in each target's project-level MCP configuration. FIJIₕ ships no prompt or custom agent files: your agent runs the `fiji-orchestrate-development` skill and starts a subagent for each phase, so the runtime must support skills and subagents. FIJIₕ reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file.
+Installation deploys FIJIₕ's complete skill bundles and configures the official GitHub, Atlassian, and Figma MCP servers in each target's MCP configuration: the project-level file for most runtimes, or the user-level file for a runtime that has only one, such as Hermes. FIJIₕ ships no prompt or custom agent files: your agent runs the `fiji-orchestrate-development` skill and starts a subagent for each phase, so the runtime must support skills and subagents. FIJIₕ reads the consuming project's own `AGENTS.md` and applicable instructions for repository conventions instead of requiring a separate policy file.
 
 ### What a run needs
 
