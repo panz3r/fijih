@@ -454,12 +454,19 @@ grep -F 'A decision that approves and also asks for changes' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol has no rule for an approval that also asks for changes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'At `source-reconciliation` or `review-remediation`, row 7 already passes the whole decision' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol routes a mixed decision to a row 8 checkpoint it has no action for"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'For any phase re-invoked after a blocked result whose `risks` asked the user a question' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator does not pass the user's answer to a blocked phase"
 grep -F 'from an earlier blocked pass, apply that answer to the finding' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill cannot receive the answer to a clarification it asked"
+grep -F 'apply that answer to the finding through steps 1–6' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill applies a clarification answer to stale pull request state"
 grep -F 'refer to it by its local path, describe its shape, and use invented values in the work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill may copy personal data into the work item"
