@@ -496,9 +496,34 @@ grep -F 'this is a Plan amendment of the existing, approved work item' \
 grep -F 'the amendment already appended the tasks' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill re-adds the tasks a Plan amendment appended"
-grep -F 'would change an acceptance criterion or task, apply none of it' \
+grep -F 'would change an acceptance criterion or asks for work beyond fixing the open findings, apply none of it' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill applies a scope-changing answer within the review"
+grep -F 'after an answer to a blocked result'"'"'s question, the question, the branch tip, and the answer verbatim' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator drops the provenance of a re-entry after a blocked answer"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'After a Plan amendment, also: the Change Log'"'"'s latest `Scope change:` entry quotes the user'"'"'s words' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "Plan approval verification skips the amendment checks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'every criterion a `Scope change:` Change Log entry since then added or changed' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review skips the criteria a Plan amendment changed"
+grep -F 'drop the Validation Evidence line of each criterion it removed' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill keeps evidence for a removed criterion"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'its first commit writes both `Approved: plan-approval — <decision>` and the `Re-entry` entry' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill drops the approval of an amended plan"
+grep -F 'delete a removed criterion, keep every remaining criterion'"'"'s number, never reuse a number' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill keeps a removed criterion that needs evidence"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`jira-handoff`, or `review-remediation`: Re-enter Implementation' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing loses a request for more work at review-remediation"
 grep -F 'refer to it by its local path, describe its shape, and use invented values in the work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill may copy personal data into the work item"
