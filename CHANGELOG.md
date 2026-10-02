@@ -11,6 +11,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Changed
 
 - The orchestrator reads about 17% less on every run: rules needed only for scope changes, CI-verified criteria, and pre-0.1.0 work items moved to files it reads only when that case applies.
+- The six larger phase skills are 14–35% shorter: rare cases such as stacked pull requests, Plan amendments, `ci-fail` and `user-request` re-entries, and feedback filing moved to files under the skill's `references/`, read only when that case applies.
 
 ## [0.1.0] - 2026-10-02
 
