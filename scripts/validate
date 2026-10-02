@@ -450,6 +450,9 @@ grep -F 'where `<workflow-version>` is the work item' \
 grep -F 'where `<workflow-version>` is the work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill leaves the handoff marker version undefined"
+grep -F 'A decision that approves and also asks for changes' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol has no rule for an approval that also asks for changes"
 grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
