@@ -23,7 +23,7 @@ When the invocation carries a `plan-approval` request for changes or a checkpoin
 6. Include required happy, unhappy, integration, migration, design, and release work per the project's testing conventions. Every manual, live-app, or end-to-end check in Testing Strategy is also a task mapped to one or more criteria, so Implementation cannot finish without it; a check that only CI can run instead measures a `(verify: ci)` criterion (step 5) and is not a task.
 7. If the issue references a Figma URL, read its design context, screenshots, and metadata, and incorporate relevant requirements without copying unrelated design content.
 8. Answer, with read-only evidence, whether delivery depends on configuration outside this repository (see External Delivery Requirements), and record the answer in Operational Requirements.
-9. Record unresolved scope and open product decisions in the work item and under `risks`, taking product decisions only from the issue or the user.
+9. Record unresolved scope and open product decisions in the work item and under `risks`, taking product decisions only from the issue or the user. Before returning, check that every product decision you record agrees with the acceptance criteria, and resolve or ask about any conflict.
 10. Set `lifecycle.checkpoint: plan-approval` and `lifecycle.transition: plan-complete`, commit the draft work item, and return its path and commit SHA.
 
 Change only the work-item file and its commit, the work-item branch, and the Jira issue's assignee; source code belongs to `fiji-implement-work-item`. Leave Plan approval to the user at the `plan-approval` checkpoint. Keep commits local unless the invocation grants `may_push: true`.

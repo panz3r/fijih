@@ -8,7 +8,7 @@ description: Traces FIJIₕ acceptance criteria to implementation and tests, ass
 
 1. Read the approved work item, the branch diff against `artifacts.base_branch` (the default branch when `null`) and the implementation commits in that range, Validation Evidence (one line per acceptance criterion, holding its latest measurement), tests, and applicable instructions. When the latest `Re-entry` in the Change Log is `user-request`, scope the review to the commits since the previous `Reviewed head` plus every criterion the new tasks touch.
 2. Build an acceptance trace: each criterion maps to implementation evidence and verification evidence.
-3. Review changed behavior adversarially for correctness, boundary cases, regressions, security, performance, maintainability, and test quality.
+3. Review changed behavior adversarially for correctness, boundary cases, regressions, security, performance, maintainability, and test quality. Check the work item's recorded product decisions against its acceptance criteria: a decision that contradicts a criterion is a finding.
 4. Report only reproducible or directly evidenced findings, each with a file reference and severity `blocking` (must be fixed before delivery) or `minor` (acceptable as follow-up).
 5. Select exactly one gate:
    - `pass`: every criterion is evidenced and no finding remains. A `(verify: ci)` criterion recorded `pending-ci` is deferred to Automated review, not missing; `pending-ci` on an untagged criterion is missing.
