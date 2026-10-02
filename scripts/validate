@@ -155,7 +155,7 @@ for ref_file in "$SKILLS_ROOT"/*/references/*.md; do
   [ -f "$ref_file" ] || continue
   ref_skill_dir=$(dirname "$(dirname "$ref_file")")
   ref_name=$(basename "$ref_file")
-  grep -rlF "$ref_name" "$ref_skill_dir" --include='*.md' | grep -vxF "$ref_file" >/dev/null || \
+  grep -rlF --include='*.md' "$ref_name" "$ref_skill_dir" | grep -vxF "$ref_file" >/dev/null || \
     fiji_die "reference file is not named anywhere in its skill: $ref_file"
 done
 while IFS= read -r ref_path; do
