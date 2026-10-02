@@ -11,6 +11,11 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Changed
 
 - The orchestrator reads about 17% less on every run: rules needed only for scope changes, CI-verified criteria, and pre-0.1.0 work items moved to files it reads only when that case applies.
+- `fiji-deliver-change` is a third shorter: stacked pull requests, the Jira handoff comment guidance, and post-cleanup reverification moved to files under its `references/`, read only when that step runs.
+
+### Fixed
+
+- `fiji-deliver-change` names results as `outcome: success` with a transition (it said "return `ready`"), counts a CI run on a head that differs only in the work-item file when saying a test passes, and lets a `ci-unmet` criterion take precedence over a skipped measuring job.
 
 ## [0.1.0] - 2026-10-02
 

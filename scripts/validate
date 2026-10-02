@@ -155,7 +155,7 @@ for ref_file in "$SKILLS_ROOT"/*/references/*.md; do
   [ -f "$ref_file" ] || continue
   ref_skill_dir=$(dirname "$(dirname "$ref_file")")
   ref_name=$(basename "$ref_file")
-  grep -rlF "$ref_name" "$ref_skill_dir" --include='*.md' | grep -vxF "$ref_file" >/dev/null || \
+  grep -rlF --include='*.md' "$ref_name" "$ref_skill_dir" | grep -vxF "$ref_file" >/dev/null || \
     fiji_die "reference file is not named anywhere in its skill: $ref_file"
 done
 while IFS= read -r ref_path; do
@@ -175,14 +175,16 @@ VALIDATE_PHASE_RESULT="$CONTRACT_ROOT/scripts/validate-phase-result"
   fiji_die "validate-phase-result script is missing or not executable"
 
 [ -s "$CONTRACT_ROOT/references/scope-change.md" ] || fiji_die "orchestrator scope change reference is missing"
-grep -F '[scope-change.md](scope-change.md)' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "lifecycle does not list the scope change reference"
+grep -F -- '- [scope-change.md](scope-change.md): once Plan is approved, the user'"'"'s answer or decision changes an acceptance criterion, or an answer to a blocked result'"'"'s question changes tasks; or the work item holds a pending Plan amendment.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not list the scope change reference with its trigger"
 [ -s "$CONTRACT_ROOT/references/ci-evidence.md" ] || fiji_die "orchestrator CI evidence reference is missing"
-grep -F '[ci-evidence.md](ci-evidence.md)' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "lifecycle does not list the CI evidence reference"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not list the CI evidence reference with its trigger"
 [ -s "$CONTRACT_ROOT/references/legacy-work-items.md" ] || fiji_die "orchestrator legacy work item reference is missing"
-grep -F '[legacy-work-items.md](legacy-work-items.md)' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "lifecycle does not list the legacy work item reference"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [legacy-work-items.md](legacy-work-items.md): the work item has no `lifecycle.transition`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not list the legacy work item reference with its trigger"
 grep -F 'evidence.tool_availability' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle reference lacks capability preflight evidence"
@@ -260,6 +262,8 @@ grep -F '## Jira Mutations by Phase' \
 grep -F 'so the pull request title and the release note always match' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill does not keep the pull request title and change intent in sync"
+grep -F 'Read the on-demand references lifecycle.md lists only when their case applies' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator does not load its on-demand references"
 grep -F 'fiji-retrospective/SKILL.md' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator does not offer the retrospective wrap-up"
 grep -F 'Redact every draft before showing it' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
