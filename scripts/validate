@@ -266,6 +266,11 @@ grep -F 'Read the on-demand references lifecycle.md lists only when their case a
   fiji_die "orchestrator does not load its on-demand references"
 grep -F 'fiji-retrospective/SKILL.md' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator does not offer the retrospective wrap-up"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'any other value (`fail`, `pending`, or missing) blocks' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize skill continues past a missing or unknown quality gate"
+grep -F 'Before returning a failed run as a risk, observe every run already started on your final pushed head' "$SKILLS_ROOT/fiji-implement-work-item/references/ci-fail.md" >/dev/null || \
+  fiji_die "implement skill reports a failed CI run before runs on its final head complete"
 grep -F 'Redact every draft before showing it' "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill lacks the feedback redaction rule"
 grep -F 'check each remaining specific term against the FIJIₕ bundle' "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
