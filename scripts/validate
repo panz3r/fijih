@@ -311,7 +311,7 @@ grep -F 'write no `lifecycle.transition`, list unpushed commits under `evidence.
   fiji_die "deliver skill has no rule for a skipped measuring job"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'or any `(verify: ci)` criterion is still `pending-ci`' \
-  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
   fiji_die "Copilot pass does not re-measure pending-ci criteria"
 grep -F 'only in the work-item file measured it' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
@@ -328,10 +328,10 @@ grep -F 'or as soon as any is `ci-unmet` (the others stay `pending-ci`)' \
   fiji_die "Delivery withholds its ci-unmet commit while another criterion is pending"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Any `ci-unmet` criterion takes precedence: return the `ci-unmet` result even when another criterion' \
-  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
   fiji_die "Copilot pass blocks on a skipped job when a criterion already failed"
 grep -F 'When a criterion'"'"'s measuring job is skipped or not triggered for your final head' \
-  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
   fiji_die "Copilot pass has no rule for a skipped measuring job"
 grep -F 'and that it runs on pull requests for this branch' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
@@ -496,10 +496,10 @@ grep -F 'For any phase re-invoked after a blocked result whose `risks` asked the
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator does not pass the user's answer to a blocked phase"
 grep -F 'from an earlier blocked pass, apply that answer to the finding' \
-  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
   fiji_die "address skill cannot receive the answer to a clarification it asked"
 grep -F 'apply that answer to the finding through steps 1–6' \
-  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
   fiji_die "address skill applies a clarification answer to stale pull request state"
 grep -F 'is a scope change, wherever it arrives' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
@@ -521,7 +521,7 @@ grep -F 'the amendment already appended the tasks' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill re-adds the tasks a Plan amendment appended"
 grep -F 'would change an acceptance criterion or asks for work beyond fixing the open findings, apply none of it' \
-  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
   fiji_die "address skill applies a scope-changing answer within the review"
 grep -F 'after an answer to a blocked result'"'"'s question, the question, the branch tip, and the answer verbatim' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
@@ -542,7 +542,7 @@ grep -F 'its first commit writes both `Approved: plan-approval — <decision>` a
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill drops the approval of an amended plan"
 grep -F 'delete a removed criterion, keep every remaining criterion'"'"'s number, never reuse a number' \
-  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
   fiji_die "draft skill keeps a removed criterion that needs evidence"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F '`jira-handoff`, or `review-remediation`: Re-enter Implementation' \
@@ -587,11 +587,11 @@ grep -F 'leave `lifecycle.phase` unchanged' \
   fiji_die "reconcile skill resets the phase of a suspended Plan amendment"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Keep `lifecycle.status`, `lifecycle.phase`, and `lifecycle.attempt` as they are' \
-  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
   fiji_die "draft skill resets the lifecycle of an amended work item"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Add the Change Log entry `Scope change: <the user'"'"'s words> — <the question or checkpoint> at <branch tip>`' \
-  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
   fiji_die "draft skill drops the provenance of a scope change"
 grep -F 'refer to it by its local path, describe its shape, and use invented values in the work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
