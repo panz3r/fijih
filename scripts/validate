@@ -529,6 +529,13 @@ grep -F 'When the invocation follows the approved `plan-approval` checkpoint wit
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill cannot tell an amended plan's re-entry from other rework"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a resumed run finds that the latest `Re-entry` is a `user-request` whose reference names `plan-approval`' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill re-adds an amendment's tasks after an interrupted re-entry"
+grep -F 'apply the answer to the tasks it affects instead: append, rewrite, or remove each one' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill cannot replace a task an answer supersedes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'A pending Plan amendment, a `Scope change:` Change Log entry with no later `Approved: plan-approval` entry, counts as `plan`' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill cannot resume a pending Plan amendment after source drift"
