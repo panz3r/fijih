@@ -536,6 +536,20 @@ grep -F 'apply the answer to the tasks it affects instead: append, rewrite, or r
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill cannot replace a task an answer supersedes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`plan-approval` → Implementation (with reason `user-request` after a Plan amendment)' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing runs an approved Plan amendment as ordinary Implementation"
+grep -F 'that adds or changes tasks but no criterion re-enters Implementation with reason' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle has no route for an answer that changes only tasks"
+grep -F 'or the user'"'"'s answer to this phase'"'"'s own blocked question that changes tasks, and no re-entry reason) is not a re-entry' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill counts its own answered question as a re-entry"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'since the previous `Reviewed head` (the whole branch diff when there is none)' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review has no baseline for rework before its first review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'A pending Plan amendment, a `Scope change:` Change Log entry with no later `Approved: plan-approval` entry, counts as `plan`' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill cannot resume a pending Plan amendment after source drift"
