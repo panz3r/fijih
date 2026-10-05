@@ -520,6 +520,12 @@ grep -F 'A pending `plan-approval` with a later `lifecycle.phase` is a Plan amen
 grep -F 'A decision that changes an acceptance criterion, even one that approves, is a scope change and goes to row 8' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume lets an approval that changes a criterion skip the Plan amendment"
+grep -F 'At a checkpoint, route it per Checkpoint Approval in [resume.md](resume.md); otherwise per [scope-change.md](scope-change.md), not to the phase that asked.' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not route a scope change at a checkpoint through Checkpoint Approval"
+if grep -F "to the checkpoint's usual action" "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null; then
+  fiji_die "lifecycle forbids the checkpoint exceptions that resume.md grants"
+fi
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'so is a pending `source-reconciliation` while the Change Log'"'"'s latest `Scope change:` entry has no later `Approved: plan-approval` entry' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
@@ -646,9 +652,21 @@ grep -F 'sets `lifecycle.checkpoint: null` (`plan-approval` instead when the sus
   "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
   fiji_die "reconcile skill does not restore plan-approval for a suspended Plan amendment"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'an approved adoption commits as step 2 of `after-approval.md` says' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill does not send an approved adoption to its after-approval rules"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'FIJIₕ'"'"'s servers are those the lock'"'"'s `mcp_config_provenance` maps to the FIJIₕ package'"'"'s lock `name`' \
   "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
   fiji_die "diagnostic skill does not attribute MCP servers to FIJIₕ through the lock provenance"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'when the lock has no `mcp_config_provenance`, the result is `unknown`' \
+  "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
+  fiji_die "diagnostic skill guesses MCP ownership when the lock records no provenance"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Each FIJIₕ server appears in the file of every runtime `mcp_target_servers` lists it under' \
+  "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
+  fiji_die "diagnostic skill checks MCP servers against the wrong runtimes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'number new ones after the highest number the work item has ever used, read from its git history (`git log -p -- <work-item path>`)' \
   "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
