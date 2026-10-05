@@ -765,6 +765,24 @@ grep -F 'An Operational Requirements entry with `evidence: unverified` is residu
 grep -F 'a validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions require has not passed' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review fails the gate on an unnamed validation"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'append one task per `blocking` Quality Gate finding and per criterion or required validation the gate records as unmet' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill leaves quality-fail findings out of its tasks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'append one task per `ci-unmet` criterion referencing the `Re-entry` entry' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill leaves ci-unmet criteria out of its tasks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`minor` findings are optional follow-ups' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill makes minor quality findings mandatory"
+grep -F 'for a checkpoint-verification repair, which carries contradicted evidence instead of a request, that evidence verbatim' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill quotes a request a checkpoint-verification repair does not carry"
+grep -F 'When none matches, or the transition call fails, leave the status unchanged' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill has no fallback for a missing Jira work-started transition"
 grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported check as a task discrepancy"
