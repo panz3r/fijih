@@ -17,6 +17,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- Ready-for-review verification no longer requires a change-intent summary from a project that has no change-intent convention.
 - `fiji-quality-review` records residual risks in the Quality Gate section, so Finalize still has them after a resume with lost context.
 - `fiji-draft-work-item` updates Operational Requirements when a Plan repair changes whether delivery depends on configuration outside the repository.
 - `fiji-draft-work-item` defines what a checkpoint-verification repair fixes, gates a repair's CI-only criteria like a new plan, blocks on a dirty worktree or a branch checked out elsewhere, reuses the branch of an earlier blocked run, and notes an unread Figma design as a risk.

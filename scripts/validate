@@ -244,6 +244,9 @@ grep -F 'state that the original result'"'"'s risks are not available' \
 grep -F 'the result'"'"'s `changed_files`, and the files its `commits` change, stay within the work-item sections and systems the phase owns' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "checkpoint verification checks scope it cannot observe"
+grep -F 'unless the Change Log records "no change intent required", matches the change-intent summary' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "ready-for-review verification requires a change intent the project does not use"
 grep -F 'why no work-started transition was made' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "implementation approval rejects a recorded missing or failed work-started transition"
