@@ -50,6 +50,8 @@ EOF
 [ "$(release next-minor 0.8.0)" = "0.9.0" ] || fail "next-minor 0.8.0 is not 0.9.0"
 [ "$(release next-minor 1.12.3)" = "1.13.0" ] || fail "next-minor 1.12.3 is not 1.13.0"
 expect_failure "next-minor accepted a non-version" next-minor 1.2
+expect_failure "next-minor accepted a leading zero" next-minor 1.02.0
+expect_failure "prepare accepted a leading zero" prepare 0.09.0 2026-10-06
 
 expect_failure "prepare accepted a non-version" prepare v0.9.0
 expect_failure "prepare accepted a bad date" prepare 0.9.0 06-10-2026

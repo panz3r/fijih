@@ -61,7 +61,7 @@ jobs:
         run: |
           version=${INPUT_VERSION#v}
           [ -n "$version" ] || version=$(bash scripts/release bump)
-          printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || {
+          printf '%s\n' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' || {
             echo "::error::version must look like 1.2.3, got: $version"
             exit 1
           }
