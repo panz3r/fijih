@@ -559,6 +559,16 @@ grep -F 'In Review remediation, when the work item holds a `Jira handoff draft`,
 grep -F 'would change an acceptance criterion or asks for work beyond fixing the open findings, apply none of it' \
   "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
   fiji_die "address skill applies a scope-changing answer within the review"
+grep -F 'Check this first, before any commit: when that answer' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
+  fiji_die "address skill commits a review decision before checking it for a scope change"
+grep -F 'apply none of it and make no commit' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
+  fiji_die "address skill commits before blocking on a scope change"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'read `{project-root}/.agents/skills/fiji-address-pr-review/references/after-a-decision.md` before step 1 and before any commit' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill reads its decision rules after its first commit"
 grep -F 'after an answer to a blocked result'"'"'s question, the question, the branch tip, and the answer verbatim' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator drops the provenance of a re-entry after a blocked answer"
