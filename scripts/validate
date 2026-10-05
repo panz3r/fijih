@@ -150,6 +150,21 @@ for skill_dir in "$SKILLS_ROOT"/*/; do
 done
 [ "$entries" -gt 0 ] || fiji_die "no skills found under $SKILLS_ROOT"
 
+# Every reference file is named elsewhere in its skill, and every reference path a skill names exists.
+for ref_file in "$SKILLS_ROOT"/*/references/*.md; do
+  [ -f "$ref_file" ] || continue
+  ref_skill_dir=$(dirname "$(dirname "$ref_file")")
+  ref_name=$(basename "$ref_file")
+  grep -rlF --include='*.md' "$ref_name" "$ref_skill_dir" | grep -vxF "$ref_file" >/dev/null || \
+    fiji_die "reference file is not named anywhere in its skill: $ref_file"
+done
+while IFS= read -r ref_path; do
+  [ -f "$SKILLS_ROOT/${ref_path#.agents/skills/}" ] || \
+    fiji_die "skill names a missing reference file: $ref_path"
+done <<EOF_REFS
+$(grep -rhoE '\.agents/skills/fiji-[a-z-]+/references/[a-z0-9-]+\.md' "$SKILLS_ROOT" | sort -u)
+EOF_REFS
+
 grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver-change skill lacks Jira Mutation Allowlist"
 
@@ -351,7 +366,7 @@ grep -F 'approval rule from `AGENTS.md`/instructions is met by approvals the pul
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill ignores the project approval rule"
 grep -F 'Read each check'"'"'s current state once and continue' \
-  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification waits for CI"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the completed run created last (highest `run_number`) decides' \
@@ -426,7 +441,7 @@ grep -F 'the completed run created last (highest `run_number`) decides' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "fiji-address-pr-review lets a superseded CI failure decide"
 grep -F 'report an earlier failed run of that workflow with it instead of treating it as a discrepancy' \
-  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup blocks on a failure a run in progress may supersede"
 grep -F 'and on any later completed run of its workflow that counts for the tip' \
   "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
