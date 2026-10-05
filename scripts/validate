@@ -622,6 +622,9 @@ grep -F 'Keep `lifecycle.status`, `lifecycle.phase`, and `lifecycle.attempt` as 
 grep -F 'Add the Change Log entry `Scope change: <the user'"'"'s words> — <the question or checkpoint> at <branch tip>`' \
   "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
   fiji_die "draft skill drops the provenance of a scope change"
+grep -F "Check out \`artifacts.branch\`. Before editing any file, confirm step 3's blocking decisions" \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "draft skill edits an amendment before confirming its blocking decisions"
 grep -F 'refer to it by its local path, describe its shape, and use invented values in the work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill may copy personal data into the work item"
