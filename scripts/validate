@@ -606,6 +606,10 @@ grep -F 'apply the answer to the tasks it affects instead: append, rewrite, or r
   "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill cannot replace a task an answer supersedes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or otherwise the latest Change Log `Re-entry` reason, is `user-request`, read `{project-root}/.agents/skills/fiji-implement-work-item/references/user-request.md` before your first work-item commit (on a resumed run, before working any task)' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill skips its user-request rules on a resumed run"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F '`plan-approval` → Implementation (with reason `user-request` after a Plan amendment)' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing runs an approved Plan amendment as ordinary Implementation"
