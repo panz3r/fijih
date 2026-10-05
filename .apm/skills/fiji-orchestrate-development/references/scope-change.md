@@ -4,8 +4,7 @@ Read this once Plan is approved and the user's answer or decision changes an acc
 
 ## Classifying the Answer or Decision
 
-- A change to an acceptance criterion (adds one, removes one, or changes what one requires) is a scope change, whether it arrives as the answer to a blocked result's question, as a request for more work, or with an approval. At a checkpoint it goes to Resume Routing's row 8, except at `plan-approval` (a targeted repair already applies it) and `source-reconciliation` (which adopts only the differences the user approves).
-- An answer to a blocked result's question that adds or changes tasks but no criterion re-enters Implementation with reason `user-request`, unless the phase that asked is Plan, which applies it itself, or Implementation, which applies it as a targeted repair without a re-entry. The re-entry's reference is the question, the branch tip, and the answer.
+A scope change is defined in Transition Rules in [lifecycle.md](lifecycle.md) and, at a checkpoint, routed per Checkpoint Approval in [resume.md](resume.md); elsewhere it gets a [Plan Amendment](#plan-amendment). Beyond that, an answer to a blocked result's question that adds or changes tasks but no criterion re-enters Implementation with reason `user-request`, unless the phase that asked is Plan, which applies it itself, or Implementation, which applies it as a targeted repair without a re-entry. The re-entry's reference is the one the Attempt Counter in [lifecycle.md](lifecycle.md) gives for an answer to a blocked result's question.
 
 ## Plan Amendment
 
@@ -13,7 +12,7 @@ Read this once Plan is approved and the user's answer or decision changes an acc
 2. Present `plan-approval`, verifying first. A request for more work there is a targeted repair of the amendment.
 3. Once it is approved, Implementation re-enters with reason `user-request`, recording both the approval and the re-entry, and the lifecycle runs forward as User-requested rework does ([lifecycle.md](lifecycle.md)).
 
-The amendment stays pending until a later `Approved: plan-approval` entry follows its `Scope change:` entry in the Change Log. Meanwhile source drift suspends it like Plan (Resume Routing row 4), and `fiji-reconcile-source` restores `plan-approval` afterwards.
+Step 6 of the Resume Protocol in [resume.md](resume.md) defines when the amendment is pending. Meanwhile source drift suspends it like Plan (Resume Routing row 4), and `fiji-reconcile-source` restores `plan-approval` afterwards.
 
 ## Verifying an Amended Plan
 

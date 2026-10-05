@@ -17,6 +17,22 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- `fiji-address-pr-review` waits for a Copilot re-review that an earlier, timed-out pass left pending, instead of moving on without it.
+- `fiji-finalize-work-item` reads a manual check's passing result from the task's Implementation Record entry, where Implementation records it.
+- Ready-for-review verification no longer requires a change-intent summary from a project that has no change-intent convention.
+- `fiji-quality-review` records residual risks in the Quality Gate section, so Finalize still has them after a resume with lost context.
+- `fiji-draft-work-item` updates Operational Requirements when a Plan repair changes whether delivery depends on configuration outside the repository.
+- `fiji-draft-work-item` defines what a checkpoint-verification repair fixes, gates a repair's CI-only criteria like a new plan, blocks on a dirty worktree or a branch checked out elsewhere, reuses the branch of an earlier blocked run, and notes an unread Figma design as a risk.
+- `fiji-deliver-change` lists exactly what it writes, creates no change-intent file when the project has no such convention, and decides Delivery's CI outcome from one first-match table.
+- `fiji-address-pr-review` asks before widening scope for a valid finding whose fix would change an acceptance criterion, commits a `ci-unmet` result's work-item write before returning, and blocks instead of waiting forever when a requested Copilot re-review does not arrive.
+- `fiji-implement-work-item` turns `quality-fail` and `ci-fail` re-entry work into tasks, so a resumed run cannot finish with blocking findings or unmet CI criteria open (minor findings stay optional), and records a missing or failed Jira work-started transition as a risk.
+- `fiji-reconcile-source` defines editorial, additive, scope-removing, and conflicting differences, so a Jira change to what a criterion requires always reaches you; after you approve a reconciliation, a risk you have not seen escalates again instead of being marked accepted.
+- `fiji-orchestrate-development` verifies a checkpoint only against what it can observe, checks a resumed checkpoint against the work item's recorded state when no phase result survives, blocks `git log`/`git show --output` from writing files, and accepts an Implementation result that explains why no Jira work-started transition was made.
+- `fiji-quality-review` names where a failing validation comes from (the work item's Testing Strategy or the project's instructions), records an `unverified` Operational Requirements entry as `concerns` instead of `fail`, and keeps a suspected issue it cannot reproduce as a residual risk.
+- `fiji-retrospective` started in a new session finds the run to review, including one whose work item cleanup deleted, and asks the user to check for duplicates when it cannot search FIJIₕ issues.
+- `fiji-help` reports a run stuck on a missing tool or push access, limits itself to the orchestrator's read-only commands, and reports a work item that cleanup did not remove as one the orchestrator will restore, not as a fresh start.
+- `fiji-diagnostic` reports MCP ownership per runtime and, when it cannot find a runtime's configuration file, checks the runtime's documented default (evidence `inferred`) or reports `unknown`, instead of guessing a file and recommending a reinstall.
+- `fiji-diagnostic` tells FIJIₕ's MCP servers apart from other packages' by the lock's `mcp_config_provenance` (including a server shared with another package) instead of a list of server names, and reports MCP ownership as `unknown` for a lock without it.
 - `fiji-deliver-change` names results as `outcome: success` with a transition (it said "return `ready`"), counts a CI run on a head that differs only in the work-item file when saying a test passes, and lets a `ci-unmet` criterion take precedence over a skipped measuring job.
 - `fiji-address-pr-review`: a blocked result writes neither a transition nor the escalation checkpoint. `fiji-reconcile-source`: a changed revision with no product difference commits, while an unchanged revision with a pending checkpoint only reports; the two cases overlapped.
 - `fiji-implement-work-item` now also observes every run already started on its final pushed head before reporting a failed CI run, as the other phases do. `fiji-finalize-work-item` blocks on any quality gate other than `pass` or `concerns`, including a missing one.

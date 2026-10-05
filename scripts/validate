@@ -222,9 +222,47 @@ grep -F 'the first row whose observed state matches decides the action' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks first-match routing precedence"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F '`git branch --list` (without `--output`)' \
+grep -F '`git branch --list`, none with `--output` or any other option that writes a file' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator lacks its read-only terminal allowlist"
+grep -F 'Offer the optional wrap-up only when the run has ended' \
+  "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator offers the wrap-up while the run is still open"
+grep -F 'except that a malformed result gets one format-only re-emit first' \
+  "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator blocks a malformed result without its format-only re-emit"
+grep -F 'route to post-cleanup reverification and leave the work item deleted' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol restores a work item that cleanup deleted"
+grep -F 'When no phase result from this session backs a pending checkpoint, the claims are the work item'"'"'s recorded state' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "checkpoint verification has no claims after lost context"
+grep -F 'state that the original result'"'"'s risks are not available' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "a resumed checkpoint hides that the original risks are lost"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the result'"'"'s `changed_files`, and the files its `commits` change, stay within the work-item sections and systems the phase owns' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "checkpoint verification checks scope it cannot observe"
+grep -F 'unless the Change Log records "no change intent required", matches the change-intent summary' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "ready-for-review verification requires a change intent the project does not use"
+grep -F 'why no work-started transition was made' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "implementation approval rejects a recorded missing or failed work-started transition"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or `checkpoint: source-reconciliation` again when it finds a new risk' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "result transitions clear the checkpoint for a new reconciliation risk"
+grep -F '## Definitions' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle lacks the routing definitions"
+for file in lifecycle.md ci-evidence.md; do
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  if grep -E '`(PASS|FAIL|CONCERNS)`' "$CONTRACT_ROOT/references/$file" >/dev/null; then
+    fiji_die "orchestrator reference writes a gate value in uppercase: $file"
+  fi
+done
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'When `lifecycle.transition` is missing' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
@@ -517,6 +555,19 @@ grep -F 'is a scope change, wherever it arrives' \
 grep -F 'A pending `plan-approval` with a later `lifecycle.phase` is a Plan amendment' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume treats a Plan amendment as contradictory state"
+grep -F 'A decision that changes an acceptance criterion, even one that approves, is a scope change and goes to row 8' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume lets an approval that changes a criterion skip the Plan amendment"
+grep -F 'At a checkpoint, route it per Checkpoint Approval in [resume.md](resume.md); otherwise per [scope-change.md](scope-change.md), not to the phase that asked.' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not route a scope change at a checkpoint through Checkpoint Approval"
+if grep -F "to the checkpoint's usual action" "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null; then
+  fiji_die "lifecycle forbids the checkpoint exceptions that resume.md grants"
+fi
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'so is a pending `source-reconciliation` while the Change Log'"'"'s latest `Scope change:` entry has no later `Approved: plan-approval` entry' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume has no observable test for a source reconciliation that suspended a Plan amendment"
 grep -F 'A scope change: Plan amendment ([scope-change.md](scope-change.md))' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing does not send a scope change to a Plan amendment"
@@ -552,6 +603,16 @@ grep -F 'In Review remediation, when the work item holds a `Jira handoff draft`,
 grep -F 'would change an acceptance criterion or asks for work beyond fixing the open findings, apply none of it' \
   "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
   fiji_die "address skill applies a scope-changing answer within the review"
+grep -F 'Check this first, before any commit: when that answer' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
+  fiji_die "address skill commits a review decision before checking it for a scope change"
+grep -F 'apply none of it and make no commit' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
+  fiji_die "address skill commits before blocking on a scope change"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'read `{project-root}/.agents/skills/fiji-address-pr-review/references/after-a-decision.md` before step 1 and before any commit' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill reads its decision rules after its first commit"
 grep -F 'after an answer to a blocked result'"'"'s question, the question, the branch tip, and the answer verbatim' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator drops the provenance of a re-entry after a blocked answer"
@@ -589,6 +650,16 @@ grep -F 'apply the answer to the tasks it affects instead: append, rewrite, or r
   "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill cannot replace a task an answer supersedes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or otherwise the latest Change Log `Re-entry` reason, is `user-request`, read `{project-root}/.agents/skills/fiji-implement-work-item/references/user-request.md` before your first work-item commit (on a resumed run, before working any task)' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill skips its user-request rules on a resumed run"
+grep -F 'On a resumed run where tasks referencing that entry already exist, work their unchecked ones instead of appending them again.' \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
+  fiji_die "implement skill re-appends a user request's tasks after an interrupted re-entry"
+grep -F 'work their unchecked ones instead of applying the answer again.' \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
+  fiji_die "implement skill re-applies an answer after an interrupted re-entry"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F '`plan-approval` → Implementation (with reason `user-request` after a Plan amendment)' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing runs an approved Plan amendment as ordinary Implementation"
@@ -615,6 +686,205 @@ grep -F 'leave `lifecycle.phase` unchanged' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill resets the phase of a suspended Plan amendment"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'sets `lifecycle.checkpoint: null` (`plan-approval` instead when the suspended phase is `plan`' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill does not restore plan-approval for a suspended Plan amendment"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'an approved adoption commits as step 2 of `after-approval.md` says' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill does not send an approved adoption to its after-approval rules"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'list each under `evidence.accepted_risks`; its existing entry stays its only Change Log record' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill drops or re-records the accepted risks of an approved adoption"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Return `risks: []` only when no new risk appeared, so an approved adoption does not escalate again for risks the user already accepted.' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill escalates an approved adoption again for accepted risks"
+grep -F 'additive: adds a requirement while every existing criterion, task, and recorded execution decision stays valid as written.' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill may adopt a changed requirement as additive"
+grep -F 'conflicting: changes what an existing criterion, task, or recorded execution decision requires.' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill does not define a conflicting difference"
+grep -F 'A difference that fits none of these, or more than one, is conflicting.' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill adopts an unclassifiable difference without asking"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'follow `{project-root}/.agents/skills/fiji-reconcile-source/references/after-approval.md` for steps 3–7. Otherwise treat the invocation as carrying no approval' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill applies its approval check after classifying differences"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'The accepted risks are the `Reconciliation risk:` Change Log entries recorded since the latest `Approved: source-reconciliation` entry before this commit' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill can accept a risk the user never saw"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A risk you would return that is not an accepted one is new and escalates again: the same commit adds it after the `Approved:` entry as `Reconciliation risk: <risk>` and keeps `lifecycle.checkpoint: source-reconciliation`' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill accepts a new risk found during an approved adoption"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'FIJIₕ'"'"'s servers are those the lock'"'"'s `mcp_config_provenance` maps to the FIJIₕ package'"'"'s lock `name`, or to a list that contains it' \
+  "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
+  fiji_die "diagnostic skill does not attribute MCP servers to FIJIₕ through the lock provenance"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'when the lock has no `mcp_config_provenance`, the result is `unknown`' \
+  "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
+  fiji_die "diagnostic skill guesses MCP ownership when the lock records no provenance"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Each FIJIₕ server appears in the file of every runtime `mcp_target_servers` lists it under' \
+  "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
+  fiji_die "diagnostic skill checks MCP servers against the wrong runtimes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and mark that runtime'"'"'s evidence `inferred`; when no default is documented, that runtime'"'"'s status is `unknown`' \
+  "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
+  fiji_die "diagnostic skill reports an evidence class as an MCP status"
+grep -F 'missing prerequisites (a tool or push access that Capability Preflight in lifecycle.md requires)' \
+  "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "help skill leaves missing prerequisites undefined"
+grep -F 'for terminal commands, use only those that the role statement of' \
+  "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "help skill has no terminal command allowlist"
+grep -F 'check branch history for a committed copy of the named item (resume.md step 5)' \
+  "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "help skill reports an unexpectedly missing work item as a fresh start"
+grep -F 'file only the ones the user approves, exactly as approved' \
+  "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
+  fiji_die "retrospective skill files feedback without the user's approval"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and APM-managed files (`.agents/skills/`, `apm.yml`, `apm.lock.yaml`) stay as they are' \
+  "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill may edit the work item, pull request, Jira issue, or APM-managed files"
+grep -F 'Draft, redact, deduplicate, and file the issues per' \
+  "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill does not load its feedback-issues reference"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'including work-item files deleted by cleanup (`git log --all --name-status -- _plans/fiji-work-items/` lists them)' \
+  "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill cannot find a cleaned-up run in a new session"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'An Operational Requirements entry with `evidence: unverified` is residual risk, not an unmet validation: on its own it makes the gate `concerns`' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review fails the gate on an unverified Operational Requirements entry"
+grep -F 'a validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions require has not passed' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review fails the gate on an unnamed validation"
+grep -F 'In the Quality Gate section, record the gate, the acceptance trace, the findings, the residual risks' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review does not record residual risks in the Quality Gate section"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Record a suspected issue you cannot reproduce or evidence as residual risk under `risks`, naming what would confirm it' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review drops a suspected issue it cannot reproduce"
+grep -F 'its commits since the base touch only this item'"'"'s work-item file (an earlier blocked run of this item), check it out instead' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill cannot resume on the branch of an earlier blocked run"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'append one task per `blocking` Quality Gate finding and per criterion or required validation the gate records as unmet' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill leaves quality-fail findings out of its tasks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'append one task per `ci-unmet` criterion referencing the `Re-entry` entry' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill leaves ci-unmet criteria out of its tasks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`minor` findings are optional follow-ups' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill makes minor quality findings mandatory"
+grep -F 'for a checkpoint-verification repair, which carries contradicted evidence instead of a request, that evidence verbatim' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill quotes a request a checkpoint-verification repair does not carry"
+grep -F 'When none matches, or the transition call fails, leave the status unchanged' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill has no fallback for a missing Jira work-started transition"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'needs work outside the work item'"'"'s scope is `clarification-required`: ask whether to widen scope' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill resolves a valid out-of-scope finding without asking"
+grep -F '## CI Run Evidence' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill lacks its CI Run Evidence rules"
+grep -F 'The CI Run Evidence rules in SKILL.md apply' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
+  fiji_die "Copilot pass CI criteria do not apply the run-counting rules"
+grep -F 'Return the result it names after steps 5 and 6' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill returns a CI-criteria result before committing its work-item write"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'when the requested re-review does not arrive (the pull request shows no Copilot review submitted after that request when you stop waiting), return `outcome: blocked` naming the pending request under `risks`' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill waits for Copilot's re-review with no stop condition"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or the latest Copilot `review_requested` event on the pull request timeline has no Copilot review submitted after it' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill skips a Copilot re-review an earlier pass left pending"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Blocked results leave `lifecycle.transition` as found.' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill lets a blocked result write its transition"
+grep -F 'When the project'"'"'s instructions name no change-intent convention, create none' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill has no rule for a project without a change-intent convention"
+grep -F 'and in Stacked Pull Requests only, the fast-forward of the local new-base branch' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill scope list omits the stacked base fast-forward"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '| Any criterion `ci-unmet` (takes precedence) |' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery lets a skipped job outrank a ci-unmet criterion"
+grep -F 'or a checkpoint-verification repair with the contradicted evidence, this is a targeted repair of this item' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill leaves a checkpoint-verification repair undefined"
+grep -F "Before editing, apply step 3's blocking-decision check to each criterion the repair adds or changes that only CI can measure" \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill repairs a plan without gating its CI-only criteria"
+grep -F 'when the repair alters whether delivery depends on configuration outside this repository, also apply step 8 and update Operational Requirements' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill repairs a plan without updating its Operational Requirements"
+grep -F 'Before any write, confirm the worktree is clean' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill writes into a dirty worktree"
+grep -F 'A block after step 4 first discards the uncommitted work-item file' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill can leave a half-finished draft to be presented for approval"
+grep -F "A CI-only criterion first identified here goes back through step 3's check" \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill writes a CI-only criterion its step 3 never gated"
+grep -F 'list the URL in Product Context as unread and add a risk naming the design decisions that depend on it' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill has no fallback when Figma is unavailable"
+grep -F "the skill's entry rule (the first paragraph of its Procedure)" \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "Plan amendment skips the draft skill's entry rule"
+for skill in fiji-draft-work-item fiji-reconcile-source fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change; do
+  if grep -F 'Blocked results never write' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null; then
+    fiji_die "phase skill states the blocked-transition rule only as a prohibition: $skill"
+  fi
+done
+grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task'"'"'s Implementation Record entry' \
+  "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize skill lists a user-reported check as a task discrepancy"
+grep -F 'from the Quality Gate section'"'"'s findings and residual risks' \
+  "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize skill loses the residual risks quality review recorded"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'number new ones after the highest number the work item has ever used, read from its git history (`git log -p -- <work-item path>`)' \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "draft skill can reuse a removed criterion's number in an amendment"
+grep -F 'apply steps 6 and 8 of the skill to the changed criteria and update Testing Strategy and Operational Requirements' \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "draft skill amends a plan without its testing and delivery steps"
+grep -F 'when several match, or none is named and several are active, list them grouped by' \
+  "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "help skill picks a work item when none is named and several are active"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'a lock that disagrees with `apm.yml` on FIJIₕ, goes to `/fiji-diagnostic`' \
+  "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "help skill sends any dependency's lock mismatch to /fiji-diagnostic"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the orchestrator presents the `local-qa-review` checkpoint after it, so return as soon as the result validates' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review skill does not say when to return before the Local QA review checkpoint"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Keep `lifecycle.status`, `lifecycle.phase`, and `lifecycle.attempt` as they are' \
   "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
   fiji_die "draft skill resets the lifecycle of an amended work item"
@@ -622,6 +892,9 @@ grep -F 'Keep `lifecycle.status`, `lifecycle.phase`, and `lifecycle.attempt` as 
 grep -F 'Add the Change Log entry `Scope change: <the user'"'"'s words> — <the question or checkpoint> at <branch tip>`' \
   "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
   fiji_die "draft skill drops the provenance of a scope change"
+grep -F "Check out \`artifacts.branch\`. Before editing any file, confirm step 3's blocking decisions" \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "draft skill edits an amendment before confirming its blocking decisions"
 grep -F 'refer to it by its local path, describe its shape, and use invented values in the work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill may copy personal data into the work item"
@@ -635,6 +908,7 @@ grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
 for skill in \
+  fiji-draft-work-item \
   fiji-reconcile-source \
   fiji-implement-work-item \
   fiji-quality-review \

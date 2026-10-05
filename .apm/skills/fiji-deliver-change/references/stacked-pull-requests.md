@@ -6,4 +6,4 @@ Follow this when `artifacts.base_branch` names a sibling work item's branch and 
 2. If this work item already has a pull request, read its base. GitHub normally retargets it when the merged base branch is deleted; if it did not, change the pull request's base to the new base. Changing the base is allowed only here.
 3. In one work-item commit, set `artifacts.base_branch` to that new base (`null` for the default branch) and record the retarget in the Change Log; report it under `artifacts.commits`.
 
-Report the result under the work item's current `lifecycle.phase` with transition `base-retargeted`, and leave `lifecycle.transition` unchanged. This step pushes nothing and lists its commit under `evidence.held_commits`.
+Report the result under the work item's current `lifecycle.phase` with transition `base-retargeted`. This step pushes nothing and lists its commit under `evidence.held_commits`.
