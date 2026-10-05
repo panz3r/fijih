@@ -38,9 +38,11 @@ APM comes from [.tool-versions](.tool-versions) (`asdf install`); `jq` must be o
 
 ## Releasing
 
-The version lives in [VERSION](VERSION) and in `version` in [apm.yml](apm.yml); `scripts/validate` fails when they differ, and when a release version (one without `-dev`) has no changelog entry.
+The version lives in [VERSION](VERSION) and in `version` in [apm.yml](apm.yml); `scripts/validate` fails when they differ, and when a release version (one without `-dev`) has no changelog entry. [scripts/release](scripts/release) holds the mechanical steps, and two workflows run them:
 
-1. On a branch from `main`, set both to `X.Y.Z`, and rename `## [Unreleased]` in CHANGELOG.md to `## [X.Y.Z] - YYYY-MM-DD` with the release date and a link reference for it.
-2. Run the checks in Build and Test, then squash-merge the pull request as `chore: release X.Y.Z`.
-3. Tag the merge commit on `main` as `vX.Y.Z`, push the tag, and publish a GitHub release whose notes are that changelog entry.
-4. Open the next cycle in a follow-up commit: set both version files to the next version with `-dev`, for example `0.2.0-dev`.
+1. Run **Prepare release** ([release-prepare.yml](.github/workflows/release-prepare.yml)) from the Actions tab with the version `X.Y.Z`. It opens the `chore: release X.Y.Z` pull request from `release/vX.Y.Z`: both version files set to `X.Y.Z`, and `## [Unreleased]` renamed to `## [X.Y.Z] - YYYY-MM-DD` (today, UTC) with its link reference.
+2. Review the date and the notes, wait for Validate, then squash-merge the pull request as `chore: release X.Y.Z`.
+3. **Release** ([release.yml](.github/workflows/release.yml)) runs once Validate passes on that `main` commit. It tags it `vX.Y.Z`, publishes the GitHub release with the changelog entry as notes, and opens the `chore: open X.Y+1.0-dev` pull request. Re-running a failed run finishes only the steps still missing.
+4. Merge the `chore: open …-dev` pull request to open the next cycle. For a different next version, close it and run `bash scripts/release next-dev <version>` on a branch instead.
+
+Pull requests these workflows open use `GITHUB_TOKEN`, so GitHub does not start checks for them; each workflow dispatches Validate on its branch instead. When a push to such a branch is needed, close and reopen the pull request to start Validate again. To run a step by hand, use `bash scripts/release prepare X.Y.Z [YYYY-MM-DD]`, `notes X.Y.Z`, or `next-dev X.Y.Z`.
