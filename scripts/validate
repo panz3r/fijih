@@ -159,6 +159,17 @@ VALIDATE_PHASE_RESULT="$CONTRACT_ROOT/scripts/validate-phase-result"
 [ -x "$VALIDATE_PHASE_RESULT" ] || \
   fiji_die "validate-phase-result script is missing or not executable"
 
+[ -s "$CONTRACT_ROOT/references/scope-change.md" ] || fiji_die "orchestrator scope change reference is missing"
+grep -F -- '- [scope-change.md](scope-change.md): once Plan is approved, the user'"'"'s answer or decision changes an acceptance criterion, or an answer to a blocked result'"'"'s question changes tasks; or the work item holds a pending Plan amendment.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not list the scope change reference with its trigger"
+[ -s "$CONTRACT_ROOT/references/ci-evidence.md" ] || fiji_die "orchestrator CI evidence reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not list the CI evidence reference with its trigger"
+[ -s "$CONTRACT_ROOT/references/legacy-work-items.md" ] || fiji_die "orchestrator legacy work item reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [legacy-work-items.md](legacy-work-items.md): the work item has no `lifecycle.transition`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not list the legacy work item reference with its trigger"
 grep -F 'evidence.tool_availability' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle reference lacks capability preflight evidence"
@@ -169,8 +180,8 @@ grep -F '**User-requested rework**' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle reference lacks the user-requested rework rule"
 grep -F '## CI-Verified Acceptance Criteria' \
-  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "lifecycle reference lacks CI-verified acceptance criteria"
+  "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
+  fiji_die "CI evidence reference lacks CI-verified acceptance criteria"
 grep -F '(verify: ci)' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill does not tag CI-verified criteria"
 grep -F 'Operational Requirements' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
@@ -236,6 +247,8 @@ grep -F '## Jira Mutations by Phase' \
 grep -F 'so the pull request title and the release note always match' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill does not keep the pull request title and change intent in sync"
+grep -F 'Read the on-demand references lifecycle.md lists only when their case applies' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator does not load its on-demand references"
 grep -F 'fiji-retrospective/SKILL.md' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator does not offer the retrospective wrap-up"
 grep -F 'Redact every draft before showing it' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
@@ -251,7 +264,7 @@ grep -F 'copied from the owning skill'"'"'s scope statement and Entry Gate' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not copy mutation scope from the owning skill"
 grep -F 'A skipped job, or one the workflow does not trigger for that head' \
-  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "phase contract treats skipped CI jobs as evidence"
 grep -F 'Every manual, live-app, or end-to-end check in Testing Strategy is also a task' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
@@ -342,7 +355,7 @@ grep -F 'Read each check'"'"'s current state once and continue' \
   fiji_die "post-cleanup reverification waits for CI"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the completed run created last (highest `run_number`) decides' \
-  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "CI evidence lets a superseded failure decide"
 grep -F 'Before returning a failed run as a risk, observe every run already started on your final pushed head' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
@@ -385,8 +398,8 @@ grep -F 'the completed run created last (highest `run_number`) decides' \
 grep -F 'the completed run created last (highest `run_number`) decides' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "fiji-implement-work-item lets a superseded CI failure decide"
-grep -F 'shows that only the work-item file changed (CI-Verified Acceptance Criteria' \
-  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+grep -F 'shows that only the work-item file changed.' \
+  "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "CI Evidence rejects runs on a work-item-only earlier head"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the orchestrator does not run `gh`, so the phase that resolves threads confirms it' \
@@ -397,7 +410,7 @@ grep -F 'first confirm `gh auth status` succeeds' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill trusts an unconfirmed gh CLI"
 grep -F 'supersedes no earlier run of that workflow' \
-  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "a run that skipped the measuring job supersedes an earlier run"
 grep -F 'supersedes no earlier run of that workflow' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
@@ -416,7 +429,7 @@ grep -F 'report an earlier failed run of that workflow with it instead of treati
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "post-cleanup blocks on a failure a run in progress may supersede"
 grep -F 'and on any later completed run of its workflow that counts for the tip' \
-  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "ready-for-review verification checks only the recorded run"
 grep -F 'and pending otherwise, whoever wrote that latest comment' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
@@ -484,10 +497,10 @@ grep -F 'is a scope change, wherever it arrives' \
 grep -F 'A pending `plan-approval` with a later `lifecycle.phase` is a Plan amendment' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume treats a Plan amendment as contradictory state"
-grep -F 'A Scope change (Checkpoint Approval above): Plan amendment' \
+grep -F 'A scope change: Plan amendment ([scope-change.md](scope-change.md))' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing does not send a scope change to a Plan amendment"
-grep -F 'goes where Scope change in [lifecycle.md](lifecycle.md) routes it instead' \
+grep -F 'goes where [scope-change.md](scope-change.md) routes it instead' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator passes a scope-changing answer to the phase that asked"
 grep -F 'this is a Plan amendment of the existing, approved work item' \
@@ -504,7 +517,7 @@ grep -F 'after an answer to a blocked result'"'"'s question, the question, the b
   fiji_die "orchestrator drops the provenance of a re-entry after a blocked answer"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'After a Plan amendment, also: the Change Log'"'"'s latest `Scope change:` entry quotes the user'"'"'s words' \
-  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
   fiji_die "Plan approval verification skips the amendment checks"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'every criterion a `Scope change:` Change Log entry since then added or changed' \
@@ -540,7 +553,7 @@ grep -F '`plan-approval` → Implementation (with reason `user-request` after a 
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing runs an approved Plan amendment as ordinary Implementation"
 grep -F 'that adds or changes tasks but no criterion re-enters Implementation with reason' \
-  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
   fiji_die "lifecycle has no route for an answer that changes only tasks"
 grep -F 'or the user'"'"'s answer to this phase'"'"'s own blocked question that changes tasks, and no re-entry reason) is not a re-entry' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \

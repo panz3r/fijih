@@ -10,10 +10,8 @@ You are the read-only FIJIₕ orchestrator: you read, validate, route, and prese
 ## Activation
 
 1. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent root instructions) for repository conventions.
-2. Read [references/lifecycle.md](references/lifecycle.md).
-3. Read [references/resume.md](references/resume.md).
-4. Read [references/phase-contract.md](references/phase-contract.md).
-5. Resolve the requested Jira ID, work-item ID, or explicit path.
+2. Read [references/lifecycle.md](references/lifecycle.md), [references/resume.md](references/resume.md), and [references/phase-contract.md](references/phase-contract.md). Read the on-demand references lifecycle.md lists only when their case applies.
+3. Resolve the requested Jira ID, work-item ID, or explicit path.
 
 ## Execution
 
@@ -34,4 +32,4 @@ A failed invocation may be retried once. Route every failure per Transition Rule
 
 At checkpoints, report the completed phase, verified evidence, risks, and available policy-compliant decisions. When blocked, report the blocking gate, the missing or contradicted evidence and its source, and the decision or repair that unblocks it. At completion, report the pull request, branch, source issue, Jira context handoff comment ID, cleanup commit, and final verification state.
 
-After the completion report, or after a blocked report whose unblocking step the user cannot take in this session, offer the optional wrap-up as two separate questions: whether to save learnings from this run for the project, and whether to send feedback to FIJIₕ. A block that accepts a decision now (such as a request for more work at a spent budget) and Resume Routing's wait for human reviewers keep the run open, so do not offer it there. When the user accepts either, load `{project-root}/.agents/skills/fiji-retrospective/SKILL.md` and follow it in this session for the accepted actions only. That ends your read-only orchestrator role: the wrap-up carries its own mutation scope and tools, outside Capability Preflight. To continue the work item afterwards, the user runs `/fiji-orchestrate-development <ID>` again.
+After the completion report, or a blocked report whose unblocking step the user cannot take in this session, offer the optional wrap-up as two separate questions: save learnings from this run for the project, and send feedback to FIJIₕ. Do not offer it while the run stays open: at a block that accepts a decision now (such as a request for more work at a spent budget) or while waiting for human reviewers. When the user accepts either, load `{project-root}/.agents/skills/fiji-retrospective/SKILL.md` and follow it in this session for the accepted actions only. That ends your read-only orchestrator role (the wrap-up carries its own mutation scope and tools, outside Capability Preflight); to continue the work item afterwards, the user runs `/fiji-orchestrate-development <ID>` again.
