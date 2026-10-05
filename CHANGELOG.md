@@ -12,10 +12,12 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 - The orchestrator reads about 17% less on every run: rules needed only for scope changes, CI-verified criteria, and pre-0.1.0 work items moved to files it reads only when that case applies.
 - `fiji-deliver-change` is a third shorter: stacked pull requests, the Jira handoff comment guidance, and post-cleanup reverification moved to files under its `references/`, read only when that step runs.
+- `fiji-address-pr-review`, `fiji-draft-work-item`, and `fiji-reconcile-source` are 14–21% shorter: what to do after a user decision, Plan amendments, multiple work items per Jira issue, CI check contexts, and an approved source reconciliation moved to files under each skill's `references/`.
 
 ### Fixed
 
 - `fiji-deliver-change` names results as `outcome: success` with a transition (it said "return `ready`"), counts a CI run on a head that differs only in the work-item file when saying a test passes, and lets a `ci-unmet` criterion take precedence over a skipped measuring job.
+- `fiji-address-pr-review`: a blocked result writes neither a transition nor the escalation checkpoint. `fiji-reconcile-source`: a changed revision with no product difference commits, while an unchanged revision with a pending checkpoint only reports; the two cases overlapped.
 
 ## [0.1.0] - 2026-10-02
 
