@@ -1,6 +1,6 @@
 # FIJIₕ Skill Review
 
-The current quality status of every skill in the bundle, as reviewed at commit `86aeed7` (version 0.2.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
+The current quality status of every skill in the bundle, as reviewed at commit `7769931` (version 0.2.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
 
 ## How to read the scores
 
@@ -43,14 +43,15 @@ Every rule a reviewer relied on for its grade is pinned by a `grep -F` assertion
   - the checkpoint policy.
 - **Resumes after lost context.** When no phase result from this session backs a pending checkpoint, the claims checked are the work item's recorded state.
 - **Read-only terminal access.** The allowlist rules out `--output` and any other file-writing option on every listed git command.
-- **Each rule stated once.** The scope-change definition lives in `lifecycle.md`, the checkpoint exceptions in `resume.md`, and the routing definitions under `lifecycle.md` Definitions. The Result Transitions table matches the phase skills' behavior.
+- **Each rule stated once.** The scope-change definition lives in `lifecycle.md`, the checkpoint exceptions in `resume.md`, and the routing definitions under `lifecycle.md` Definitions. The Result Transitions table matches the phase skills' behavior, and Ready-for-review verification only requires the title to match a change-intent summary when the project has one.
 - *Optional notes:*
   - After a lost-context resume, the claimed head is the commit that last set `lifecycle.checkpoint`. A later commit that leaves the checkpoint alone therefore fails `--expect-head`. That is safe, but it may cost an extra repair round.
   - Step 7 repeats the file-or-stdin validation detail from `phase-contract.md`.
+  - When a project has no change-intent convention, Ready-for-review checks only that the title carries the Jira key, not its release text.
 
 ### fiji-draft-work-item: A
 
-- **Defined repairs.** A checkpoint-verification repair fixes what the contradicted evidence names, and blocks when no fix reaches it. Its CI-only criteria are gated like those of a new plan.
+- **Defined repairs.** A checkpoint-verification repair fixes what the contradicted evidence names, and blocks when no fix reaches it. Its CI-only criteria are gated like those of a new plan, and it updates Operational Requirements when it changes whether delivery needs configuration outside the repository.
 - **Entry rule.** The skill commits only on `artifacts.branch`, starts from a clean worktree, and reuses the branch of an earlier blocked run.
 - **No half-finished plans.** A block discards the partial draft, so a resumed run can never present an incomplete plan for approval.
 - **Gate order and fallbacks.** The CI-only gate runs before criteria are drafted, and an unread Figma design is recorded as a risk.
@@ -73,10 +74,11 @@ Every rule a reviewer relied on for its grade is pinned by a `grep -F` assertion
 - **Named sources for `fail`.** A `fail` gate comes from an unmet criterion, a validation that the Testing Strategy or the project's instructions require, or a blocking finding.
 - **`unverified` entries.** An `unverified` Operational Requirements entry is residual risk and gives the gate `concerns`.
 - **Suspected issues.** An issue that cannot be reproduced is recorded under `risks` together with what would confirm it.
+- **Residual risks persist.** Residual risks are written to the Quality Gate section, so Finalize still has them after a resume with lost context.
 
 ### fiji-finalize-work-item: A
 
-- **Defined evidence.** A task's evidence is its Implementation Record entry plus a commit, or the user's reported passing result for a manual check. A criterion's evidence is its Validation Evidence line.
+- **Defined evidence.** A task's evidence is its Implementation Record entry plus a commit, or, for a manual check, the user's reported passing result quoted in that entry, where Implementation records it. A criterion's evidence is its Validation Evidence line.
 - **Read-only risk gathering.** Risks and follow-ups are gathered for the result from named sources, and nothing is written to the work item.
 
 ### fiji-deliver-change: A
@@ -92,7 +94,7 @@ Every rule a reviewer relied on for its grade is pinned by a `grep -F` assertion
 
 - **Out-of-scope findings.** A valid finding whose fix needs out-of-scope work is `clarification-required`, so the user decides whether to widen scope.
 - **CI rules in one place.** The CI evidence rules live in their own section, and the result for CI-verified criteria is returned only after its work-item write is committed.
-- **Bounded wait.** The wait for a Copilot re-review has a stop condition.
+- **Bounded wait.** The wait for a Copilot re-review has a stop condition, and a resumed pass still waits for a re-review an earlier pass left pending.
 
 ### fiji-retrospective: A
 
