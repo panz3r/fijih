@@ -656,6 +656,14 @@ grep -F 'an approved adoption commits as step 2 of `after-approval.md` says' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill does not send an approved adoption to its after-approval rules"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'records each residual risk in the Change Log and under `evidence.accepted_risks`' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill drops the residual risks of an approved adoption"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Return `risks: []` so the approved adoption does not escalate again.' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill escalates an approved adoption again"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'FIJIₕ'"'"'s servers are those the lock'"'"'s `mcp_config_provenance` maps to the FIJIₕ package'"'"'s lock `name`' \
   "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
   fiji_die "diagnostic skill does not attribute MCP servers to FIJIₕ through the lock provenance"
