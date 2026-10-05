@@ -814,6 +814,32 @@ grep -F 'and in Stacked Pull Requests only, the fast-forward of the local new-ba
 grep -F '| Any criterion `ci-unmet` (takes precedence) |' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Delivery lets a skipped job outrank a ci-unmet criterion"
+grep -F 'or a checkpoint-verification repair with the contradicted evidence, this is a targeted repair of this item' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill leaves a checkpoint-verification repair undefined"
+grep -F "Before editing, apply step 3's blocking-decision check to each criterion the repair adds or changes that only CI can measure" \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill repairs a plan without gating its CI-only criteria"
+grep -F 'Before any write, confirm the worktree is clean' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill writes into a dirty worktree"
+grep -F 'A block after step 4 first discards the uncommitted work-item file' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill can leave a half-finished draft to be presented for approval"
+grep -F "A CI-only criterion first identified here goes back through step 3's check" \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill writes a CI-only criterion its step 3 never gated"
+grep -F 'list the URL in Product Context as unread and add a risk naming the design decisions that depend on it' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill has no fallback when Figma is unavailable"
+grep -F "the skill's entry rule (the first paragraph of its Procedure)" \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "Plan amendment skips the draft skill's entry rule"
+for skill in fiji-draft-work-item fiji-reconcile-source fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change; do
+  if grep -F 'Blocked results never write' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null; then
+    fiji_die "phase skill states the blocked-transition rule only as a prohibition: $skill"
+  fi
+done
 grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported check as a task discrepancy"
@@ -859,6 +885,7 @@ grep -F 'dispatch it even if you expect it to block' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may predict blocks instead of dispatching the routed phase"
 for skill in \
+  fiji-draft-work-item \
   fiji-reconcile-source \
   fiji-implement-work-item \
   fiji-quality-review \

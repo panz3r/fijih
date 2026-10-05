@@ -17,6 +17,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- `fiji-draft-work-item` defines what a checkpoint-verification repair fixes, gates a repair's CI-only criteria like a new plan, blocks on a dirty worktree or a branch checked out elsewhere, reuses the branch of an earlier blocked run, and notes an unread Figma design as a risk.
 - `fiji-deliver-change` lists exactly what it writes, creates no change-intent file when the project has no such convention, and decides Delivery's CI outcome from one first-match table.
 - `fiji-address-pr-review` asks before widening scope for a valid finding whose fix would change an acceptance criterion, commits a `ci-unmet` result's work-item write before returning, and blocks instead of waiting forever when a requested Copilot re-review does not arrive.
 - `fiji-implement-work-item` turns `quality-fail` and `ci-fail` re-entry work into tasks, so a resumed run cannot finish with blocking findings or unmet CI criteria open (minor findings stay optional), and records a missing or failed Jira work-started transition as a risk.
