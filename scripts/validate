@@ -783,6 +783,23 @@ grep -F 'for a checkpoint-verification repair, which carries contradicted eviden
 grep -F 'When none matches, or the transition call fails, leave the status unchanged' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill has no fallback for a missing Jira work-started transition"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'needs work outside the work item'"'"'s scope is `clarification-required`: ask whether to widen scope' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill resolves a valid out-of-scope finding without asking"
+grep -F '## CI Run Evidence' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill lacks its CI Run Evidence rules"
+grep -F 'The CI Run Evidence rules in SKILL.md apply' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
+  fiji_die "Copilot pass CI criteria do not apply the run-counting rules"
+grep -F 'Return the result it names after steps 5 and 6' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill returns a CI-criteria result before committing its work-item write"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'when the requested re-review does not arrive (the pull request shows no Copilot review submitted after that request when you stop waiting), return `outcome: blocked` naming the pending request under `risks`' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill waits for Copilot's re-review with no stop condition"
 grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported check as a task discrepancy"

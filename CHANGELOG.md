@@ -17,6 +17,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- `fiji-address-pr-review` asks before widening scope for a valid finding whose fix would change an acceptance criterion, commits a `ci-unmet` result's work-item write before returning, and blocks instead of waiting forever when a requested Copilot re-review does not arrive.
 - `fiji-implement-work-item` turns `quality-fail` and `ci-fail` re-entry work into tasks, so a resumed run cannot finish with blocking findings or unmet CI criteria open (minor findings stay optional), and records a missing or failed Jira work-started transition as a risk.
 - `fiji-reconcile-source` defines editorial, additive, scope-removing, and conflicting differences, so a Jira change to what a criterion requires always reaches you; after you approve a reconciliation, a risk you have not seen escalates again instead of being marked accepted.
 - `fiji-orchestrate-development` verifies a checkpoint only against what it can observe, checks a resumed checkpoint against the work item's recorded state when no phase result survives, blocks `git log`/`git show --output` from writing files, and accepts an Implementation result that explains why no Jira work-started transition was made.
