@@ -609,6 +609,12 @@ grep -F 'apply the answer to the tasks it affects instead: append, rewrite, or r
 grep -F 'or otherwise the latest Change Log `Re-entry` reason, is `user-request`, read `{project-root}/.agents/skills/fiji-implement-work-item/references/user-request.md` before your first work-item commit (on a resumed run, before working any task)' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill skips its user-request rules on a resumed run"
+grep -F 'On a resumed run where tasks referencing that entry already exist, work their unchecked ones instead of appending them again.' \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
+  fiji_die "implement skill re-appends a user request's tasks after an interrupted re-entry"
+grep -F 'work their unchecked ones instead of applying the answer again.' \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
+  fiji_die "implement skill re-applies an answer after an interrupted re-entry"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F '`plan-approval` → Implementation (with reason `user-request` after a Plan amendment)' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
