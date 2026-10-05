@@ -800,6 +800,20 @@ grep -F 'Return the result it names after steps 5 and 6' \
 grep -F 'when the requested re-review does not arrive (the pull request shows no Copilot review submitted after that request when you stop waiting), return `outcome: blocked` naming the pending request under `risks`' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill waits for Copilot's re-review with no stop condition"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Blocked results leave `lifecycle.transition` as found.' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill lets a blocked result write its transition"
+grep -F 'When the project'"'"'s instructions name no change-intent convention, create none' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill has no rule for a project without a change-intent convention"
+grep -F 'and in Stacked Pull Requests only, the fast-forward of the local new-base branch' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill scope list omits the stacked base fast-forward"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '| Any criterion `ci-unmet` (takes precedence) |' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery lets a skipped job outrank a ci-unmet criterion"
 grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported check as a task discrepancy"

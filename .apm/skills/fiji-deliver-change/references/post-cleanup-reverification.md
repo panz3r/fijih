@@ -10,4 +10,4 @@ Follow this for subphase 5 (phase `remote-review`). Confirm the expected post-cl
 
 Read the Jira issue's current status once and report it under `evidence` as informational: project automation owns every status change after work started, and a status that has not caught up never blocks.
 
-When evidence differs from the expected state, return `outcome: blocked` with each discrepancy under `risks`; the orchestrator escalates. When it matches, return `outcome: success` with transition `ready` and `next_recommended_phase: null`. Leave `lifecycle.transition` unchanged.
+When evidence differs from the expected state, return `outcome: blocked` with each discrepancy under `risks`; the orchestrator escalates. When it matches, return `outcome: success` with transition `ready` and `next_recommended_phase: null`.
