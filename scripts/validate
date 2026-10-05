@@ -1011,7 +1011,9 @@ done
 # shellcheck disable=SC2016 # literal $ and quotes are part of the searched text
 grep -F 'git push --atomic origin HEAD:main "refs/tags/v$VERSION"' "$ROOT/.github/workflows/release.yml" >/dev/null || \
   fiji_die "release workflow does not push the release commits and tag atomically"
-grep -F 'bash scripts/validate' "$ROOT/.github/workflows/release.yml" >/dev/null || \
-  fiji_die "release workflow pushes without running scripts/validate"
+# One run validates the release tree and one the next -dev tree, both before the push.
+release_validations=$(grep -cF 'bash scripts/validate' "$ROOT/.github/workflows/release.yml" || true)
+[ "${release_validations:-0}" -ge 2 ] || \
+  fiji_die "release workflow must validate both the release and the next -dev tree before pushing"
 
 printf 'Validated FIJIₕ source %s (%s skills)\n' "$FIJI_VERSION" "$entries"
