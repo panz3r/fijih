@@ -17,6 +17,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- `fiji-finalize-work-item` reads a manual check's passing result from the task's Implementation Record entry, where Implementation records it.
 - Ready-for-review verification no longer requires a change-intent summary from a project that has no change-intent convention.
 - `fiji-quality-review` records residual risks in the Quality Gate section, so Finalize still has them after a resume with lost context.
 - `fiji-draft-work-item` updates Operational Requirements when a Plan repair changes whether delivery depends on configuration outside the repository.
