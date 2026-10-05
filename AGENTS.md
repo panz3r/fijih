@@ -15,10 +15,11 @@ Run before every commit; CI ([validate.yml](.github/workflows/validate.yml)) run
 
 ```sh
 bash scripts/validate
+bash test/test-release.sh
 bash test/test-verify-git-evidence.sh
 bash test/test-apm-install.sh
 bash test/test-apm-mcp-upgrade.sh
-shellcheck scripts/validate .apm/skills/fiji-orchestrate-development/scripts/* test/*.sh
+shellcheck scripts/validate scripts/release .apm/skills/fiji-orchestrate-development/scripts/* test/*.sh
 ```
 
 APM comes from [.tool-versions](.tool-versions) (`asdf install`); `jq` must be on `PATH`.

@@ -1,0 +1,169 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Mechanical release steps for FIJIₕ, shared by the release workflows and
+# usable locally. Each subcommand edits VERSION, apm.yml, and CHANGELOG.md in
+# the repository root (or FIJI_RELEASE_ROOT) and prints nothing else on success.
+#
+#   scripts/release prepare X.Y.Z [YYYY-MM-DD]  open the X.Y.Z release
+#   scripts/release notes X.Y.Z                 print the X.Y.Z changelog entry
+#   scripts/release next-dev X.Y.Z              open the X.Y.Z-dev cycle
+#   scripts/release next-minor X.Y.Z            print the next minor version
+
+ROOT=${FIJI_RELEASE_ROOT:-$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)}
+CHANGELOG="$ROOT/CHANGELOG.md"
+
+fiji_die() {
+  printf 'fiji: %s\n' "$*" >&2
+  exit 1
+}
+
+fiji_require_semver() {
+  printf '%s\n' "$1" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || \
+    fiji_die "expected a version like 1.2.3, got: $1"
+}
+
+fiji_current_version() {
+  [ -s "$ROOT/VERSION" ] || fiji_die "VERSION is missing or empty under $ROOT"
+  IFS= read -r FIJI_VERSION < "$ROOT/VERSION"
+}
+
+# Replace a file with the output of a command run on it, so a failure leaves
+# the original in place.
+fiji_rewrite() {
+  local file=$1
+  shift
+  local temporary
+  temporary=$(mktemp "${TMPDIR:-/tmp}/fiji-release.XXXXXX")
+  if "$@" < "$file" > "$temporary"; then
+    cat "$temporary" > "$file"
+    rm -f "$temporary"
+  else
+    rm -f "$temporary"
+    fiji_die "could not rewrite $file"
+  fi
+}
+
+fiji_set_version() {
+  local version=$1
+  printf '%s\n' "$version" > "$ROOT/VERSION"
+  grep -Eq '^version:' "$ROOT/apm.yml" || fiji_die "apm.yml has no version line"
+  fiji_rewrite "$ROOT/apm.yml" awk -v version="$version" \
+    '!done && /^version:/ { print "version: " version; done = 1; next } { print }'
+}
+
+# The GitHub repository the changelog's link references point at.
+fiji_repository() {
+  local repository
+  repository=$(grep -Eo '^\[[^]]+\]: https://github\.com/[^/]+/[^/]+/releases/tag/' "$CHANGELOG" | \
+    head -n 1 | sed -E 's#^\[[^]]+\]: https://github\.com/([^/]+/[^/]+)/releases/tag/#\1#')
+  [ -n "$repository" ] || repository=${GITHUB_REPOSITORY:-}
+  [ -n "$repository" ] || fiji_die "cannot tell the GitHub repository from CHANGELOG.md or GITHUB_REPOSITORY"
+  printf '%s\n' "$repository"
+}
+
+fiji_prepare() {
+  local version=$1
+  local date=${2:-$(date -u +%Y-%m-%d)}
+  local repository
+  fiji_require_semver "$version"
+  printf '%s\n' "$date" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || \
+    fiji_die "expected a date like 2026-10-05, got: $date"
+  fiji_current_version
+  case $FIJI_VERSION in
+    *-dev) ;;
+    *) fiji_die "VERSION is $FIJI_VERSION; prepare a release from a -dev version" ;;
+  esac
+  grep -Fxq '## [Unreleased]' "$CHANGELOG" || fiji_die "CHANGELOG.md has no ## [Unreleased] heading"
+  if grep -Fq "## [$version]" "$CHANGELOG"; then
+    fiji_die "CHANGELOG.md already has an entry for $version"
+  fi
+  awk '
+    $0 == "## [Unreleased]" { found = 1; next }
+    found && /^## \[/ { exit }
+    found && NF { content = 1 }
+    END { exit content ? 0 : 1 }
+  ' "$CHANGELOG" || fiji_die "## [Unreleased] in CHANGELOG.md is empty; nothing to release"
+  repository=$(fiji_repository)
+
+  # Rename the heading, and add the link reference above the existing ones
+  # (or at the end when there are none).
+  # shellcheck disable=SC2016 # the single-quoted text is an awk program
+  fiji_rewrite "$CHANGELOG" awk -v version="$version" -v date="$date" \
+    -v link="[$version]: https://github.com/$repository/releases/tag/v$version" '
+      $0 == "## [Unreleased]" { print "## [" version "] - " date; next }
+      !linked && /^\[[^]]+\]: / { print link; linked = 1 }
+      { print }
+      END { if (!linked) { print ""; print link } }
+    '
+  fiji_set_version "$version"
+}
+
+fiji_notes() {
+  local version=$1
+  fiji_require_semver "$version"
+  grep -Eq "^## \\[$version\\]( |$)" "$CHANGELOG" || fiji_die "CHANGELOG.md has no entry for $version"
+  # The entry's body, without its heading, link references, or surrounding blank lines.
+  awk -v heading="## [$version]" '
+    index($0, heading) == 1 { found = 1; next }
+    found && /^## \[/ { exit }
+    found && /^\[[^]]+\]: / { next }
+    found { lines[++count] = $0 }
+    END {
+      first = 1; while (first <= count && lines[first] ~ /^[[:space:]]*$/) first++
+      last = count; while (last >= first && lines[last] ~ /^[[:space:]]*$/) last--
+      for (i = first; i <= last; i++) print lines[i]
+    }
+  ' "$CHANGELOG"
+}
+
+fiji_next_dev() {
+  local version=$1
+  fiji_require_semver "$version"
+  fiji_current_version
+  case $FIJI_VERSION in
+    *-dev) fiji_die "VERSION is already a development version: $FIJI_VERSION" ;;
+  esac
+  if ! grep -Fxq '## [Unreleased]' "$CHANGELOG"; then
+    fiji_rewrite "$CHANGELOG" awk '
+      !added && /^## \[/ { print "## [Unreleased]"; print ""; added = 1 }
+      { print }
+    '
+  fi
+  fiji_set_version "$version-dev"
+}
+
+fiji_next_minor() {
+  local version=$1 major minor
+  fiji_require_semver "$version"
+  major=${version%%.*}
+  minor=${version#*.}
+  minor=${minor%%.*}
+  printf '%s.%s.0\n' "$major" "$((minor + 1))"
+}
+
+[ -f "$CHANGELOG" ] || fiji_die "CHANGELOG.md not found under $ROOT"
+command=${1:-}
+[ $# -gt 0 ] && shift
+
+case $command in
+  prepare)
+    [ $# -ge 1 ] && [ $# -le 2 ] || fiji_die "usage: scripts/release prepare X.Y.Z [YYYY-MM-DD]"
+    fiji_prepare "$@"
+    ;;
+  notes)
+    [ $# -eq 1 ] || fiji_die "usage: scripts/release notes X.Y.Z"
+    fiji_notes "$1"
+    ;;
+  next-dev)
+    [ $# -eq 1 ] || fiji_die "usage: scripts/release next-dev X.Y.Z"
+    fiji_next_dev "$1"
+    ;;
+  next-minor)
+    [ $# -eq 1 ] || fiji_die "usage: scripts/release next-minor X.Y.Z"
+    fiji_next_minor "$1"
+    ;;
+  *)
+    fiji_die "usage: scripts/release {prepare|notes|next-dev|next-minor} ..."
+    ;;
+esac
