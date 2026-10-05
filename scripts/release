@@ -102,10 +102,12 @@ fiji_prepare() {
 fiji_notes() {
   local version=$1
   fiji_require_semver "$version"
-  grep -Eq "^## \\[$version\\]( |$)" "$CHANGELOG" || fiji_die "CHANGELOG.md has no entry for $version"
-  # The entry's body, without its heading, link references, or surrounding blank lines.
-  awk -v heading="## [$version]" '
-    index($0, heading) == 1 { found = 1; next }
+  local notes
+  # The entry's body, without its heading, link references, or surrounding
+  # blank lines. The heading is matched literally: exactly "## [X.Y.Z]", or
+  # followed by a space and the date.
+  notes=$(awk -v heading="## [$version]" '
+    $0 == heading || index($0, heading " ") == 1 { found = 1; next }
     found && /^## \[/ { exit }
     found && /^\[[^]]+\]: / { next }
     found { lines[++count] = $0 }
@@ -113,8 +115,11 @@ fiji_notes() {
       first = 1; while (first <= count && lines[first] ~ /^[[:space:]]*$/) first++
       last = count; while (last >= first && lines[last] ~ /^[[:space:]]*$/) last--
       for (i = first; i <= last; i++) print lines[i]
+      if (!found) exit 2
     }
-  ' "$CHANGELOG"
+  ' "$CHANGELOG") || fiji_die "CHANGELOG.md has no entry for $version"
+  [ -n "$notes" ] || fiji_die "the CHANGELOG.md entry for $version is empty"
+  printf '%s\n' "$notes"
 }
 
 fiji_next_dev() {

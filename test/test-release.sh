@@ -75,6 +75,15 @@ EXPECTED=$(printf '### Added\n\n- A new thing.')
 [ "$NOTES" = "$EXPECTED" ] || fail "notes printed: $NOTES"
 [ "$(release notes 0.8.0)" = "First." ] || fail "notes for the last entry kept its link reference"
 expect_failure "notes accepted a missing version" notes 0.7.0
+LOOKALIKE="$TEMPORARY_ROOT/lookalike"
+mkdir -p "$LOOKALIKE"
+printf '# Changelog\n\n## [0x9x0] - 2026-10-06\n\n- Not this one.\n\n## [0.9.1] - 2026-10-07\n\n## [0.9.2]\n' > "$LOOKALIKE/CHANGELOG.md"
+if FIJI_RELEASE_ROOT="$LOOKALIKE" bash "$ROOT/scripts/release" notes 0.9.0 >/dev/null 2>&1; then
+  fail "notes matched a heading whose dots differ"
+fi
+if FIJI_RELEASE_ROOT="$LOOKALIKE" bash "$ROOT/scripts/release" notes 0.9.1 >/dev/null 2>&1; then
+  fail "notes succeeded for an empty entry"
+fi
 
 release next-dev 0.10.0
 [ "$(cat "$COPY/VERSION")" = "0.10.0-dev" ] || fail "next-dev did not set VERSION"
