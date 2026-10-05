@@ -807,6 +807,10 @@ grep -F 'when the requested re-review does not arrive (the pull request shows no
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill waits for Copilot's re-review with no stop condition"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or the latest Copilot `review_requested` event on the pull request timeline has no Copilot review submitted after it' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill skips a Copilot re-review an earlier pass left pending"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Blocked results leave `lifecycle.transition` as found.' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill lets a blocked result write its transition"
