@@ -8,9 +8,9 @@ Read only: files, git, Jira, GitHub, Figma, and workflow state stay unchanged. C
 
 Follow [resume.md]({project-root}/.agents/skills/fiji-orchestrate-development/references/resume.md) and [lifecycle.md]({project-root}/.agents/skills/fiji-orchestrate-development/references/lifecycle.md):
 
-1. Locate work items per resume.md steps 1-3; when several match, list them grouped by `source.key` and ask the user to select one.
+1. Locate work items per resume.md steps 1-3; when several match, or none is named and several are active, list them grouped by `source.key` and ask the user to select one.
 2. When no work item matches, report whether verified cleanup evidence exists (resume.md step 4). Without it, recommend `/fiji-orchestrate-development <Jira ID>`.
-3. Read the project's `AGENTS.md`/applicable instructions and report the locked FIJIₕ version from `apm.lock.yaml` under **Stage** (a missing lock, or a lock that disagrees with `apm.yml`, goes to `/fiji-diagnostic`). A work item whose `schema` is not `fiji/work-item/v1`, or whose `workflow` differs from the `workflow` value in `{project-root}/.agents/skills/fiji-orchestrate-development/assets/templates/work-item.md`, is a **Problem**: report it with its evidence and route it as contradictory state (Resume Routing's last row), not to `/fiji-diagnostic`.
+3. Read the project's `AGENTS.md`/applicable instructions and report the locked FIJIₕ version from `apm.lock.yaml` under **Stage** (a missing lock, or a lock that disagrees with `apm.yml` on FIJIₕ, goes to `/fiji-diagnostic`). A work item whose `schema` is not `fiji/work-item/v1`, or whose `workflow` differs from the `workflow` value in `{project-root}/.agents/skills/fiji-orchestrate-development/assets/templates/work-item.md`, is a **Problem**: report it with its evidence and route it as contradictory state (Resume Routing's last row), not to `/fiji-diagnostic`.
 4. Validate the work item's fields and its latest phase evidence against durable state per resume.md steps 6-7.
 5. Identify source drift, missing prerequisites, the pending checkpoint (`lifecycle.checkpoint`, approval per Checkpoint Approval in resume.md), an active interrupt, or contradictory state.
 6. Recommend the single action that resume.md's Resume Routing gives for the observed state.
