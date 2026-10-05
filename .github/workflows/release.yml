@@ -1,0 +1,136 @@
+name: Release
+
+# Releases FIJIₕ from main in one run: dates the curated `## [Unreleased]`
+# changelog entry, sets VERSION and apm.yml, validates, commits and tags the
+# release, opens the next -dev cycle, pushes both, and publishes the GitHub
+# release with the changelog entry as notes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without the leading v (for example 0.2.0); leave empty to compute it from the commits since the last tag
+        required: false
+        type: string
+        default: ""
+      dry-run:
+        description: Show the version and the notes without committing, tagging, or publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the release commits and tag, and create the GitHub release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_VERSION: ${{ inputs.version }}
+      DRY_RUN: ${{ inputs.dry-run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0 # the tags and history that scripts/release bump reads
+
+      - uses: asdf-vm/actions/setup@b7bcd026f18772e44fe1026d729e1611cc435d47 # v4.0.1
+        with:
+          asdf_version: 0.20.2
+
+      - name: Install tools from .tool-versions
+        env:
+          GITHUB_API_TOKEN: ${{ github.token }}
+          # apm is not in the asdf plugin index; pin its plugin to a reviewed commit.
+          APM_PLUGIN_URL: https://github.com/edwinhern/asdf-apm.git
+          APM_PLUGIN_REF: 4a40c50396ebbe0560ede6ac0e32086c09feca48
+        run: |
+          asdf plugin add apm "$APM_PLUGIN_URL"
+          asdf plugin update apm "$APM_PLUGIN_REF"
+          asdf install
+
+      - name: Decide the version
+        id: version
+        run: |
+          version=${INPUT_VERSION#v}
+          [ -n "$version" ] || version=$(bash scripts/release bump)
+          printf '%s\n' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' || {
+            echo "::error::version must look like 1.2.3, got: $version"
+            exit 1
+          }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # A tag without a GitHub release means an earlier run pushed but did
+          # not publish; this run then only publishes.
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            if gh release view "v$version" >/dev/null 2>&1; then
+              echo "::error::v$version is already released"
+              exit 1
+            fi
+            echo "Tag v$version exists without a release; publishing it."
+            echo "resume=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "resume=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare the release
+        if: steps.version.outputs.resume == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          bash scripts/release prepare "$VERSION"
+          bash scripts/validate
+          bash scripts/release notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+
+      - name: Read the notes from the existing tag
+        if: steps.version.outputs.resume == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/tagged"
+          git show "v$VERSION:CHANGELOG.md" > "$RUNNER_TEMP/tagged/CHANGELOG.md"
+          FIJI_RELEASE_ROOT="$RUNNER_TEMP/tagged" bash scripts/release notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+
+      - name: Summarize
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          {
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "## v$VERSION (dry run: nothing was committed, tagged, or published)"
+            else
+              echo "## v$VERSION"
+            fi
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit, tag, and open the next cycle
+        if: steps.version.outputs.resume == 'false' && inputs.dry-run == false
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add VERSION apm.yml CHANGELOG.md
+          git commit -m "chore: release $VERSION"
+          git tag -a "v$VERSION" -m "v$VERSION"
+          next=$(bash scripts/release next-minor "$VERSION")
+          bash scripts/release next-dev "$next"
+          bash scripts/validate
+          git add VERSION apm.yml CHANGELOG.md
+          git commit -m "chore: open $next-dev"
+          # Atomic: if main moved since checkout, neither the commits nor the tag land.
+          git push --atomic origin HEAD:main "refs/tags/v$VERSION"
+
+      - name: Publish the GitHub release
+        if: inputs.dry-run == false
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"

@@ -24,6 +24,7 @@ jobs:
         run: |
           shellcheck \
             scripts/validate \
+            scripts/release \
             .apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence \
             .apm/skills/fiji-orchestrate-development/scripts/validate-phase-result \
             test/*.sh
@@ -59,6 +60,9 @@ jobs:
 
       - name: Validate source
         run: bash scripts/validate
+
+      - name: Test release script
+        run: bash test/test-release.sh
 
       - name: Test verify-git-evidence
         run: bash test/test-verify-git-evidence.sh
