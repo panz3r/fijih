@@ -17,6 +17,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- `fiji-orchestrate-development` verifies a checkpoint only against what it can observe, checks a resumed checkpoint against the work item's recorded state when no phase result survives, blocks `git log`/`git show --output` from writing files, and accepts an Implementation result that explains why no Jira work-started transition was made.
 - `fiji-quality-review` names where a failing validation comes from (the work item's Testing Strategy or the project's instructions), records an `unverified` Operational Requirements entry as `concerns` instead of `fail`, and keeps a suspected issue it cannot reproduce as a residual risk.
 - `fiji-retrospective` started in a new session finds the run to review, including one whose work item cleanup deleted, and asks the user to check for duplicates when it cannot search FIJIₕ issues.
 - `fiji-help` reports a run stuck on a missing tool or push access, limits itself to the orchestrator's read-only commands, and reports a work item that cleanup did not remove as one the orchestrator will restore, not as a fresh start.

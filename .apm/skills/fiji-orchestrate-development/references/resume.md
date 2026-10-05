@@ -3,10 +3,10 @@
 1. Search `_plans/fiji-work-items/` for the explicit path, source key, or work-item ID.
 2. When exactly one active item matches, read it completely.
 3. When multiple items match or no identifier was supplied, ask the user to select one. Several items matching one source key is expected when a Jira issue has sibling work items (`<KEY>` and `<KEY>-<suffix>`, same `source.key`).
-4. When the item is absent, first test for verified cleanup evidence: a cleanup commit that deletes the exact work-item path, final context-handoff evidence when applicable, and a branch tip containing that cleanup commit. If verified, do not restore the item; route to post-cleanup reverification.
+4. When the item is absent, first test for verified cleanup evidence: a cleanup commit that deletes the exact work-item path, final context-handoff evidence when applicable, and a branch tip containing that cleanup commit. If verified, route to post-cleanup reverification and leave the work item deleted.
 5. Only when verified cleanup evidence is absent is the work item unexpectedly missing. Restore the latest committed copy from branch history through the owning mutation agent. If no committed copy exists, reconstruct conservatively from Jira, git, GitHub, and the project's `AGENTS.md`/instructions, mark unknowns, and require confirmation before mutation.
 6. Validate schema version, workflow version, status, phase, checkpoint, transition, attempt count (per [lifecycle.md](lifecycle.md)'s Attempt Counter), source revision, branch, base branch, pull request, and Jira context handoff comment ID. Read a missing `artifacts.base_branch` as `null`. When `lifecycle.transition` is missing, infer it per [legacy-work-items.md](legacy-work-items.md). A pending `plan-approval` with a later `lifecycle.phase` is a Plan amendment, not contradictory state; so is a pending `source-reconciliation` while the Change Log's latest `Scope change:` entry has no later `Approved: plan-approval` entry.
-7. Verify the latest phase evidence against durable state.
+7. Verify the latest phase evidence against durable state; without a phase result from this session, verify the work item's recorded state per Checkpoint Verification in [phase-contract.md](phase-contract.md).
 
 Expected absence after verified cleanup always takes precedence over restoration or reconstruction.
 
@@ -21,7 +21,7 @@ A checkpoint is pending while `lifecycle.checkpoint` names it.
 
 ## Resume Routing
 
-Evaluate the rows top to bottom; the first row whose observed state matches decides the action. C is `lifecycle.checkpoint`, T is `lifecycle.transition`, and "phase" is `lifecycle.phase`. A review T is `review-requested`, `review-remediated`, or `handoff-drafted`. Source drift, human review being clear, and pending or awaiting human-reviewer findings are defined in Transition Rules in [lifecycle.md](lifecycle.md).
+Evaluate the rows top to bottom; the first row whose observed state matches decides the action. C is `lifecycle.checkpoint`, T is `lifecycle.transition`, and "phase" is `lifecycle.phase`. A review T is `review-requested`, `review-remediated`, or `handoff-drafted`. Source drift, human review being clear, and pending or awaiting human-reviewer findings are defined in [Definitions in lifecycle.md](lifecycle.md#definitions).
 
 | # | Observed state | Action |
 |---|---|---|

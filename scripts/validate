@@ -222,9 +222,44 @@ grep -F 'the first row whose observed state matches decides the action' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks first-match routing precedence"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F '`git branch --list` (without `--output`)' \
+grep -F '`git branch --list`, none with `--output` or any other option that writes a file' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator lacks its read-only terminal allowlist"
+grep -F 'Offer the optional wrap-up only when the run has ended' \
+  "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator offers the wrap-up while the run is still open"
+grep -F 'except that a malformed result gets one format-only re-emit first' \
+  "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator blocks a malformed result without its format-only re-emit"
+grep -F 'route to post-cleanup reverification and leave the work item deleted' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol restores a work item that cleanup deleted"
+grep -F 'When no phase result from this session backs a pending checkpoint, the claims are the work item'"'"'s recorded state' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "checkpoint verification has no claims after lost context"
+grep -F 'state that the original result'"'"'s risks are not available' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "a resumed checkpoint hides that the original risks are lost"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the result'"'"'s `changed_files`, and the files its `commits` change, stay within the work-item sections and systems the phase owns' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "checkpoint verification checks scope it cannot observe"
+grep -F 'why no work-started transition was made' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "implementation approval rejects a recorded missing or failed work-started transition"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or `checkpoint: source-reconciliation` again when it finds a new risk' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "result transitions clear the checkpoint for a new reconciliation risk"
+grep -F '## Definitions' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle lacks the routing definitions"
+for file in lifecycle.md ci-evidence.md; do
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  if grep -E '`(PASS|FAIL|CONCERNS)`' "$CONTRACT_ROOT/references/$file" >/dev/null; then
+    fiji_die "orchestrator reference writes a gate value in uppercase: $file"
+  fi
+done
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'When `lifecycle.transition` is missing' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
