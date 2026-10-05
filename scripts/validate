@@ -691,13 +691,34 @@ grep -F 'an approved adoption commits as step 2 of `after-approval.md` says' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill does not send an approved adoption to its after-approval rules"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'records each residual risk in the Change Log and under `evidence.accepted_risks`' \
+grep -F 'list each under `evidence.accepted_risks`; its existing entry stays its only Change Log record' \
   "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
-  fiji_die "reconcile skill drops the residual risks of an approved adoption"
+  fiji_die "reconcile skill drops or re-records the accepted risks of an approved adoption"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'Return `risks: []` so the approved adoption does not escalate again.' \
+grep -F 'Return `risks: []` only when no new risk appeared, so an approved adoption does not escalate again for risks the user already accepted.' \
   "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
-  fiji_die "reconcile skill escalates an approved adoption again"
+  fiji_die "reconcile skill escalates an approved adoption again for accepted risks"
+grep -F 'additive: adds a requirement while every existing criterion, task, and recorded execution decision stays valid as written.' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill may adopt a changed requirement as additive"
+grep -F 'conflicting: changes what an existing criterion, task, or recorded execution decision requires.' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill does not define a conflicting difference"
+grep -F 'A difference that fits none of these, or more than one, is conflicting.' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill adopts an unclassifiable difference without asking"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'follow `{project-root}/.agents/skills/fiji-reconcile-source/references/after-approval.md` for steps 3–7. Otherwise treat the invocation as carrying no approval' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile skill applies its approval check after classifying differences"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'The accepted risks are the `Reconciliation risk:` Change Log entries recorded since the latest `Approved: source-reconciliation` entry before this commit' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill can accept a risk the user never saw"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A risk you would return that is not an accepted one is new and escalates again: the same commit adds it after the `Approved:` entry as `Reconciliation risk: <risk>` and keeps `lifecycle.checkpoint: source-reconciliation`' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill accepts a new risk found during an approved adoption"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'FIJIₕ'"'"'s servers are those the lock'"'"'s `mcp_config_provenance` maps to the FIJIₕ package'"'"'s lock `name`, or to a list that contains it' \
   "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
