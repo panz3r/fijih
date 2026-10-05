@@ -615,6 +615,10 @@ grep -F 'leave `lifecycle.phase` unchanged' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill resets the phase of a suspended Plan amendment"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'sets `lifecycle.checkpoint: null` (`plan-approval` instead when the suspended phase is `plan`' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile skill does not restore plan-approval for a suspended Plan amendment"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Keep `lifecycle.status`, `lifecycle.phase`, and `lifecycle.attempt` as they are' \
   "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
   fiji_die "draft skill resets the lifecycle of an amended work item"
