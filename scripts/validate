@@ -517,6 +517,10 @@ grep -F 'is a scope change, wherever it arrives' \
 grep -F 'A pending `plan-approval` with a later `lifecycle.phase` is a Plan amendment' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume treats a Plan amendment as contradictory state"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'so is a pending `source-reconciliation` while the Change Log'"'"'s latest `Scope change:` entry has no later `Approved: plan-approval` entry' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume has no observable test for a source reconciliation that suspended a Plan amendment"
 grep -F 'A scope change: Plan amendment ([scope-change.md](scope-change.md))' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing does not send a scope change to a Plan amendment"
