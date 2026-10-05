@@ -679,6 +679,15 @@ grep -F 'Each FIJIₕ server appears in the file of every runtime `mcp_target_se
 grep -F 'and mark that runtime'"'"'s evidence `inferred`; when no default is documented, that runtime'"'"'s status is `unknown`' \
   "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
   fiji_die "diagnostic skill reports an evidence class as an MCP status"
+grep -F 'missing prerequisites (a tool or push access that Capability Preflight in lifecycle.md requires)' \
+  "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "help skill leaves missing prerequisites undefined"
+grep -F 'for terminal commands, use only those that the role statement of' \
+  "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "help skill has no terminal command allowlist"
+grep -F 'check branch history for a committed copy of the named item (resume.md step 5)' \
+  "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "help skill reports an unexpectedly missing work item as a fresh start"
 grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported check as a task discrepancy"
