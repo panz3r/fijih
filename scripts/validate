@@ -765,6 +765,9 @@ grep -F 'An Operational Requirements entry with `evidence: unverified` is residu
 grep -F 'a validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions require has not passed' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review fails the gate on an unnamed validation"
+grep -F 'In the Quality Gate section, record the gate, the acceptance trace, the findings, the residual risks' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review does not record residual risks in the Quality Gate section"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'append one task per `blocking` Quality Gate finding and per criterion or required validation the gate records as unmet' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
@@ -843,7 +846,7 @@ for skill in fiji-draft-work-item fiji-reconcile-source fiji-implement-work-item
     fiji_die "phase skill states the blocked-transition rule only as a prohibition: $skill"
   fi
 done
-grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task' \
+grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task'"'"'s Implementation Record entry' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported check as a task discrepancy"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text

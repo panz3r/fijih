@@ -17,7 +17,7 @@ Your only mutation is the work-item commit in step 6: source, tests, acceptance 
 6. Record the review in one work-item commit:
    - When the invocation follows the approved `implementation-approval` checkpoint and `lifecycle.checkpoint` still names it, add the Change Log entry `Approved: implementation-approval — <decision>` with the user's decision verbatim.
    - Set `lifecycle.phase: qa-review`, `lifecycle.checkpoint: null`, `lifecycle.transition: quality-gate-recorded`, and `quality.gate` to the selected gate (`pass`, `concerns`, or `fail`).
-   - In the Quality Gate section, record the gate, the acceptance trace, the findings, and `Reviewed head: <sha>` (the branch tip you reviewed).
+   - In the Quality Gate section, record the gate, the acceptance trace, the findings, the residual risks (each suspected issue with what would confirm it, each Operational Requirements entry with `evidence: unverified`, and any other non-blocking residual risk), and `Reviewed head: <sha>` (the branch tip you reviewed).
 
 Return `fiji/phase-result/v1` with phase `qa-review`, `outcome: success`, and transition `quality-gate-recorded` for every recorded gate, including `fail`. Place the gate under `evidence.gate`, findings under `evidence.findings`, every `pending-ci` criterion under `evidence.deferred_ci_criteria`, the work-item commit under `artifacts.commits`, and residual risk under `risks`. Set `next_recommended_phase` to `implementation` on `fail`, and to `qa-review` on `pass` or `concerns`: `fiji-finalize-work-item` runs next and the orchestrator presents the `local-qa-review` checkpoint after it, so return as soon as the result validates.
 
