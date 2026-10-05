@@ -619,6 +619,10 @@ grep -F 'sets `lifecycle.checkpoint: null` (`plan-approval` instead when the sus
   "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
   fiji_die "reconcile skill does not restore plan-approval for a suspended Plan amendment"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'FIJIₕ'"'"'s servers are those the lock'"'"'s `mcp_config_provenance` maps to the FIJIₕ package'"'"'s lock `name`' \
+  "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
+  fiji_die "diagnostic skill does not attribute MCP servers to FIJIₕ through the lock provenance"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Keep `lifecycle.status`, `lifecycle.phase`, and `lifecycle.attempt` as they are' \
   "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
   fiji_die "draft skill resets the lifecycle of an amended work item"
