@@ -1,6 +1,6 @@
 # FIJIₕ Skill Review
 
-The current quality status of every skill in the bundle, as reviewed at commit `7769931`, with later fixes noted inline (version 0.2.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
+The current quality status of every skill in the bundle, as reviewed at commit `7769931`; later commits only add `--name-status` to the retrospective's `git log` and add `validate` pins (version 0.2.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
 
 ## How to read the scores
 
