@@ -266,9 +266,14 @@ grep -F 'Read the on-demand references lifecycle.md lists only when their case a
   fiji_die "orchestrator does not load its on-demand references"
 grep -F 'fiji-retrospective/SKILL.md' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator does not offer the retrospective wrap-up"
-grep -F 'Redact every draft before showing it' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'any other value (`fail`, `pending`, or missing) blocks' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize skill continues past a missing or unknown quality gate"
+grep -F 'Before returning a failed run as a risk, observe every run already started on your final pushed head' "$SKILLS_ROOT/fiji-implement-work-item/references/ci-fail.md" >/dev/null || \
+  fiji_die "implement skill reports a failed CI run before runs on its final head complete"
+grep -F 'Redact every draft before showing it' "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill lacks the feedback redaction rule"
-grep -F 'check each remaining specific term against the FIJIₕ bundle' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+grep -F 'check each remaining specific term against the FIJIₕ bundle' "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill lacks the redaction allowlist check"
 grep -F 'A store counts as memory only when it stays outside the repository' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective skill does not keep personal memory out of tracked files"
@@ -307,7 +312,7 @@ grep -F 'A skipped job, or one not triggered for that head, is neither a pass no
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address-pr-review skill treats skipped CI jobs as evidence"
 grep -F 'A skipped job, or one not triggered for that head, is neither a pass nor a fail' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/ci-fail.md" >/dev/null || \
   fiji_die "implement-work-item skill treats skipped CI jobs as evidence"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'write no `lifecycle.transition`, list unpushed commits under `evidence.held_commits`, and return `blocked` naming the workflow' \
@@ -403,7 +408,7 @@ grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only t
   fiji_die "fiji-deliver-change counts only runs on the exact tip"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/ci-fail.md" >/dev/null || \
   fiji_die "fiji-implement-work-item counts only runs on the exact tip"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the completed run created last (highest `run_number`) decides' \
@@ -411,7 +416,7 @@ grep -F 'the completed run created last (highest `run_number`) decides' \
   fiji_die "fiji-deliver-change lets a superseded CI failure decide"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the completed run created last (highest `run_number`) decides' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/ci-fail.md" >/dev/null || \
   fiji_die "fiji-implement-work-item lets a superseded CI failure decide"
 grep -F 'shows that only the work-item file changed.' \
   "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
@@ -434,7 +439,7 @@ grep -F 'supersedes no earlier run of that workflow' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "a run that skipped the measuring job supersedes an earlier run"
 grep -F 'supersedes no earlier run of that workflow' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/ci-fail.md" >/dev/null || \
   fiji_die "a run that skipped the measuring job supersedes an earlier run"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the completed run created last (highest `run_number`) decides' \
@@ -522,7 +527,7 @@ grep -F 'this is a Plan amendment of the existing, approved work item' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill cannot amend an approved work item"
 grep -F 'the amendment already appended the tasks' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill re-adds the tasks a Plan amendment appended"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Report every run you rely on under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`' \
@@ -559,11 +564,11 @@ grep -F 'every criterion a `Scope change:` Change Log entry since then added or 
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review skips the criteria a Plan amendment changed"
 grep -F 'drop the Validation Evidence line of each criterion it removed' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill keeps evidence for a removed criterion"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'its first commit writes both `Approved: plan-approval — <decision>` and the `Re-entry` entry' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill drops the approval of an amended plan"
 grep -F 'delete a removed criterion, keep every remaining criterion'"'"'s number, never reuse a number' \
   "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
@@ -574,14 +579,14 @@ grep -F '`jira-handoff`, or `review-remediation`: Re-enter Implementation' \
   fiji_die "resume routing loses a request for more work at review-remediation"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'When the invocation follows the approved `plan-approval` checkpoint with reason `user-request` (an approved Plan amendment)' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill cannot tell an amended plan's re-entry from other rework"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'or a resumed run finds that the latest `Re-entry` is a `user-request` whose reference names `plan-approval`' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill re-adds an amendment's tasks after an interrupted re-entry"
 grep -F 'apply the answer to the tasks it affects instead: append, rewrite, or remove each one' \
-  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill cannot replace a task an answer supersedes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F '`plan-approval` → Implementation (with reason `user-request` after a Plan amendment)' \
