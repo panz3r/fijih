@@ -664,7 +664,7 @@ grep -F 'Return `risks: []` so the approved adoption does not escalate again.' \
   "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
   fiji_die "reconcile skill escalates an approved adoption again"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'FIJIₕ'"'"'s servers are those the lock'"'"'s `mcp_config_provenance` maps to the FIJIₕ package'"'"'s lock `name`' \
+grep -F 'FIJIₕ'"'"'s servers are those the lock'"'"'s `mcp_config_provenance` maps to the FIJIₕ package'"'"'s lock `name`, or to a list that contains it' \
   "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
   fiji_die "diagnostic skill does not attribute MCP servers to FIJIₕ through the lock provenance"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
