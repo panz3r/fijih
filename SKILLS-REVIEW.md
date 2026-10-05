@@ -35,6 +35,31 @@ A single P1 forces a C, so a C here often means "one sentence away from A", not 
 
 **Totals:** 1 A, 1 B, 9 C. Of the 9 C grades, 7 come from fewer than three P1 findings.
 
+## After fixes
+
+Each skill's findings were fixed through a skill-creator → skill-reviewer loop. The fixes landed one commit per skill on the same branch. The skill's original reviewer then re-graded the fixed version.
+
+The two maintainer decisions are now in place:
+
+- An `unverified` Operational Requirements entry makes the quality gate `concerns`, not `fail`.
+- A new risk found during an approved source reconciliation escalates again.
+
+| Skill | Before | After | Commit | Notes |
+|---|:---:|:---:|---|---|
+| `fiji-retrospective` | A | **A** | `f7fd2aa` | Both P3s fixed |
+| `fiji-deliver-change` | B | **B** | `648a549` | All 6 findings fixed. The re-review found 1 new P2 (the new scope list left out the stacked base fast-forward), fixed in the same commit and not re-reviewed |
+| `fiji-quality-review` | C | **A** | `4368c27` | |
+| `fiji-help` | C | **A** | `99ae8ba` | |
+| `fiji-diagnostic` | C | **A** | `1288ec1` | |
+| `fiji-implement-work-item` | C | **A** | `7e827c7` | |
+| `fiji-finalize-work-item` | C | **A** | `99d593f` | |
+| `fiji-orchestrate-development` | C | **B** | `ccc7887` | All 7 findings fixed. The only open note (the contract's reconcile row ahead of the skill) is resolved by `6cee4ec` |
+| `fiji-draft-work-item` | C | **B** | `ca21075` | All 7 findings fixed. The re-review found 1 new P2 (a half-finished draft committed on block could be presented for approval), fixed in the same commit and not re-reviewed |
+| `fiji-address-pr-review` | C | **A** | `4fbbf28` | |
+| `fiji-reconcile-source` | C | **A** | `6cee4ec` | |
+
+**Totals:** 8 A and 3 B, up from 1 A, 1 B and 9 C. No P1 findings remain. Each of the three B grades comes from a single P2 found in re-review, and all three have been fixed since. Every fix also adds `grep -F` assertions in `scripts/validate`, and each change users can see has a CHANGELOG line.
+
 ## Cross-cutting findings
 
 1. **"Blocked results never write `lifecycle.transition`" is flagged in 3 skills** (finalize, draft, reconcile-source) as a P1 for using negative form. The same sentence appears in deliver-change and implement-work-item, where reviewers accepted it, and quality-review already uses the positive form "leave `lifecycle.transition` as found". Rewording all five the same way removes three P1 findings at once.
