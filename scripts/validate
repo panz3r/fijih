@@ -820,6 +820,9 @@ grep -F 'or a checkpoint-verification repair with the contradicted evidence, thi
 grep -F "Before editing, apply step 3's blocking-decision check to each criterion the repair adds or changes that only CI can measure" \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill repairs a plan without gating its CI-only criteria"
+grep -F 'when the repair alters whether delivery depends on configuration outside this repository, also apply step 8 and update Operational Requirements' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill repairs a plan without updating its Operational Requirements"
 grep -F 'Before any write, confirm the worktree is clean' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill writes into a dirty worktree"
