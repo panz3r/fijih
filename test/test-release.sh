@@ -119,4 +119,17 @@ git -C "$HISTORY" tag v1.0.0
 commit "$(printf 'fix: rework\n\nBREAKING CHANGE: removes the old route')"
 [ "$(bump)" = "2.0.0" ] || fail "bump for a BREAKING CHANGE footer is not a major"
 
+# With no release link references, prepare takes the repository from GITHUB_REPOSITORY.
+FRESH="$TEMPORARY_ROOT/fresh"
+mkdir -p "$FRESH"
+printf '0.1.0-dev\n' > "$FRESH/VERSION"
+printf 'name: fiji\nversion: 0.1.0-dev\n' > "$FRESH/apm.yml"
+printf '# Changelog\n\n## [Unreleased]\n\n- First.\n' > "$FRESH/CHANGELOG.md"
+if FIJI_RELEASE_ROOT="$FRESH" GITHUB_REPOSITORY='' bash "$ROOT/scripts/release" prepare 0.1.0 2026-10-06 >/dev/null 2>&1; then
+  fail "prepare succeeded without a repository to link"
+fi
+FIJI_RELEASE_ROOT="$FRESH" GITHUB_REPOSITORY=example/fresh bash "$ROOT/scripts/release" prepare 0.1.0 2026-10-06
+grep -Fxq '[0.1.0]: https://github.com/example/fresh/releases/tag/v0.1.0' "$FRESH/CHANGELOG.md" || \
+  fail "prepare did not fall back to GITHUB_REPOSITORY"
+
 printf 'release tests passed\n'

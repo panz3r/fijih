@@ -56,8 +56,7 @@ fiji_set_version() {
 # The GitHub repository the changelog's link references point at.
 fiji_repository() {
   local repository
-  repository=$(grep -Eo '^\[[^]]+\]: https://github\.com/[^/]+/[^/]+/releases/tag/' "$CHANGELOG" | \
-    head -n 1 | sed -E 's#^\[[^]]+\]: https://github\.com/([^/]+/[^/]+)/releases/tag/#\1#')
+  repository=$(sed -nE 's#^\[[^]]+\]: https://github\.com/([^/]+/[^/]+)/releases/tag/.*#\1#p' "$CHANGELOG" | head -n 1)
   [ -n "$repository" ] || repository=${GITHUB_REPOSITORY:-}
   [ -n "$repository" ] || fiji_die "cannot tell the GitHub repository from CHANGELOG.md or GITHUB_REPOSITORY"
   printf '%s\n' "$repository"
