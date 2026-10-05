@@ -675,6 +675,9 @@ grep -F 'when the lock has no `mcp_config_provenance`, the result is `unknown`' 
 grep -F 'Each FIJIₕ server appears in the file of every runtime `mcp_target_servers` lists it under' \
   "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
   fiji_die "diagnostic skill checks MCP servers against the wrong runtimes"
+grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task' \
+  "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize skill lists a user-reported check as a task discrepancy"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'number new ones after the highest number the work item has ever used, read from its git history (`git log -p -- <work-item path>`)' \
   "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
