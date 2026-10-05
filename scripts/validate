@@ -1006,4 +1006,12 @@ do
   /bin/bash -n "$script"
 done
 
+# The Release workflow pushes the release commit, the next -dev commit, and the
+# tag together, so a moved main lands none of them.
+# shellcheck disable=SC2016 # literal $ and quotes are part of the searched text
+grep -F 'git push --atomic origin HEAD:main "refs/tags/v$VERSION"' "$ROOT/.github/workflows/release.yml" >/dev/null || \
+  fiji_die "release workflow does not push the release commits and tag atomically"
+grep -F 'bash scripts/validate' "$ROOT/.github/workflows/release.yml" >/dev/null || \
+  fiji_die "release workflow pushes without running scripts/validate"
+
 printf 'Validated FIJIₕ source %s (%s skills)\n' "$FIJI_VERSION" "$entries"
