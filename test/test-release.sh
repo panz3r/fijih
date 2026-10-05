@@ -109,6 +109,8 @@ if bump >/dev/null 2>&1; then
 fi
 commit 'docs: tidy'
 [ "$(bump)" = "0.8.1" ] || fail "bump for a docs commit is not a patch"
+commit "$(printf 'docs: show commit examples\n\nfeat: an example line\nfix!: another example')"
+[ "$(bump)" = "0.8.1" ] || fail "bump read a commit type from a commit body"
 commit 'fix(help): route correctly'
 [ "$(bump)" = "0.8.1" ] || fail "bump for a fix is not a patch"
 commit 'feat: add a thing (#12)'

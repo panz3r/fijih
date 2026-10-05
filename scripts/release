@@ -146,7 +146,7 @@ fiji_next_minor() {
 # vX.Y.Z tag: a breaking change bumps the major, a feat the minor, and anything
 # else the patch.
 fiji_bump() {
-  local tag version major minor patch messages
+  local tag version major minor patch subjects messages
   tag=$(git -C "$ROOT" describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null) || \
     fiji_die "no vX.Y.Z tag to bump from; pass the version explicitly"
   version=${tag#v}
@@ -155,11 +155,15 @@ fiji_bump() {
   minor=${version#*.}
   patch=${minor#*.}
   minor=${minor%%.*}
-  messages=$(git -C "$ROOT" log --format='%B%x1e' "$tag..HEAD")
-  [ -n "$messages" ] || fiji_die "no commits since $tag"
-  if printf '%s\n' "$messages" | grep -Eq '^[a-z]+(\([^)]*\))?!:|^BREAKING[ -]CHANGE:'; then
+  # Commit types come from each header only; bodies are read only for the
+  # BREAKING CHANGE footer, so an example line in a body cannot change the bump.
+  subjects=$(git -C "$ROOT" log --format='%s' "$tag..HEAD")
+  [ -n "$subjects" ] || fiji_die "no commits since $tag"
+  messages=$(git -C "$ROOT" log --format='%b' "$tag..HEAD")
+  if printf '%s\n' "$subjects" | grep -Eq '^[a-z]+(\([^)]*\))?!:' || \
+    printf '%s\n' "$messages" | grep -Eq '^BREAKING[ -]CHANGE:'; then
     printf '%s.0.0\n' "$((major + 1))"
-  elif printf '%s\n' "$messages" | grep -Eq '^feat(\([^)]*\))?:'; then
+  elif printf '%s\n' "$subjects" | grep -Eq '^feat(\([^)]*\))?:'; then
     printf '%s.%s.0\n' "$major" "$((minor + 1))"
   else
     printf '%s.%s.%s\n' "$major" "$minor" "$((patch + 1))"
