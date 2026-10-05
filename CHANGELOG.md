@@ -17,6 +17,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- `fiji-retrospective` started in a new session finds the run to review, including one whose work item cleanup deleted, and asks the user to check for duplicates when it cannot search FIJIₕ issues.
 - `fiji-help` reports a run stuck on a missing tool or push access, limits itself to the orchestrator's read-only commands, and reports a work item that cleanup did not remove as one the orchestrator will restore, not as a fresh start.
 - `fiji-diagnostic` reports MCP ownership per runtime and, when it cannot find a runtime's configuration file, checks the runtime's documented default (evidence `inferred`) or reports `unknown`, instead of guessing a file and recommending a reinstall.
 - `fiji-diagnostic` tells FIJIₕ's MCP servers apart from other packages' by the lock's `mcp_config_provenance` (including a server shared with another package) instead of a list of server names, and reports MCP ownership as `unknown` for a lock without it.

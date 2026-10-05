@@ -688,6 +688,20 @@ grep -F 'for terminal commands, use only those that the role statement of' \
 grep -F 'check branch history for a committed copy of the named item (resume.md step 5)' \
   "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
   fiji_die "help skill reports an unexpectedly missing work item as a fresh start"
+grep -F 'file only the ones the user approves, exactly as approved' \
+  "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
+  fiji_die "retrospective skill files feedback without the user's approval"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and APM-managed files (`.agents/skills/`, `apm.yml`, `apm.lock.yaml`) stay as they are' \
+  "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill may edit the work item, pull request, Jira issue, or APM-managed files"
+grep -F 'Draft, redact, deduplicate, and file the issues per' \
+  "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill does not load its feedback-issues reference"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'including work-item files deleted by cleanup (`git log --all -- _plans/fiji-work-items/`)' \
+  "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill cannot find a cleaned-up run in a new session"
 grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported check as a task discrepancy"
