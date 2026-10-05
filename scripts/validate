@@ -675,6 +675,10 @@ grep -F 'when the lock has no `mcp_config_provenance`, the result is `unknown`' 
 grep -F 'Each FIJIₕ server appears in the file of every runtime `mcp_target_servers` lists it under' \
   "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
   fiji_die "diagnostic skill checks MCP servers against the wrong runtimes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and mark that runtime'"'"'s evidence `inferred`; when no default is documented, that runtime'"'"'s status is `unknown`' \
+  "$SKILLS_ROOT/fiji-diagnostic/SKILL.md" >/dev/null || \
+  fiji_die "diagnostic skill reports an evidence class as an MCP status"
 grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it plus a commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported check as a task discrepancy"
