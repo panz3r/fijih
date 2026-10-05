@@ -1,6 +1,6 @@
 # FIJIₕ Skill Review
 
-The current quality status of every skill in the bundle, as reviewed at commit `7769931` (version 0.2.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
+The current quality status of every skill in the bundle, as reviewed at commit `7769931`, with later fixes noted inline (version 0.2.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
 
 ## How to read the scores
 
@@ -30,7 +30,7 @@ The current quality status of every skill in the bundle, as reviewed at commit `
 | `fiji-help` | **A** | 10/10 | 0 |
 | `fiji-diagnostic` | **A** | 10/10 | 0 |
 
-Every rule a reviewer relied on for its grade is pinned by a `grep -F` assertion in [scripts/validate](scripts/validate), so a regression fails CI.
+The key rules behind each grade, including every rule a review fix added or restored, are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
 
 ## Per-skill results
 

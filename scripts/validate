@@ -772,6 +772,13 @@ grep -F 'In the Quality Gate section, record the gate, the acceptance trace, the
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review does not record residual risks in the Quality Gate section"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Record a suspected issue you cannot reproduce or evidence as residual risk under `risks`, naming what would confirm it' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review drops a suspected issue it cannot reproduce"
+grep -F 'its commits since the base touch only this item'"'"'s work-item file (an earlier blocked run of this item), check it out instead' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill cannot resume on the branch of an earlier blocked run"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'append one task per `blocking` Quality Gate finding and per criterion or required validation the gate records as unmet' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill leaves quality-fail findings out of its tasks"
