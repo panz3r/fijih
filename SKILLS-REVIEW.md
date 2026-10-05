@@ -37,7 +37,7 @@ A single P1 forces a C, so a C here often means "one sentence away from A", not 
 
 ## After fixes
 
-Each skill's findings were fixed through a skill-creator → skill-reviewer loop. The fixes landed one commit per skill on the same branch. The skill's original reviewer then re-graded the fixed version.
+Each skill's findings were fixed through a skill-creator → skill-reviewer loop. The fixes landed one commit per skill on the same branch. The skill's original reviewer then re-graded the fixed version. The three skills still at B were re-reviewed again at `86aeed7`.
 
 The two maintainer decisions are now in place:
 
@@ -47,18 +47,23 @@ The two maintainer decisions are now in place:
 | Skill | Before | After | Commit | Notes |
 |---|:---:|:---:|---|---|
 | `fiji-retrospective` | A | **A** | `f7fd2aa` | Both P3s fixed |
-| `fiji-deliver-change` | B | **B** | `648a549` | All 6 findings fixed. The re-review found 1 new P2 (the new scope list left out the stacked base fast-forward), fixed in the same commit and not re-reviewed |
+| `fiji-deliver-change` | B | **A** | `648a549` | All 6 findings fixed. The first re-review found 1 new P2 (the scope list left out the stacked base fast-forward); after the fix, the second re-review graded A |
 | `fiji-quality-review` | C | **A** | `4368c27` | |
 | `fiji-help` | C | **A** | `99ae8ba` | |
 | `fiji-diagnostic` | C | **A** | `1288ec1` | |
 | `fiji-implement-work-item` | C | **A** | `7e827c7` | |
 | `fiji-finalize-work-item` | C | **A** | `99d593f` | |
-| `fiji-orchestrate-development` | C | **B** | `ccc7887` | All 7 findings fixed. The only open note (the contract's reconcile row ahead of the skill) is resolved by `6cee4ec` |
-| `fiji-draft-work-item` | C | **B** | `ca21075` | All 7 findings fixed. The re-review found 1 new P2 (a half-finished draft committed on block could be presented for approval), fixed in the same commit and not re-reviewed |
+| `fiji-orchestrate-development` | C | **A** | `ccc7887` | All 7 findings fixed. The first re-review graded B because the contract's reconcile row described behavior the reconcile skill did not have yet; after `6cee4ec`, the second re-review graded A |
+| `fiji-draft-work-item` | C | **A** | `ca21075` | All 7 findings fixed. The first re-review found 1 new P2 (a half-finished draft committed on block could be presented for approval); after the fix, the second re-review graded A |
 | `fiji-address-pr-review` | C | **A** | `4fbbf28` | |
 | `fiji-reconcile-source` | C | **A** | `6cee4ec` | |
 
-**Totals:** 8 A and 3 B, up from 1 A, 1 B and 9 C. No P1 findings remain. Each of the three B grades comes from a single P2 found in re-review, and all three have been fixed since. Every fix also adds `grep -F` assertions in `scripts/validate`, and each change users can see has a CHANGELOG line.
+**Totals:** all 11 skills are now A, up from 1 A, 1 B and 9 C. No P1, P2 or P3 findings remain, and every skill passes all 10 principles. Every fix adds `grep -F` assertions in `scripts/validate`, and each change users can see has a CHANGELOG line.
+
+**Optional notes from the re-reviews.** None of these affect a grade:
+- `fiji-deliver-change`: the stale-draft rewrite in Record could say "with no `Approved:` entry", to keep the audit trail exact. The pointer "The scope list at the top names what this skill writes…" in Phase Result could go.
+- `fiji-draft-work-item`: step 1 and the Inputs bullet are still long, multi-clause sentences.
+- `fiji-orchestrate-development`: after a resume with lost context, Checkpoint Verification takes the commit that last set `lifecycle.checkpoint` as the claimed head. A legitimate later commit that leaves the checkpoint alone therefore fails `--expect-head`. That is safe, but it may cost an extra repair round. Step 7 also repeats the file-or-stdin validation detail from `phase-contract.md`.
 
 ## Cross-cutting findings
 
