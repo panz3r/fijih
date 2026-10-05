@@ -758,7 +758,7 @@ grep -F 'Draft, redact, deduplicate, and file the issues per' \
   "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective skill does not load its feedback-issues reference"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'including work-item files deleted by cleanup (`git log --all -- _plans/fiji-work-items/`)' \
+grep -F 'including work-item files deleted by cleanup (`git log --all --name-status -- _plans/fiji-work-items/` lists them)' \
   "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective skill cannot find a cleaned-up run in a new session"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
