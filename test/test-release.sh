@@ -84,4 +84,37 @@ bash "$COPY/scripts/validate" >/dev/null || fail "validate rejects the next deve
 expect_failure "next-dev ran on a development version" next-dev 0.11.0
 expect_failure "prepare accepted an empty Unreleased section" prepare 0.10.0 2026-10-07
 
+# bump reads the Conventional Commits since the latest vX.Y.Z tag.
+HISTORY="$TEMPORARY_ROOT/history"
+mkdir -p "$HISTORY"
+cp "$COPY/CHANGELOG.md" "$COPY/VERSION" "$COPY/apm.yml" "$HISTORY/"
+git -C "$HISTORY" init -q
+git -C "$HISTORY" config user.name 'FIJI Test'
+git -C "$HISTORY" config user.email 'fiji-test@example.com'
+commit() {
+  git -C "$HISTORY" commit -q --allow-empty -m "$1"
+}
+bump() {
+  FIJI_RELEASE_ROOT="$HISTORY" bash "$ROOT/scripts/release" bump
+}
+commit 'chore: start'
+if bump >/dev/null 2>&1; then
+  fail "bump succeeded without a tag"
+fi
+git -C "$HISTORY" tag v0.8.0
+if bump >/dev/null 2>&1; then
+  fail "bump succeeded with no commits since the tag"
+fi
+commit 'docs: tidy'
+[ "$(bump)" = "0.8.1" ] || fail "bump for a docs commit is not a patch"
+commit 'fix(help): route correctly'
+[ "$(bump)" = "0.8.1" ] || fail "bump for a fix is not a patch"
+commit 'feat: add a thing (#12)'
+[ "$(bump)" = "0.9.0" ] || fail "bump for a feat is not a minor"
+commit 'feat(api)!: change a thing'
+[ "$(bump)" = "1.0.0" ] || fail "bump for feat! is not a major"
+git -C "$HISTORY" tag v1.0.0
+commit "$(printf 'fix: rework\n\nBREAKING CHANGE: removes the old route')"
+[ "$(bump)" = "2.0.0" ] || fail "bump for a BREAKING CHANGE footer is not a major"
+
 printf 'release tests passed\n'
