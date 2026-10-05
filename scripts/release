@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Mechanical release steps for FIJIₕ, shared by the release workflows and
-# usable locally. Each subcommand edits VERSION, apm.yml, and CHANGELOG.md in
-# the repository root (or FIJI_RELEASE_ROOT) and prints nothing else on success.
+# Mechanical release steps for FIJIₕ, shared by the Release workflow and
+# usable locally, run against the repository root (or FIJI_RELEASE_ROOT).
 #
+# These edit VERSION, apm.yml, and CHANGELOG.md, and print nothing on success:
 #   scripts/release prepare X.Y.Z [YYYY-MM-DD]  open the X.Y.Z release
-#   scripts/release notes X.Y.Z                 print the X.Y.Z changelog entry
 #   scripts/release next-dev X.Y.Z              open the X.Y.Z-dev cycle
-#   scripts/release next-minor X.Y.Z            print the next minor version
-#   scripts/release bump                        print the next release version
+#
+# These change nothing and print their result:
+#   scripts/release notes X.Y.Z                 the X.Y.Z changelog entry
+#   scripts/release next-minor X.Y.Z            the next minor version
+#   scripts/release bump                        the next release version
 
 ROOT=${FIJI_RELEASE_ROOT:-$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)}
 CHANGELOG="$ROOT/CHANGELOG.md"
