@@ -9,7 +9,7 @@ FIJIₕ's entry in `apm.yml` is `panz3r/fijih#<ref>` under `dependencies:` → `
 | Situation | Installed version | Target |
 |---|---|---|
 | Install: FIJIₕ not in the lock | None | `apm.yml`'s ref when it declares FIJIₕ and the user named no other version (when they differ, ask once which to install, offering both); else the user's version, else the latest tag |
-| Lock only: the lock records FIJIₕ but `apm.yml` does not declare it | The lock's | Ask once whether to keep FIJIₕ (add `panz3r/fijih#<the lock's resolved_ref>` back to `apm.yml`, then continue in the mode the user asked for: upgrade, downgrade, or upgrade preview, where a preview still runs no APM command; otherwise as a readiness check) or drop it (`apm install`, which re-resolves the lock from `apm.yml`, then stop) |
+| Lock only: the lock records FIJIₕ but `apm.yml` does not declare it | The lock's | Ask once whether to keep FIJIₕ (add `panz3r/fijih#<the lock's resolved_ref>` back to `apm.yml`, then continue in the mode the user asked for: upgrade, downgrade, or upgrade preview, where a preview still runs no APM command; otherwise as a readiness check) or drop it (`apm install`, which re-resolves the lock from `apm.yml` and removes FIJIₕ's deployed skills and MCP entries, then `apm prune`, which removes its cached copy from `apm_modules/`, then stop) |
 | Downgrade | The lock's | The older version the user names |
 | Upgrade or upgrade preview | The lock's | The user's version; `main` when they ask for the dev tip or the latest unreleased; else the latest tag |
 | Post-bump, not installed: `apm.yml`'s ref differs from the lock's | The lock's | `apm.yml`'s ref |

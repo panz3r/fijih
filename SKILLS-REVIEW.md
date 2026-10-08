@@ -122,7 +122,6 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 - *Optional notes:*
   - The description is about 365 characters, against a 200-character target.
   - A readiness check runs `apm install --frozen` on drift without asking.
-  - Whether the lock-only drop path also needs `apm prune` was not verified against APM's documentation.
 
 ### fiji-prepare-jira-issue: A
 
