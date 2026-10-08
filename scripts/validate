@@ -786,6 +786,12 @@ grep -F 'propose refining it into one of the slices (it keeps its key, comments,
 grep -F 'For each new issue (a create, a follow-up, or a split slice)' \
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
   fiji_die "prepare-jira-issue skill skips required-field and duplicate checks for some new issues"
+grep -F 'A refinement that changes the issue type reads the new type'"'"'s required fields the same way' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill changes an issue type without reading its required fields"
+grep -F 'every other field that will be written (such as required custom fields) with its value' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill writes fields the user did not see in the approval request"
 grep -F 'file only the ones the user approves, exactly as approved' \
   "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill files feedback without the user's approval"
