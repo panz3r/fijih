@@ -6,6 +6,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Added
 
+- `fiji-setup-project`: install or upgrade FIJIₕ through APM and add the conventions it reads to the project's own instructions. It infers each convention from the repository and asks only about what blocks a run, such as the owning team and its QA Engineer. On an upgrade, it reviews the changelog between the installed and the target version and proposes the project-side changes; it can also do that review alone, without installing.
 - `fiji-prepare-jira-issue`: write, refine, split, or readiness-check Jira stories, tasks, and bugs before a run, in the format the project's own issues use, so Plan does not block on them. It also files a follow-up issue for a problem found in an earlier run, and writes to Jira only the text you approve.
 
 ### Fixed

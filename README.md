@@ -76,6 +76,8 @@ Put these in `AGENTS.md` or the instructions it points to:
 - Optionally, the pull request title rule. Without one, FIJIₕ uses `[<KEY>] <Jira issue summary>`, and the change intent always uses the same text.
 - Optionally, the Jira status to use when work starts. Without one, FIJIₕ picks the available status that best matches work starting.
 
+`/fiji-setup-project` fills these in for you: it infers each one from the repository (branches, commits, CI workflows, CODEOWNERS, recent pull requests), lists the defaults FIJIₕ will use, asks only about what blocks a run, and writes the additions you approve.
+
 ## Usage
 
 Before a run, `/fiji-prepare-jira-issue` can write a new Jira story, task, or bug, or refine, split, or readiness-check an existing one. It learns the format from the project's own issues, checks each one against what Plan needs, and writes to Jira only the text you approve:
@@ -93,6 +95,8 @@ Once installed, invoke the orchestrator from your agent's chat with a Jira ID, l
 The orchestrator resolves the source, runs the current stage, and pauses at each checkpoint to present evidence and wait for your decision before continuing. At any point, ask `/fiji-help` to check the current lifecycle position and get a recommended next action without mutating anything. When a run completes or ends blocked, the orchestrator offers an optional wrap-up (`/fiji-retrospective`): save learnings for the project, to your agent's memory or the project's instructions, and file redacted feedback issues on this repository. Each item needs your approval first.
 
 ## Upgrade And Uninstall
+
+`/fiji-setup-project` can run an upgrade for you: it moves `apm.yml` to the latest release (or the version you name), reinstalls and audits, and reviews the changelog since your installed version for anything to change on the project side. Ask it what a newer version changes to get that review without installing.
 
 To upgrade, change FIJIₕ's version in `apm.yml` (for example `panz3r/fijih#vX.Y.Z`), then reinstall and audit:
 
