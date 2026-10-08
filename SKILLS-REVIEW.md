@@ -1,10 +1,6 @@
 # FIJIₕ Skill Review
 
-The current quality status of every skill in the bundle, as reviewed for the 0.3.0 release (version 0.3.0-dev). The review started at commit `7cb44f2` and ran three rounds:
-
-1. A separate `rashomon:skill-reviewer` agent graded each skill against the editing principles and the project rules in [AGENTS.md](AGENTS.md). This was the first review of `fiji-prepare-jira-issue`.
-2. The findings were fixed, and every skill was graded again from scratch.
-3. A final check, limited to P1 and P2 findings, confirmed the fixes from round 2 and the ones it prompted.
+The current quality status of every skill in the bundle, as reviewed for the 0.3.0 release (version 0.3.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
 
 ## How to read the scores
 
@@ -20,36 +16,34 @@ The current quality status of every skill in the bundle, as reviewed for the 0.3
 
 ## Scores
 
-| Skill | First grade | Grade | Principles | Open findings |
-|---|:---:|:---:|:---:|:---:|
-| `fiji-orchestrate-development` | C (7/10) | **A** | 10/10 | 0 |
-| `fiji-draft-work-item` | B (9/10) | **A** | 10/10 | 0 |
-| `fiji-reconcile-source` | C (9/10) | **A** | 10/10 | 0 |
-| `fiji-implement-work-item` | C (7/10) | **A** | 10/10 | 0 |
-| `fiji-quality-review` | C (10/10) | **A** | 10/10 | 0 |
-| `fiji-finalize-work-item` | C (9/10) | **A** | 10/10 | 0 |
-| `fiji-deliver-change` | B (9/10) | **A** | 10/10 | 0 |
-| `fiji-address-pr-review` | C (7/10) | **A** | 10/10 | 0 |
-| `fiji-retrospective` | B (8/10) | **A** | 10/10 | 0 |
-| `fiji-help` | B (9/10) | **A** | 10/10 | 0 |
-| `fiji-diagnostic` | C (8/10) | **A** | 10/10 | 0 |
-| `fiji-setup-project` | C (9/10) | **A** | 10/10 | 0 |
-| `fiji-prepare-jira-issue` | A (10/10) | **A** | 10/10 | 0 |
+| Skill | Grade | Principles | Open findings |
+|---|:---:|:---:|:---:|
+| `fiji-orchestrate-development` | **A** | 10/10 | 0 |
+| `fiji-draft-work-item` | **A** | 10/10 | 0 |
+| `fiji-reconcile-source` | **A** | 10/10 | 0 |
+| `fiji-implement-work-item` | **A** | 10/10 | 0 |
+| `fiji-quality-review` | **A** | 10/10 | 0 |
+| `fiji-finalize-work-item` | **A** | 10/10 | 0 |
+| `fiji-deliver-change` | **A** | 10/10 | 0 |
+| `fiji-address-pr-review` | **A** | 10/10 | 0 |
+| `fiji-retrospective` | **A** | 10/10 | 0 |
+| `fiji-help` | **A** | 10/10 | 0 |
+| `fiji-diagnostic` | **A** | 10/10 | 0 |
+| `fiji-setup-project` | **A** | 10/10 | 0 |
+| `fiji-prepare-jira-issue` | **A** | 10/10 | 0 |
 
-Most of the first-round findings came from the two skills added in 0.3.0, `fiji-setup-project` and `fiji-prepare-jira-issue`. Older skills still routed install, upgrade, and follow-up work the way they did before those skills existed.
-
-The key rules behind each grade, including every rule a review fix added, are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
+The key rules behind each grade, are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
 
 ## Per-skill results
 
 ### fiji-orchestrate-development: A
 
-- **New issues are not lost items.** Resume step 5 now tells three cases apart:
+- **New issues are not lost items.** Resume step 5 tells three cases apart:
   - A Jira issue with no work-item history is new, and routing row 3 starts Plan.
   - A work item that branch history shows existed blocks, naming the commit to restore.
   - When a branch or pull request exists but no work-item commit, the run blocks with that evidence, so the user decides how to continue.
 - **Explicit version check.** `schema` must be `fiji/work-item/v1` and `workflow` must match the template. Any other value is contradictory state, reported with the found and installed values.
-- **Every decision is routed.** Row 7 passes any decision at `source-reconciliation` or `review-remediation` to the owning phase, so a decision other than an approval no longer presents the checkpoint again. Row 8 defers to Checkpoint Approval for its exceptions, which are stated once.
+- **Every decision is routed.** Row 7 passes any decision at `source-reconciliation` or `review-remediation` to the owning phase, so no decision presents the checkpoint again. Row 8 defers to Checkpoint Approval for its exceptions, which are stated once.
 - **Blocked reports name the fix.** A missing convention or tool names `/fiji-setup-project`, and a gap in the Jira issue names `/fiji-prepare-jira-issue`.
 - *Optional notes:*
   - lifecycle.md's subphase list leaves out Base Sync and Stacked Pull Requests.
@@ -57,8 +51,8 @@ The key rules behind each grade, including every rule a review fix added, are pi
 
 ### fiji-draft-work-item: A
 
-- **Reads CI jobs itself.** The blocking-decision check accepts the repository's CI definitions as evidence for the job behind a `(verify: ci)` criterion, so the skill no longer asks the user for a job it can read.
-- **Media-only issues.** With no description from the user and none already quoted, Plan blocks before creating a branch, instead of planning with no product source.
+- **Reads CI jobs itself.** The blocking-decision check accepts the repository's CI definitions as evidence for the job behind a `(verify: ci)` criterion, so the skill never asks the user for a job it can read.
+- **Media-only issues.** With no description from the user and none already quoted, Plan blocks before creating a branch and never plans with no product source.
 - **Targeted Repair section.** The repair procedure has its own section after the steps, with a one-line route at the top.
 
 ### fiji-reconcile-source: A
@@ -117,12 +111,12 @@ The key rules behind each grade, including every rule a review fix added, are pi
 
 - **Scope boundary.** Install, upgrade, and readiness belong to `fiji-setup-project`. This skill checks only that the install matches its lock.
 - **No destructive repair.** A lock-only install or a version bump routes to `/fiji-setup-project`, so `apm install` cannot silently drop FIJIₕ or skip the upgrade review.
-- **Separate statuses.** Artifact presence and audit-proven integrity are separate checks. `restart needed` is an MCP ownership status, and drift that `--frozen` does not clear is reported for a manual fix instead of repeating the command.
+- **Separate statuses.** Artifact presence and audit-proven integrity are separate checks. `restart needed` is an MCP ownership status, and drift that `--frozen` does not clear is reported for a manual fix, with no repeated command.
 
 ### fiji-setup-project: A
 
 - **Installs the chosen version.** When `apm.yml` already declares FIJIₕ, its ref is set to the target before `apm install`.
-- **Mode from repository state.** A bare invocation (for example, one routed from help or diagnostic) takes its mode from repository state, so a version bump is completed rather than audited in a loop.
+- **Mode from repository state.** A bare invocation (for example, one routed from help or diagnostic) takes its mode from repository state, so a version bump is completed.
 - **APM minimum.** A changelog delta that raises the minimum APM version stops APM commands. When the delta can only be read after the install, the minimum is reported as `unchecked before install`.
 - **Complete change list.** Change attribution hashes gitignored deploy directories and user-level MCP files, or lists them as `not checked`. Figma is reported as `conditional`.
 - *Optional notes:*
