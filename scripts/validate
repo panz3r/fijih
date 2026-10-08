@@ -747,6 +747,21 @@ grep -F 'for terminal commands, use only those that the role statement of' \
 grep -F 'check branch history for a committed copy of the named item (resume.md step 5)' \
   "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
   fiji_die "help skill reports an unexpectedly missing work item as a fresh start"
+grep -F 'Change only what the user approves, exactly as approved' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill writes to Jira without the user's approval"
+grep -F 'An answer that changes the text is a new proposal: present it again before writing' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill writes changed text without presenting it again"
+grep -F 'Model only on issues other than those being refined' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill does not learn the format from sibling issues"
+grep -F 'A Rule 3 gap is blocking: Plan stops on it' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill does not mark CI-only criteria without a job as blocking"
+grep -F 'or the issue'"'"'s own scope adds or changes that job with a pull-request trigger' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill drifts from the draft skill's CI-only criterion rule"
 grep -F 'file only the ones the user approves, exactly as approved' \
   "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill files feedback without the user's approval"

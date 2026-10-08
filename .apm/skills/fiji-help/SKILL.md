@@ -4,7 +4,7 @@ description: Explains where a FIJIₕ work item stands in its lifecycle and reco
 ---
 # FIJIₕ Help
 
-Read only: files, git, Jira, GitHub, Figma, and workflow state stay unchanged. Inspect files with read and search tools; for terminal commands, use only those that the role statement of [fiji-orchestrate-development]({project-root}/.agents/skills/fiji-orchestrate-development/SKILL.md) allows. Changes happen only through `/fiji-orchestrate-development <ID>`, so end with the command that carries out the recommendation. For APM deployment, managed-artifact, or MCP ownership problems, recommend `/fiji-diagnostic` instead of diagnosing them here.
+Read only: files, git, Jira, GitHub, Figma, and workflow state stay unchanged. Inspect files with read and search tools; for terminal commands, use only those that the role statement of [fiji-orchestrate-development]({project-root}/.agents/skills/fiji-orchestrate-development/SKILL.md) allows. Changes happen only through `/fiji-orchestrate-development <ID>`, so end with the command that carries out the recommendation. For APM deployment, managed-artifact, or MCP ownership problems, recommend `/fiji-diagnostic` instead of diagnosing them here. To write, refine, or readiness-check a Jira issue before its first run, recommend `/fiji-prepare-jira-issue <Jira ID>`.
 
 Follow [resume.md]({project-root}/.agents/skills/fiji-orchestrate-development/references/resume.md) and [lifecycle.md]({project-root}/.agents/skills/fiji-orchestrate-development/references/lifecycle.md):
 

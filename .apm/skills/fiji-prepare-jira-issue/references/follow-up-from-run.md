@@ -1,0 +1,7 @@
+# Follow-up From a FIJIₕ Run
+
+Use when the user asks to file a product issue that surfaced during an earlier FIJIₕ run. It goes to the project's Jira; a problem with FIJIₕ itself goes to `fiji-retrospective` instead.
+
+1. Find the run's work item per steps 1–3 of `{project-root}/.agents/skills/fiji-orchestrate-development/references/resume.md`. After cleanup the file is gone from the worktree: `git log --all --name-status -- _plans/fiji-work-items/` lists deleted work items, and `git log -p --all -- _plans/fiji-work-items/<id>.md` shows their content (a squash merge leaves no copy on the default branch; read the work-item branch or its remote). When several runs match, or several candidate problems fit the request, list them and ask which one.
+2. Collect evidence, read-only: the work item's Quality Gate section (findings and residual risks, whatever the gate value), unresolved scope and open decisions recorded in Product Context, Engineering Context, or Operational Requirements, the Review Record, and the Change Log; the pull request's review threads; and the current conversation. Quote what supports the new issue.
+3. Draft it as a create (SKILL.md step 2 onward): link it to the originating Jira issue (the work item's `source.key`) with "relates to", or with the link type siblings use for follow-ups; reference the pull request; and set its parent to the originating issue's epic unless the user names another.
