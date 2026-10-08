@@ -851,6 +851,15 @@ grep -F 'ask only about a gap that blocks a run and that nothing can be inferred
 grep -F '**upgrade preview** (the user asks what a newer version changes, without asking to install it)' \
   "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
   fiji_die "setup-project skill installs when the user only asks what a version changes"
+grep -F 'For an upgrade preview, determine the versions and the delta per Versions and Changelog Delta in upgrade.md and run no APM command' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project upgrade preview may run APM commands"
+grep -F 'for a readiness check run only its Install step 2 (audit and repair, no version change)' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project readiness check skips the audit"
+grep -F 'For a downgrade, the delta is every entry after the target up to and including the installed version, and each one is reviewed in reverse' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup-project downgrade does not review the removed changes"
 grep -F '| **Gap**: the pull request stays draft and no reviewers are requested |' \
   "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
   fiji_die "setup-project skill does not treat a missing owning team as blocking"

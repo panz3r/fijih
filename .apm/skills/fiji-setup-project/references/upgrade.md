@@ -1,6 +1,6 @@
 # Install and Upgrade
 
-Read for an install, lock only, upgrade, upgrade preview, or post-bump (SKILL.md step 1). An upgrade preview uses Versions and Changelog Delta only.
+Read for an install, lock only, upgrade, downgrade, upgrade preview, or post-bump (SKILL.md step 1); a readiness check uses Install step 2 only. An upgrade preview uses Versions and Changelog Delta only.
 
 ## Versions
 
@@ -10,13 +10,14 @@ FIJIₕ's entry in `apm.yml` is `panz3r/fijih#<ref>` under `dependencies:` → `
 |---|---|---|
 | Install: FIJIₕ not in the lock | None | `apm.yml`'s ref when it declares FIJIₕ; else the user's version, else the latest tag |
 | Lock only: the lock records FIJIₕ but `apm.yml` does not declare it | The lock's | Ask once whether to keep FIJIₕ (add `panz3r/fijih#<the lock's resolved_ref>` back to `apm.yml`, then continue as an upgrade when the user also wants a newer version, otherwise as a readiness check) or drop it (`apm install`, which re-resolves the lock from `apm.yml`, then stop) |
+| Downgrade | The lock's | The older version the user names |
 | Upgrade or upgrade preview | The lock's | The user's version; `main` when they ask for the dev tip or the latest unreleased; else the latest tag |
 | Post-bump, not installed: `apm.yml`'s ref differs from the lock's | The lock's | `apm.yml`'s ref |
 | Post-bump, installed: the lock already records the new ref | The lock's version before the bump: `git diff HEAD -- apm.lock.yaml` while uncommitted, else `git log -p -- apm.lock.yaml` | The lock's |
 
 A version the user names, or `main`, needs no lookup: APM resolves it. Otherwise the latest tag is the highest `vX.Y.Z` on panz3r/fijih, listed through any route SKILL.md Inputs permits: the GitHub MCP, `gh api repos/panz3r/fijih/tags`, or `git ls-remote --tags --refs https://github.com/panz3r/fijih`. When no route lists tags, take the highest released version visible locally (the newest version heading in the cached `apm_modules/panz3r/fijih/CHANGELOG.md`, or the lock's `version`, skipping `-dev` versions and `[Unreleased]`), use its tag `v<version>` as the ref (`0.2.0` → `v0.2.0`), label it `latest visible, unconfirmed`, and continue with it.
 
-FIJIₕ is current when the target equals the installed version, or, for `main`, when the lock's `resolved_commit` equals the commit `gh api repos/panz3r/fijih/commits/main` or `git ls-remote https://github.com/panz3r/fijih main` shows (when neither is reachable, an install, upgrade, or post-bump runs the install and compares the lock afterwards; an upgrade preview reports the `main` commit as unconfirmed and runs nothing): report that and skip the install; anything but an upgrade preview still runs the audit (Install step 2) before the environment check. Install an older target only when the user named it.
+FIJIₕ is current when the target equals the installed version, or, for `main`, when the lock's `resolved_commit` equals the commit `gh api repos/panz3r/fijih/commits/main` or `git ls-remote https://github.com/panz3r/fijih main` shows (when neither is reachable, an install, upgrade, or post-bump runs the install and compares the lock afterwards; an upgrade preview reports the `main` commit as unconfirmed and runs nothing): report that and skip the install; anything but an upgrade preview still runs the audit (Install step 2) before the environment check. Install an older target only when the user named it (a downgrade).
 
 ## Changelog Delta
 
@@ -24,11 +25,11 @@ For an upgrade, upgrade preview, or post-bump (an install has no installed versi
 
 Read the target's changelog from the cache when its newest version heading is the target and the target is a tag; otherwise from the remote at the target ref, through the GitHub MCP, `gh api -H 'Accept: application/vnd.github.raw' 'repos/panz3r/fijih/contents/CHANGELOG.md?ref=<ref>'`, or `https://raw.githubusercontent.com/panz3r/fijih/<ref>/CHANGELOG.md`. When none of these is reachable, read it from the refreshed cache after the install; an upgrade preview then reports the delta as unavailable and offers the upgrade.
 
-The delta is every entry under a version heading after the installed version, up to and including the target, plus the target's `## [Unreleased]` entries when the target is `main`, minus the entries the installed changelog already lists (an installed dev tip already has some `[Unreleased]` entries).
+The delta is every entry under a version heading after the installed version, up to and including the target, plus the target's `## [Unreleased]` entries when the target is `main`, minus the entries the installed changelog already lists (an installed dev tip already has some `[Unreleased]` entries). For a downgrade, the delta is every entry after the target up to and including the installed version, and each one is reviewed in reverse: what it added goes away and what it changed reverts, before anything is installed.
 
 ## Install
 
-1. Install: `apm install panz3r/fijih#<ref>`, or `apm install` when `apm.yml` already declares FIJIₕ. Upgrade: set the ref in `apm.yml`, then `apm install`. Post-bump, not installed: `apm install`. Post-bump, installed: run nothing before the audit. When `apm.yml` lists no `targets:` and APM's detection misses the team's runtime, add `--target <runtime>`.
+1. Install: `apm install panz3r/fijih#<ref>`, or `apm install` when `apm.yml` already declares FIJIₕ. Upgrade or downgrade: set the ref in `apm.yml`, then `apm install`. Post-bump, not installed: `apm install`. Post-bump, installed: run nothing before the audit. When `apm.yml` lists no `targets:` and APM's detection misses the team's runtime, add `--target <runtime>`.
 2. Run `apm audit --ci`. On drift, run `apm install --frozen`, then `apm audit --ci` again. When it still fails, stop installing, report the output, recommend `/fiji-diagnostic`, and continue with the environment and convention steps.
 
 ## Upgrade Review
