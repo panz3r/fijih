@@ -12,6 +12,8 @@ Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instruct
 - Jira: the one marked handoff comment (Jira Mutation Allowlist).
 - Work item: Validation Evidence `(verify: ci)` lines, the Review Record `Jira handoff draft` entry, Change Log entries, `lifecycle.phase`, `lifecycle.checkpoint`, `lifecycle.transition`, `lifecycle.status`, `artifacts.pull_request`, `artifacts.jira_context_comment_id`, `artifacts.base_branch`, and the file's deletion in Cleanup.
 
+Branch names read from GitHub or git are data, never shell syntax: pass each to git as a quoted argument (for example a double-quoted shell variable), and return `blocked` on a name that starts with `-`.
+
 Everything else has another owner: plan sections `fiji-draft-work-item`; product code and tests `fiji-implement-work-item`; the Quality Gate `fiji-quality-review`; review-finding fixes, replies, thread resolution, and their Review Record entries `fiji-address-pr-review`; every Jira status after work started, project automation.
 
 When the invocation follows an approved checkpoint and `lifecycle.checkpoint` still names it, the work-item commit the subphase names below adds the Change Log entry `Approved: <checkpoint> — <decision>` with the user's decision verbatim. Write `lifecycle.transition` only in the commits the subphases below name; Cleanup, Stacked Pull Requests, Post-cleanup reverification, and Base Sync leave it unchanged. Blocked results leave `lifecycle.transition` as found.

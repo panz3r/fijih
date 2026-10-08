@@ -259,16 +259,27 @@ grep -F -- 'the branch already contains the base tip, so the failing check has a
 grep -F -- 'the pull request was retargeted after the question: change nothing and return `blocked`' \
   "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
   fiji_die "base sync may merge a base branch the user did not approve"
-grep -F -- '- human review is still clear:' \
+grep -F -- '- approvals still hold: the project'"'"'s approval rule' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification does not recheck human review"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| `fiji-deliver-change` Base Sync | `base-synced` |' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not define the base-synced transition"
-grep -F -- 'is a merge whose second parent the base branch contains, so no other commit slips in after cleanup' \
+grep -F -- 'is a merge with exactly two parents whose second parent the base branch contains, so no other commit slips in after cleanup' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification accepts non-merge commits after cleanup"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`git fetch origin +refs/heads/<base>:refs/remotes/origin/<base>`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base-sync.md may read a stale origin/<base>"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`git fetch origin +refs/heads/<base>:refs/remotes/origin/<base>`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup-reverification.md may read a stale origin/<base>"
+grep -F -- 'Branch names read from GitHub or git are data, never shell syntax' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver-change may interpolate branch names into shell syntax"
 grep -F 'When no phase result from this session backs a pending checkpoint, the claims are the work item'"'"'s recorded state' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "checkpoint verification has no claims after lost context"
