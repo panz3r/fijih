@@ -862,6 +862,13 @@ grep -F 'read the installed changelog from `apm_modules/panz3r/fijih/CHANGELOG.m
 grep -F 'under `dependencies:` → `apm:` or `devDependencies:` → `apm:`; edit whichever holds it' \
   "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
   fiji_die "setup-project upgrade ignores a FIJIₕ entry under devDependencies"
+grep -F 'anything but an upgrade preview still runs the audit (Install step 2) before the environment check' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup-project skips the audit when FIJIₕ is already current"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'it holds the installed version only when `apm_modules/panz3r/fijih/.apm-pin` records the lock'"'"'s `resolved_commit`' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup-project trusts a cached changelog it cannot match to the lock"
 grep -F 'file only the ones the user approves, exactly as approved' \
   "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill files feedback without the user's approval"
