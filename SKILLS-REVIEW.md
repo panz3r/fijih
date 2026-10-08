@@ -32,7 +32,7 @@ The current quality status of every skill in the bundle, as reviewed for the 0.3
 | `fiji-setup-project` | **A** | 10/10 | 0 |
 | `fiji-prepare-jira-issue` | **A** | 10/10 | 0 |
 
-The key rules behind each grade, are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
+The key rules behind each grade are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
 
 ## Per-skill results
 

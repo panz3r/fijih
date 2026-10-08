@@ -259,14 +259,15 @@ grep -F -- 'the branch already contains the base tip, so the failing check has a
 grep -F -- 'the pull request was retargeted after the question: change nothing and return `blocked`' \
   "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
   fiji_die "base sync may merge a base branch the user did not approve"
-grep -F -- '- approvals still hold: human review is clear under the approval rule' \
+grep -F -- '- approvals still hold: the approval rule in subphase 3 (Jira context handoff) of the skill is met by approvals the pull request still shows' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification does not recheck human review"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| `fiji-deliver-change` Base Sync | `base-synced` |' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not define the base-synced transition"
-grep -F -- 'so no other commit slips in after cleanup' \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'is a merge with exactly two parents whose second parent `origin/<base>` contains (`git merge-base --is-ancestor <second-parent> origin/<base>` exits `0`), so no other commit slips in after cleanup' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification accepts non-merge commits after cleanup"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -1137,6 +1138,14 @@ do
 done
 
 # Rules restored or added by the 0.3.0 skill review.
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a decision Resume Routing row 7 passes on at `source-reconciliation` or `review-remediation`, the checkpoint name and the user'"'"'s decision verbatim' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract drops a non-approving decision that resume routing passes on"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or follows the user'"'"'s decision at the `review-remediation` checkpoint (an approval or any other decision)' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill ignores a non-approving review-remediation decision"
 grep -F 'On a scoped review, carry forward each previous finding and residual risk outside the scope' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "a scoped quality re-review drops earlier findings and risks"
@@ -1193,7 +1202,7 @@ grep -F 'point the user to `/fiji-prepare-jira-issue follow-up from <Jira ID>`' 
 grep -F 'The problem is feedback only when diagnostic reports every check `pass`.' \
   "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective leaves the diagnostic pass condition undefined"
-grep -F 'or a criterion'"'"'s missing Validation Evidence line stays missing' \
+grep -F 'A task'"'"'s missing Implementation Record entry, an entry'"'"'s missing in-range commit citation, or a criterion'"'"'s missing Validation Evidence line stays missing' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize writes the evidence it is meant to check"
 grep -F 'Replace the Quality Gate section'"'"'s previous contents with this review' \
@@ -1214,7 +1223,8 @@ grep -F 'hash every file under it before and after' \
 grep -F 'for a CI job, also from the repository'"'"'s CI definitions' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill asks for a CI job it could read from the repository"
-grep -F 'in Product Context, return the blocked result (see Result) before step 3' \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and when it passes none and no work item on `artifacts.branch` already quotes one in Product Context, return the blocked result (see Result) before step 3' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill plans a media-only issue with no product source"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
