@@ -780,6 +780,12 @@ grep -F 'when no form does, follow the most recent issue by an author other than
 grep -F 'each gap described in plain language with its rule number in parentheses' \
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
   fiji_die "prepare-jira-issue skill reports readiness gaps by bare rule number"
+grep -F 'propose refining it into one of the slices (it keeps its key, comments, and links) and creating the rest' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill leaves the original issue undefined when splitting"
+grep -F 'For each new issue (a create, a follow-up, or a split slice)' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill skips required-field and duplicate checks for some new issues"
 grep -F 'file only the ones the user approves, exactly as approved' \
   "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill files feedback without the user's approval"
