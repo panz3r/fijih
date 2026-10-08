@@ -774,6 +774,12 @@ grep -F 'A Rule 3 gap is blocking: Plan stops on it' \
 grep -F 'or the issue'"'"'s own scope adds or changes that job with a pull-request trigger' \
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
   fiji_die "prepare-jira-issue skill drifts from the draft skill's CI-only criterion rule"
+grep -F 'when no form does, follow the most recent issue by an author other than the target'"'"'s' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill has no tie-break when recent issues disagree on format"
+grep -F 'each gap described in plain language with its rule number in parentheses' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill reports readiness gaps by bare rule number"
 grep -F 'file only the ones the user approves, exactly as approved' \
   "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill files feedback without the user's approval"
