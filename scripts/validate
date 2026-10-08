@@ -753,9 +753,21 @@ grep -F 'Change only what the user approves, exactly as approved' \
 grep -F 'An answer that changes the text is a new proposal: present it again before writing' \
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
   fiji_die "prepare-jira-issue skill writes changed text without presenting it again"
-grep -F 'Model only on issues other than those being refined' \
+grep -F 'Read the 5–10 most recently created issues of the same type in the project' \
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
-  fiji_die "prepare-jira-issue skill does not learn the format from sibling issues"
+  fiji_die "prepare-jira-issue skill does not learn the format from the most recent sibling issues"
+grep -F 'Issues by the target'"'"'s own author alone do not set the format' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill lets one author's style set the project format"
+grep -F 'compare the target against each extracted convention' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill refines without listing format differences"
+grep -F 'propose refining or linking it instead of creating a duplicate' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill creates issues without a duplicate search"
+grep -F 'run SKILL.md step 1'"'"'s create checks' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/references/follow-up-from-run.md" >/dev/null || \
+  fiji_die "prepare-jira-issue follow-ups skip the create checks and duplicate search"
 grep -F 'A Rule 3 gap is blocking: Plan stops on it' \
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
   fiji_die "prepare-jira-issue skill does not mark CI-only criteria without a job as blocking"
