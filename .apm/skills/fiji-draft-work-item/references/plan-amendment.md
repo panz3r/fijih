@@ -1,6 +1,6 @@
 # Plan Amendment
 
-Follow this when the invocation carries a scope change: the user's words verbatim, the question or checkpoint they answer, and the branch tip the user saw it at. This amends the existing, approved work item instead of drafting a new one; the skill's entry rule (the first paragraph of its Procedure), its change limits (the paragraph after its step 10), and its Result section still apply.
+Follow this when the invocation carries a scope change: the user's words verbatim, the question or checkpoint they answer, and the branch tip the user saw it at. This amends the existing, approved work item instead of drafting a new one; the skill's entry rule (the first paragraph of its Procedure), its change limits (the paragraph after its step 10 that starts "Change only the work-item file"), and its Result section still apply.
 
 1. Check out `artifacts.branch`. Before editing any file, confirm step 3's blocking decisions for each criterion the change adds or changes that only CI can measure, and return the blocked result when one is missing.
 2. Change only what the scope change needs. Add, rewrite, or remove the affected acceptance criteria under steps 5 and 9 of the skill: delete a removed criterion, keep every remaining criterion's number, never reuse a number, and number new ones after the highest number the work item has ever used, read from its git history (`git log -p -- <work-item path>`) and completed tasks' `(AC: N)` references.

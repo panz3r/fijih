@@ -27,7 +27,7 @@ Change only what the user approves, exactly as approved: new issues, and an exis
 
 ## Project Conventions
 
-Learn the format from the project's current practice, because issue style changes over time; it wins over the default skeletons. Read the 5–10 most recently created issues of the same type in the project, skipping only those whose description is empty or image-only and the issues being refined. Follow the form more than half of them share; when no form does, follow the most recent issue by an author other than the target's, and say so. Feature area and blocking links do not change this choice. Issues by the target's own author alone do not set the format: when the window holds no other author, add the most recent issues by other authors and say what they confirm. Issues under the same parent epic set only the parent linkage, labels, and components. Extract:
+Learn the format from the project's current practice, because issue style changes over time; it wins over the default skeletons. Read the 10 most recently created issues of the same type in the project (all of them when it has fewer), skipping only those whose description is empty or image-only and the issues being refined. Follow the form more than half of them share; when no form does, follow the most recent issue by an author other than the target's (for a new issue, the requesting user; for a follow-up or a split slice, the originating issue's reporter), and say so. Feature area and blocking links do not change this choice. Issues by the target's own author alone do not set the format: when the window holds no other author, add the most recent issues by other authors and say what they confirm. Issues under the same parent epic set only the parent linkage, labels, and components. Extract:
 
 - the section headings, their order, and heading level per issue type;
 - the summary style (for example an `[Area]` prefix; a symptom-and-consequence sentence or an imperative);
@@ -38,7 +38,7 @@ With fewer than three usable siblings, use those found and say so. With none of 
 
 ## Readiness Rules
 
-Check every drafted, refined, or checked issue against all nine and list each gap with its proposed fix. A Rule 3 gap is blocking: Plan stops on it. Every other gap is advisory: Plan proceeds and records it as a risk or open question, so propose the fix without withholding the next command.
+Check every drafted, refined, or checked issue against all nine and list each gap with its proposed fix. A Rule 3 gap is blocking: Plan stops on it. A Rule 1 gap where the description has no text (only media or attachments), or its media cannot be viewed and the text alone does not name the page, step, or state, makes the orchestrator ask the user for a description before Plan starts, and Plan blocks without one; report it as advisory only when the user can answer that question. Any other Rule 1 gap is advisory. Every other gap is advisory: Plan proceeds and records it as a risk or open question, so propose the fix without withholding the next command.
 
 1. Text names the affected page, step, or state; screenshots and attachments alone are not enough. Keep the media and describe what they show in text; ask the user about media you cannot view.
 2. Each acceptance criterion is observable and testable. Rewrite a vague one ("works well", "is fast") as a measurable one from the sources, or turn it into an open question.
@@ -54,8 +54,8 @@ Check every drafted, refined, or checked issue against all nine and list each ga
 
 For each issue:
 
-- **Issue**: key and link, and whether it was created or updated; or `draft, not written` with the final text to paste.
+- **Issue**: key and link, and whether it was created or updated; `checked, unchanged` for a readiness check that wrote nothing; or `draft, not written` with the final text to paste.
 - **Model**: the sibling keys used, or the default skeleton.
 - **Readiness**: `ready`, or each gap described in plain language with its rule number in parentheses (for example "no recorded decision on X (Rule 4)"), marked blocking or advisory, with what closes it and who can answer.
-- **Grounding**: the cited paths, symbols, workflows, and names verified in the repository, and those left unverified; for each new issue, the duplicate search and what it found.
-- **Next**: `/fiji-orchestrate-development <KEY>` for each issue with no blocking gap, naming the advisory gaps the user accepted.
+- **Grounding**: the cited paths, symbols, workflows, and names verified in the repository, and those left unverified; for each new issue, the duplicate search and what it found; for a follow-up, the run evidence read and any not read (pull-request threads, a missing work item).
+- **Next**: `/fiji-orchestrate-development <KEY>` for each issue with no blocking gap, naming the advisory gaps the user accepted; for a draft not yet in Jira, the same command with the key Jira assigns once the user creates it.
