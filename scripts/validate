@@ -234,6 +234,14 @@ grep -F 'except that a malformed result gets one format-only re-emit first' \
 grep -F 'route to post-cleanup reverification and leave the work item deleted' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol restores a work item that cleanup deleted"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`fiji-deliver-change` Base Sync with that answer, then Post-cleanup reverification' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol has no route to merge a base branch that moved after cleanup"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'On any conflict, run `git merge --abort` and return `blocked`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync does not block on merge conflicts"
 grep -F 'When no phase result from this session backs a pending checkpoint, the claims are the work item'"'"'s recorded state' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "checkpoint verification has no claims after lost context"

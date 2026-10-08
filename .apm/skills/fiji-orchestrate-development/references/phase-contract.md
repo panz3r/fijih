@@ -58,6 +58,7 @@ Every result is a `fiji/phase-result/v1` object matching [phase-result.schema.js
 | `fiji-deliver-change` Jira context handoff | `handoff-drafted` before approval, `handoff-recorded` after | Draft: `checkpoint: jira-handoff`. Record: one commit after posting and verifying the comment (or recording no-handoff-needed): `Approved: jira-handoff — <decision>`, `checkpoint: null`, `artifacts.jira_context_comment_id` |
 | `fiji-deliver-change` Cleanup | `cleanup-complete` | Does not write `lifecycle.transition` |
 | `fiji-deliver-change` Post-cleanup reverification | `ready` | Does not write `lifecycle.transition` |
+| `fiji-deliver-change` Base Sync | `base-synced` | Writes no work item (already deleted) |
 | `fiji-deliver-change` Stacked Pull Requests step | `base-retargeted` (reported under the current `lifecycle.phase`) | Does not write `lifecycle.transition` |
 | `fiji-deliver-change` Delivery or `fiji-address-pr-review` Copilot pass with a `ci-unmet` criterion | `ci-unmet` (routes a `ci-fail` re-entry) | No checkpoint |
 

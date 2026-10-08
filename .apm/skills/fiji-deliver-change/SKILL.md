@@ -6,7 +6,7 @@ description: Delivers a finalized FIJIₕ change through change intent, push, dr
 
 Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for branch, change-intent, and reviewer conventions. Own these ordered subphases, spanning the Automated review and Remote reviews and handoff stages. This skill writes only:
 
-- Git: commits and pushes on `artifacts.branch` (Push Rights and CI Evidence), and in Stacked Pull Requests only, the fast-forward of the local new-base branch (including `git merge --ff-only` in the worktree that has it checked out).
+- Git: commits and pushes on `artifacts.branch` (Push Rights and CI Evidence), and in Stacked Pull Requests only, the fast-forward of the local new-base branch (including `git merge --ff-only` in the worktree that has it checked out), and in Base Sync only, a merge of the base branch into `artifacts.branch`.
 - The project's change-intent file.
 - GitHub: the pull request (create, metadata, draft-to-ready, Copilot and human review requests; base retarget only in Stacked Pull Requests).
 - Jira: the one marked handoff comment (Jira Mutation Allowlist).
@@ -14,7 +14,7 @@ Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instruct
 
 Everything else has another owner: plan sections `fiji-draft-work-item`; product code and tests `fiji-implement-work-item`; the Quality Gate `fiji-quality-review`; review-finding fixes, replies, thread resolution, and their Review Record entries `fiji-address-pr-review`; every Jira status after work started, project automation.
 
-When the invocation follows an approved checkpoint and `lifecycle.checkpoint` still names it, the work-item commit the subphase names below adds the Change Log entry `Approved: <checkpoint> — <decision>` with the user's decision verbatim. Write `lifecycle.transition` only in the commits the subphases below name; Cleanup, Stacked Pull Requests, and Post-cleanup reverification leave it unchanged. Blocked results leave `lifecycle.transition` as found.
+When the invocation follows an approved checkpoint and `lifecycle.checkpoint` still names it, the work-item commit the subphase names below adds the Change Log entry `Approved: <checkpoint> — <decision>` with the user's decision verbatim. Write `lifecycle.transition` only in the commits the subphases below name; Cleanup, Stacked Pull Requests, Post-cleanup reverification, and Base Sync leave it unchanged. Blocked results leave `lifecycle.transition` as found.
 
 1. **Delivery** (Automated review stage; phase `automated-review`):
    - Create the change intent `AGENTS.md` requires (the project's release-note or changeset entry, summarised per GitHub Pull Request Metadata below), or update in place the one the branch already holds for this work item; commit it, push, then create or update the **draft** pull request with the GitHub Pull Request Metadata below and request a Copilot automated review. When the project's instructions name no change-intent convention, create none, commit nothing for it, and record "no change intent required" in the Change Log; the pull request title alone then carries the release text. Confirm the request from the pull request timeline (a `review_requested` event for Copilot) or from Copilot's review arriving: Copilot is a bot and never appears in the requested-reviewers list. Record durable IDs and URLs.
@@ -64,11 +64,15 @@ This skill's only Jira write is the handoff: at most one marked comment per work
 
 When `artifacts.base_branch` names a sibling work item's branch whose pull request has merged, follow `{project-root}/.agents/skills/fiji-deliver-change/references/stacked-pull-requests.md` (transition `base-retargeted`).
 
+## Base Sync
+
+When the invocation passes the user's approval to merge the moved base branch after a blocked Post-cleanup reverification, follow `{project-root}/.agents/skills/fiji-deliver-change/references/base-sync.md` (transition `base-synced`).
+
 ## Phase Result
 
 The scope list at the top names what this skill writes and who owns the rest.
 
-Return `fiji/phase-result/v1` for the completed subphase with the transition it names (Cleanup: `cleanup-complete`); phase `automated-review` for subphase 1, `remote-review` for subphases 2 through 5. Put Jira comment and pull request IDs and URLs under `evidence`, commits under `artifacts.commits`, the next lifecycle phase (or `null` once post-cleanup reverification is clean) in `next_recommended_phase`, and the next subphase under `evidence.next_subphase`, never in `next_recommended_phase`: `copilot-pass` after `delivery-complete`, `jira-context-handoff` after `review-requested` or `handoff-drafted`, `cleanup` after `handoff-recorded`, `post-cleanup-reverification` after `cleanup-complete`; omit it after `ready`, `ci-unmet`, and `base-retargeted`.
+Return `fiji/phase-result/v1` for the completed subphase with the transition it names (Cleanup: `cleanup-complete`); phase `automated-review` for subphase 1, `remote-review` for subphases 2 through 5. Put Jira comment and pull request IDs and URLs under `evidence`, commits under `artifacts.commits`, the next lifecycle phase (or `null` once post-cleanup reverification is clean) in `next_recommended_phase`, and the next subphase under `evidence.next_subphase`, never in `next_recommended_phase`: `copilot-pass` after `delivery-complete`, `jira-context-handoff` after `review-requested` or `handoff-drafted`, `cleanup` after `handoff-recorded`, `post-cleanup-reverification` after `cleanup-complete` or `base-synced`; omit it after `ready`, `ci-unmet`, and `base-retargeted`.
 
 Return `blocked` when a Jira or GitHub mutation fails or is ambiguous, or a required approval is missing, besides the cases above. When you cannot finish, return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. You cannot ask the user directly: put any question the user must answer in `risks`.
 
