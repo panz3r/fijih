@@ -860,6 +860,14 @@ grep -F 'for a readiness check run only its Install step 2 (audit and repair, no
 grep -F 'For a downgrade, the delta is every entry after the target up to and including the installed version, and each one is reviewed in reverse' \
   "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
   fiji_die "setup-project downgrade does not review the removed changes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Before the first APM command, confirm `apm --version` is 0.28.0 or later' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project runs APM commands before checking the APM version"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A readiness check or upgrade preview while the lock does not record FIJIₕ reports it as `not installed`, runs no APM command' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project installs FIJIₕ when the user only asked whether the repo is ready"
 grep -F '| **Gap**: the pull request stays draft and no reviewers are requested |' \
   "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
   fiji_die "setup-project skill does not treat a missing owning team as blocking"
