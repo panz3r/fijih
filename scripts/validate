@@ -242,6 +242,10 @@ grep -F '`fiji-deliver-change` Base Sync with that answer, then Post-cleanup rev
 grep -F 'On any conflict, run `git merge --abort` and return `blocked`' \
   "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
   fiji_die "base sync does not block on merge conflicts"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the base moved after delivery: record `evidence.base_moved`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification does not detect a base branch that moved"
 grep -F 'When no phase result from this session backs a pending checkpoint, the claims are the work item'"'"'s recorded state' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "checkpoint verification has no claims after lost context"
