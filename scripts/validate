@@ -262,6 +262,13 @@ grep -F -- 'the pull request was retargeted after the question: change nothing a
 grep -F -- '- human review is still clear:' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification does not recheck human review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| `fiji-deliver-change` Base Sync | `base-synced` |' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract does not define the base-synced transition"
+grep -F -- 'is a merge whose second parent the base branch contains, so no other commit slips in after cleanup' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification accepts non-merge commits after cleanup"
 grep -F 'When no phase result from this session backs a pending checkpoint, the claims are the work item'"'"'s recorded state' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "checkpoint verification has no claims after lost context"

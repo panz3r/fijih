@@ -2,7 +2,7 @@
 
 Follow this for subphase 5 (phase `remote-review`). Confirm the expected post-cleanup state:
 
-- the branch tip is the pushed cleanup commit, or a Base sync merge commit whose first parent leads back to it, and equals the pull request head;
+- the branch tip is the pushed cleanup commit, or a Base Sync merge on top of it, and equals the pull request head. A Base Sync tip passes only when every commit on its first-parent path back to the cleanup commit (`git rev-list --first-parent <cleanup>..<tip>`) is a merge whose second parent the base branch contains, so no other commit slips in after cleanup;
 - the work-item path is absent at the tip;
 - the pull request is open, not draft, and has no unresolved review threads opened before the recorded handoff (threads opened after it are reported under `evidence` as informational);
 - when a handoff comment was posted, it reads back under its marker;
