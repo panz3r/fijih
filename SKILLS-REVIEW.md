@@ -1,6 +1,6 @@
 # FIJIₕ Skill Review
 
-The current quality status of every skill in the bundle, as reviewed at commit `7769931`; later commits only add `--name-status` to the retrospective's `git log` and add `validate` pins (version 0.2.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
+The current quality status of every skill in the bundle, as reviewed at commit `7769931`; later commits only add `--name-status` to the retrospective's `git log` and add `validate` pins (version 0.2.0-dev). `fiji-setup-project` was added later and reviewed at commit `92f93db` (version 0.3.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
 
 ## How to read the scores
 
@@ -29,6 +29,7 @@ The current quality status of every skill in the bundle, as reviewed at commit `
 | `fiji-retrospective` | **A** | 10/10 | 0 |
 | `fiji-help` | **A** | 10/10 | 0 |
 | `fiji-diagnostic` | **A** | 10/10 | 0 |
+| `fiji-setup-project` | **A** | 10/10 | 0 |
 
 The key rules behind each grade, including every rule a review fix added or restored, are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
 
@@ -114,3 +115,16 @@ The key rules behind each grade, including every rule a review fix added or rest
 - **Per-runtime MCP ownership.** MCP ownership is reported per runtime and comes from the lock's `mcp_config_provenance`. When a server is shared, the value can be a list.
 - **Fallback for unidentified files.** When a runtime's configuration file cannot be identified, the skill uses that runtime's documented default file, or reports `unknown` if there is none.
 - **When to pass `--target`.** The skill states an observable condition for adding `--target`.
+
+### fiji-setup-project: A
+
+- **The request decides the mode.** The repository state only picks the path within it. A readiness question or upgrade preview in a repository without FIJIₕ reports `not installed`, runs no APM command, and offers the install.
+- **Prerequisite before change.** `apm --version` is checked in every mode before the first APM command; when APM is missing or too old, no APM command runs and the environment and convention checks continue.
+- **Minimal user effort.** Each convention is stated, inferred (sampled from 20 branches and commits and 10 merged pull requests, more than half agreeing), default, or gap. Only blocking gaps and conflicting sources become questions, and an answer that changes the proposal is shown again before anything is written.
+- **Tight write boundary.** APM-managed files change only through APM commands, nothing is committed, and GitHub and Jira settings are only read.
+- **Reliable changelog and attribution.** The installed changelog is matched to the lock through `.apm-pin`, with fallbacks that end in an explicit "unavailable". Status and content hashes taken before and after each APM command separate its changes from the user's.
+- *Optional notes:*
+  - Upgrade Review adds items to the environment and convention checks that run before it.
+  - Change attribution does not see gitignored deploy directories or user-level MCP files such as Hermes's `~/.hermes/config.yaml`.
+  - The description is about 430 characters, against a 200-character target.
+  - Step 2 is one long sentence; the not-installed fallback could be split out.

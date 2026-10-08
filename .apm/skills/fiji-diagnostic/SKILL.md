@@ -10,7 +10,7 @@ FIJIₕ needs no policy file beyond the project's `AGENTS.md` and instructions. 
 
 ## Checks
 
-Read `apm.lock.yaml` first. When it is absent, report FIJIₕ as not installed (`apm install panz3r/fijih#<version>`) and stop.
+Read `apm.lock.yaml` first. When it is absent, report FIJIₕ as not installed (`apm install panz3r/fijih#<version>`, or `/fiji-setup-project`, which also adds the project conventions FIJIₕ reads) and stop.
 
 | Check | Location | Pass condition |
 |---|---|---|

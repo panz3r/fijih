@@ -838,6 +838,54 @@ grep -F 'A refinement that changes the issue type reads the new type'"'"'s requi
 grep -F 'every other field that will be written (such as required custom fields) with its value' \
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
   fiji_die "prepare-jira-issue skill writes fields the user did not see in the approval request"
+grep -F 'Write only after the user approves it as presented; an answer that changes the text is a new proposal' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project skill writes convention files without the user's approval"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Change APM-managed files (`apm.lock.yaml`, the deployed `.agents/skills/fiji-*` and other target directories, the MCP entries APM writes) only through APM commands' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project skill may hand-edit APM-managed files"
+grep -F 'ask only about a gap that blocks a run and that nothing can be inferred for, or about sources that conflict' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project skill asks about conventions it can infer"
+grep -F '**upgrade preview** (the user asks what a newer version changes, without asking to install it)' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project skill installs when the user only asks what a version changes"
+grep -F 'For an upgrade preview, determine the versions and the delta per Versions and Changelog Delta in upgrade.md and run no APM command' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project upgrade preview may run APM commands"
+grep -F 'for a readiness check run only its Install step 2 (audit and repair, no version change)' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project readiness check skips the audit"
+grep -F 'For a downgrade, the delta is every entry after the target up to and including the installed version, and each one is reviewed in reverse' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup-project downgrade does not review the removed changes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Before the first APM command, confirm `apm --version` is 0.28.0 or later' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project runs APM commands before checking the APM version"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A readiness check or upgrade preview while the lock does not record FIJIₕ reports it as `not installed`, runs no APM command' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project installs FIJIₕ when the user only asked whether the repo is ready"
+grep -F '| **Gap**: the pull request stays draft and no reviewers are requested |' \
+  "$SKILLS_ROOT/fiji-setup-project/SKILL.md" >/dev/null || \
+  fiji_die "setup-project skill does not treat a missing owning team as blocking"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'read the installed changelog from `apm_modules/panz3r/fijih/CHANGELOG.md` before installing anything, because the install replaces it' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup-project upgrade reads the installed changelog after the install replaced it"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'under `dependencies:` → `apm:` or `devDependencies:` → `apm:`; edit whichever holds it' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup-project upgrade ignores a FIJIₕ entry under devDependencies"
+grep -F 'anything but an upgrade preview still runs the audit (Install step 2) before the environment check' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup-project skips the audit when FIJIₕ is already current"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'it holds the installed version only when `apm_modules/panz3r/fijih/.apm-pin` records the lock'"'"'s `resolved_commit`' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup-project trusts a cached changelog it cannot match to the lock"
 grep -F 'file only the ones the user approves, exactly as approved' \
   "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill files feedback without the user's approval"
