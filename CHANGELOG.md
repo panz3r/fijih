@@ -12,6 +12,17 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Fixed
 
 - When a required check fails after cleanup because the base branch moved, post-cleanup reverification now asks whether to merge the base branch into the work-item branch. Once you approve, `fiji-deliver-change` merges it, blocks on any conflict, pushes, and reverifies. Reverification also blocks when a push after the handoff dismissed approvals, until the pull request is reviewed again ([#46](https://github.com/panz3r/fijih/issues/46)).
+- `fiji-help`, `fiji-diagnostic`, and `fiji-retrospective` send FIJIₕ install and upgrade problems (a missing lock, a lock that disagrees with `apm.yml`, a missing prerequisite) to `fiji-setup-project`, instead of suggesting a bare `apm install` that skips the upgrade review or drops FIJIₕ.
+- `fiji-setup-project` installs the version you chose when `apm.yml` already declares a different one, completes a version bump when invoked with no mode, stops before installing a version that needs a newer APM (when the target's changelog is readable only after the install, it reports the minimum as unchecked), and lists the deploy and MCP files outside `git status` it could not compare.
+- The orchestrator starts Plan for a new Jira issue instead of treating its absent work item as lost; for a work item that is missing although branch history or a branch shows it existed, it blocks and names the commit to restore instead of rebuilding it. It also blocks on an unknown work-item `schema` or `workflow` version, and passes any decision at the Source reconciliation or Review remediation checkpoint to its phase instead of presenting the checkpoint again. Its blocked reports name `fiji-setup-project` or `fiji-prepare-jira-issue` when they repair the cause.
+- `fiji-reconcile-source` adopts pending differences per your decision: an additive change is no longer lost when you approve only part of a reconciliation.
+- `fiji-address-pr-review` handles a changes-requested review with no inline threads, stops waiting for a Copilot re-review after 15 minutes (or the limit your `AGENTS.md` sets), and commits its work-item records before returning blocked.
+- A `ci-fail` re-entry completes only once CI measures the criterion met, and records CI results in the canonical evidence line.
+- `fiji-quality-review` replaces the Quality Gate section on a re-review, so fixed findings from an earlier round are not turned into tasks again; a scoped re-review keeps the earlier findings and risks outside its scope.
+- `fiji-finalize-work-item` no longer writes the Implementation Record entries whose absence it reports.
+- `fiji-draft-work-item` reads CI jobs from the repository's workflow files instead of asking, and blocks on a media-only issue with no description from you.
+- `fiji-deliver-change` keeps exactly one marked Jira handoff comment (it blocks with the approved text when it can neither edit nor delete an existing one), counts a changes-requested review as an open finding, and fetches the base branch before checking a Base Sync merge.
+- `fiji-retrospective` points product follow-ups found in a run to `fiji-prepare-jira-issue`.
 
 ## [0.2.0] - 2026-10-06
 

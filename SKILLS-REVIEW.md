@@ -1,6 +1,6 @@
 # FIJIₕ Skill Review
 
-The current quality status of every skill in the bundle, as reviewed at commit `7769931`; later commits only add `--name-status` to the retrospective's `git log` and add `validate` pins (version 0.2.0-dev). `fiji-setup-project` was added later and reviewed at commit `92f93db` (version 0.3.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
+The current quality status of every skill in the bundle, as reviewed for the 0.3.0 release (version 0.3.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
 
 ## How to read the scores
 
@@ -30,101 +30,102 @@ The current quality status of every skill in the bundle, as reviewed at commit `
 | `fiji-help` | **A** | 10/10 | 0 |
 | `fiji-diagnostic` | **A** | 10/10 | 0 |
 | `fiji-setup-project` | **A** | 10/10 | 0 |
+| `fiji-prepare-jira-issue` | **A** | 10/10 | 0 |
 
-The key rules behind each grade, including every rule a review fix added or restored, are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
+The key rules behind each grade are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
 
 ## Per-skill results
 
 ### fiji-orchestrate-development: A
 
-- **Observable verification.** Checkpoint Verification checks only what the orchestrator can observe:
-  - the result's changed files and commits against the sections and systems the phase owns;
-  - its reported IDs and writes against Jira Mutations by Phase and the Preflight tool availability;
-  - the validation status;
-  - the checkpoint policy.
-- **Resumes after lost context.** When no phase result from this session backs a pending checkpoint, the claims checked are the work item's recorded state.
-- **Read-only terminal access.** The allowlist rules out `--output` and any other file-writing option on every listed git command.
-- **Each rule stated once.** The scope-change definition lives in `lifecycle.md`, the checkpoint exceptions in `resume.md`, and the routing definitions under `lifecycle.md` Definitions. The Result Transitions table matches the phase skills' behavior, and Ready-for-review verification only requires the title to match a change-intent summary when the project has one.
+- **New issues are not lost items.** Resume step 5 tells three cases apart:
+  - A Jira issue with no work-item history is new, and routing row 3 starts Plan.
+  - A work item that branch history shows existed blocks, naming the commit to restore.
+  - When a branch or pull request exists but no work-item commit, the run blocks with that evidence, so the user decides how to continue.
+- **Explicit version check.** `schema` must be `fiji/work-item/v1` and `workflow` must match the template. Any other value is contradictory state, reported with the found and installed values.
+- **Every decision is routed.** Row 7 passes any decision at `source-reconciliation` or `review-remediation` to the owning phase, so no decision presents the checkpoint again. Row 8 defers to Checkpoint Approval for its exceptions, which are stated once.
+- **Blocked reports name the fix.** A missing convention or tool names `/fiji-setup-project`, and a gap in the Jira issue names `/fiji-prepare-jira-issue`.
 - *Optional notes:*
-  - After a lost-context resume, the claimed head is the commit that last set `lifecycle.checkpoint`. A later commit that leaves the checkpoint alone therefore fails `--expect-head`. That is safe, but it may cost an extra repair round.
-  - Step 7 repeats the file-or-stdin validation detail from `phase-contract.md`.
-  - When a project has no change-intent convention, Ready-for-review checks only that the title carries the Jira key, not its release text.
+  - lifecycle.md's subphase list leaves out Base Sync and Stacked Pull Requests.
+  - `lifecycle.checkpoint` is a free string in the frozen v1 schema.
 
 ### fiji-draft-work-item: A
 
-- **Defined repairs.** A checkpoint-verification repair fixes what the contradicted evidence names, and blocks when no fix reaches it. Its CI-only criteria are gated like those of a new plan, and it updates Operational Requirements when it changes whether delivery needs configuration outside the repository.
-- **Entry rule.** The skill commits only on `artifacts.branch`, starts from a clean worktree, and reuses the branch of an earlier blocked run.
-- **No half-finished plans.** A block discards the partial draft, so a resumed run can never present an incomplete plan for approval.
-- **Gate order and fallbacks.** The CI-only gate runs before criteria are drafted, and an unread Figma design is recorded as a risk.
-- *Optional note:* step 1 and the Inputs bullet are long, multi-clause sentences.
+- **Reads CI jobs itself.** The blocking-decision check accepts the repository's CI definitions as evidence for the job behind a `(verify: ci)` criterion, so the skill never asks the user for a job it can read.
+- **Media-only issues.** With no description from the user and none already quoted, Plan blocks before creating a branch and never plans with no product source.
+- **Targeted Repair section.** The repair procedure has its own section after the steps, with a one-line route at the top.
 
 ### fiji-reconcile-source: A
 
-- **Defined difference classes.** Editorial, additive, scope-removing and conflicting are each defined, and an ambiguous difference counts as conflicting. A Jira change to what a criterion requires therefore always reaches the user.
-- **Accepted risks.** The risks the user accepts are the `Reconciliation risk:` entries the user saw. A new risk found during an approved adoption escalates again.
-- **No loop.** The approval check runs right after the Jira fetch, so a moved revision is handled as an unapproved run instead of looping.
+- **Write scope in one place.** One statement lists what the skill changes. It stages only the work-item file and blocks on uncommitted work-item changes, so it never commits another phase's edits.
+- **Every decision is applied.** After any decision, editorial and additive differences are adopted unless rejected, and conflicting or scope-removing ones only when approved. An unclear decision blocks with a question.
+- **Risks survive.** A pending risk keeps the checkpoint over step 6's reset. A step-5 escalation records its new risks, so they are not escalated a second time.
 
 ### fiji-implement-work-item: A
 
-- **Rework becomes tasks.** Every invocation records its work as tasks: blocking quality findings, unmet criteria and `ci-unmet` criteria all become tasks, while minor findings stay optional. A resumed run therefore picks up exactly what is left.
-- **Explicit classification.** Each invocation is first classified as a re-entry, a targeted repair or a first run. A verification repair quotes the contradicted evidence.
-- **Jira fallback.** A missing or failed Jira work-started transition is recorded as a risk.
+- **One first commit.** The entry gate says which writes go in the first work-item commit and that the Jira transition follows it.
+- **`ci-fail` re-entries measure on CI.** `pending-ci` does not satisfy a criterion the re-entry targets. The re-entry:
+  - blocks without push rights;
+  - names the runs it watches, and blocks when one is still running once the wait budget is spent;
+  - records results in the canonical `ci-met`/`ci-unmet` line.
 
 ### fiji-quality-review: A
 
-- **Named sources for `fail`.** A `fail` gate comes from an unmet criterion, a validation that the Testing Strategy or the project's instructions require, or a blocking finding.
-- **`unverified` entries.** An `unverified` Operational Requirements entry is residual risk and gives the gate `concerns`.
-- **Suspected issues.** An issue that cannot be reproduced is recorded under `risks` together with what would confirm it.
-- **Residual risks persist.** Residual risks are written to the Quality Gate section, so Finalize still has them after a resume with lost context.
+- **One current gate.** Each review replaces the Quality Gate section. A scoped `user-request` review carries forward the earlier findings and risks still present outside its scope, so Implementation never re-tasks fixed findings and Finalize keeps accepted follow-ups.
+- **Non-overlapping gates.** `pass` excludes residual risk. Residual risk never makes the gate `fail`: a suspected blocker must be reproduced as a `blocking` finding first.
 
 ### fiji-finalize-work-item: A
 
-- **Defined evidence.** A task's evidence is its Implementation Record entry plus a commit, or, for a manual check, the user's reported passing result quoted in that entry, where Implementation records it. A criterion's evidence is its Validation Evidence line.
-- **Read-only risk gathering.** Risks and follow-ups are gathered for the result from named sources, and nothing is written to the work item.
+- **Checks evidence without writing it.** A task's evidence must cite a commit in range. A missing Implementation Record entry, commit citation, or Validation Evidence line stays missing and is reported, never backfilled.
 
 ### fiji-deliver-change: A
 
-- **Exact write list.** The skill lists exactly what it writes, including the stacked-PR base fast-forward, and names the owner of everything else.
-- **One CI decision table.** Delivery's CI outcome is decided by a first-match table, so a `ci-unmet` result takes precedence.
-- **No unrequested artifacts.** The skill creates no change-intent file when the project names no such convention.
-- *Optional notes:*
-  - The stale-draft rewrite in Record could say "with no `Approved:` entry".
-  - The pointer line in Phase Result adds no decision.
+- **Exactly one handoff comment.**
+  - Before posting, the skill confirms it can edit or delete the existing marked comment.
+  - When it can do neither, or when several marked comments exist, it posts nothing and blocks with the approved text.
+- **Human-reviewer findings defined in the skill.** Both the Jira handoff gate and post-cleanup reverification count changes-requested reviews, not only threads.
+- **Base checks against a fetched base.** Post-cleanup reverification and Base Sync:
+  - fetch `origin/<base>` first and block when the fetch fails;
+  - treat every `merge-base` exit code other than 0 and 1 as an error;
+  - take the head branch from the pull request.
+- *Optional notes:* the case where the QA Engineer is the pull request author is not settled, and the description does not mention Stacked Pull Requests.
 
 ### fiji-address-pr-review: A
 
-- **Out-of-scope findings.** A valid finding whose fix needs out-of-scope work is `clarification-required`, so the user decides whether to widen scope.
-- **CI rules in one place.** The CI evidence rules live in their own section, and the result for CI-verified criteria is returned only after its work-item write is committed.
-- **Bounded wait.** The wait for a Copilot re-review has a stop condition, and a resumed pass still waits for a re-review an earlier pass left pending.
+- **Changes-requested reviews are findings.** In Review remediation, the skill classifies a changes-requested review with no threads, replies to it, records it, and requests its reviewer again; it never dismisses the review.
+- **Bounded Copilot wait.** The skill polls for 15 minutes, or the limit `AGENTS.md` sets, before blocking.
+- **No lost writes on a block.** Every blocked result, hold included, commits its pending work-item writes. The only exceptions are the scope-change block and the wrong-HEAD block.
 
 ### fiji-retrospective: A
 
-- **Explicit gates.** Consent, write scope, redaction and deduplication are each gated, and filing in public requires the user's approval.
-- **Finds past runs.** Started in a new session, the skill can find a run whose work item cleanup deleted.
-- **Duplicate check.** When the session cannot search existing issues, the skill asks the user to check for duplicates.
+- **Classification section.** Items are classified as learnings, feedback, or both, or as product follow-ups that go to `/fiji-prepare-jira-issue follow-up from <Jira ID>`.
+- **Diagnostic gate.** The skill runs `fiji-diagnostic` read-only before classifying an install problem. A `mismatch`, `restart needed`, or APM-side issue stays out of FIJIₕ feedback.
 
 ### fiji-help: A
 
-- **Read-only scope.** The skill uses only the orchestrator's read-only command allowlist, which it links to rather than copies.
-- **Missing prerequisites.** A missing tool or missing push access counts as a missing prerequisite, as defined by Capability Preflight.
-- **Restorable work items.** A work item that cleanup did not remove is reported as one the orchestrator will restore, not as a fresh start.
+- **Install state goes to setup.** A missing lock or a lock that disagrees with `apm.yml` routes to `/fiji-setup-project`. A missing prerequisite goes to setup, to diagnostic, or gets `restart needed`.
+- **One recommendation.** An install or prerequisite fix comes first, followed by the routed command to run after it.
+- **Missing work items match resume.** The three step 5 cases are reported the same way the orchestrator handles them.
 
 ### fiji-diagnostic: A
 
-- **Status and evidence kept apart.** The status (`pass`, `mismatch` or `unknown`) is reported separately from the evidence class.
-- **Per-runtime MCP ownership.** MCP ownership is reported per runtime and comes from the lock's `mcp_config_provenance`. When a server is shared, the value can be a list.
-- **Fallback for unidentified files.** When a runtime's configuration file cannot be identified, the skill uses that runtime's documented default file, or reports `unknown` if there is none.
-- **When to pass `--target`.** The skill states an observable condition for adding `--target`.
+- **Scope boundary.** Install, upgrade, and readiness belong to `fiji-setup-project`. This skill checks only that the install matches its lock.
+- **No destructive repair.** A lock-only install or a version bump routes to `/fiji-setup-project`, so `apm install` cannot silently drop FIJIₕ or skip the upgrade review.
+- **Separate statuses.** Artifact presence and audit-proven integrity are separate checks. `restart needed` is an MCP ownership status, and drift that `--frozen` does not clear is reported for a manual fix, with no repeated command.
 
 ### fiji-setup-project: A
 
-- **The request decides the mode.** The repository state only picks the path within it. A readiness question or upgrade preview in a repository without FIJIₕ reports `not installed`, runs no APM command, and offers the install.
-- **Prerequisite before change.** `apm --version` is checked in every mode before the first APM command; when APM is missing or too old, no APM command runs and the environment and convention checks continue.
-- **Minimal user effort.** Each convention is stated, inferred (sampled from 20 branches and commits and 10 merged pull requests, more than half agreeing), default, or gap. Only blocking gaps and conflicting sources become questions, and an answer that changes the proposal is shown again before anything is written.
-- **Tight write boundary.** APM-managed files change only through APM commands, nothing is committed, and GitHub and Jira settings are only read.
-- **Reliable changelog and attribution.** The installed changelog is matched to the lock through `.apm-pin`, with fallbacks that end in an explicit "unavailable". Status and content hashes taken before and after each APM command separate its changes from the user's.
+- **Installs the chosen version.** When `apm.yml` already declares FIJIₕ, its ref is set to the target before `apm install`.
+- **Mode from repository state.** A bare invocation (for example, one routed from help or diagnostic) takes its mode from repository state, so a version bump is completed.
+- **APM minimum.** A changelog delta that raises the minimum APM version stops APM commands. When the delta can only be read after the install, the minimum is reported as `unchecked before install`.
+- **Complete change list.** Change attribution hashes gitignored deploy directories and user-level MCP files, or lists them as `not checked`. Figma is reported as `conditional`.
 - *Optional notes:*
-  - Upgrade Review adds items to the environment and convention checks that run before it.
-  - Change attribution does not see gitignored deploy directories or user-level MCP files such as Hermes's `~/.hermes/config.yaml`.
-  - The description is about 430 characters, against a 200-character target.
-  - Step 2 is one long sentence; the not-installed fallback could be split out.
+  - The description is about 365 characters, against a 200-character target.
+  - A readiness check runs `apm install --frozen` on drift without asking.
+
+### fiji-prepare-jira-issue: A
+
+- **Deterministic format.** The skill reads the 10 most recent issues of the same type, and defines the target's author for a new issue, a follow-up, and a split slice.
+- **Readiness matches Plan.** A Rule 1 gap (media only) is reported with the description question the orchestrator will ask.
+- **Fallbacks.** A follow-up with no matching run, or with no GitHub tools, still drafts and reports what it could not read under Grounding. The output covers checked-but-unchanged issues and drafts not yet in Jira.
+- *Optional notes:* the description has no trigger phrase for follow-ups, and the Bug/Task skeleton has no Decisions heading.
