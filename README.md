@@ -78,6 +78,12 @@ Put these in `AGENTS.md` or the instructions it points to:
 
 ## Usage
 
+Before a run, `/fiji-prepare-jira-issue` can write a new Jira story, task, or bug, or refine, split, or readiness-check an existing one. It learns the format from the project's own issues, checks each one against what Plan needs, and writes to Jira only the text you approve:
+
+```
+/fiji-prepare-jira-issue refine PROJ-123 to match the project's recent stories
+```
+
 Once installed, invoke the orchestrator from your agent's chat with a Jira ID, local work-item ID, or work-item path:
 
 ```

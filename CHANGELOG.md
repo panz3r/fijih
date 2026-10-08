@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- `fiji-prepare-jira-issue`: write, refine, split, or readiness-check Jira stories, tasks, and bugs before a run, in the format the project's own issues use, so Plan does not block on them. It also files a follow-up issue for a problem found in an earlier run, and writes to Jira only the text you approve.
+
 ## [0.2.0] - 2026-10-06
 
 ### Added

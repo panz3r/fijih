@@ -747,6 +747,51 @@ grep -F 'for terminal commands, use only those that the role statement of' \
 grep -F 'check branch history for a committed copy of the named item (resume.md step 5)' \
   "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
   fiji_die "help skill reports an unexpectedly missing work item as a fresh start"
+grep -F 'Change only what the user approves, exactly as approved' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill writes to Jira without the user's approval"
+grep -F 'An answer that changes the text is a new proposal: present it again before writing' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill writes changed text without presenting it again"
+grep -F 'Read the 5–10 most recently created issues of the same type in the project' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill does not learn the format from the most recent sibling issues"
+grep -F 'Issues by the target'"'"'s own author alone do not set the format' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill lets one author's style set the project format"
+grep -F 'compare the target against each extracted convention' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill refines without listing format differences"
+grep -F 'propose refining or linking it instead of creating a duplicate' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill creates issues without a duplicate search"
+grep -F 'run SKILL.md step 1'"'"'s create checks' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/references/follow-up-from-run.md" >/dev/null || \
+  fiji_die "prepare-jira-issue follow-ups skip the create checks and duplicate search"
+grep -F 'A Rule 3 gap is blocking: Plan stops on it' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill does not mark CI-only criteria without a job as blocking"
+grep -F 'or the issue'"'"'s own scope adds or changes that job with a pull-request trigger' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill drifts from the draft skill's CI-only criterion rule"
+grep -F 'when no form does, follow the most recent issue by an author other than the target'"'"'s' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill has no tie-break when recent issues disagree on format"
+grep -F 'each gap described in plain language with its rule number in parentheses' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill reports readiness gaps by bare rule number"
+grep -F 'propose refining it into one of the slices (it keeps its key, comments, and links) and creating the rest' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill leaves the original issue undefined when splitting"
+grep -F 'For each new issue (a create, a follow-up, or a split slice)' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill skips required-field and duplicate checks for some new issues"
+grep -F 'A refinement that changes the issue type reads the new type'"'"'s required fields the same way' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill changes an issue type without reading its required fields"
+grep -F 'every other field that will be written (such as required custom fields) with its value' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill writes fields the user did not see in the approval request"
 grep -F 'file only the ones the user approves, exactly as approved' \
   "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill files feedback without the user's approval"
