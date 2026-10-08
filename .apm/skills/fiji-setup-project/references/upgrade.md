@@ -1,6 +1,6 @@
 # Install and Upgrade
 
-Read for an install, lock only, upgrade, downgrade, upgrade preview, or post-bump (SKILL.md step 1); a readiness check uses Install step 2 only. An upgrade preview uses Versions and Changelog Delta only.
+Read for an install, lock only, upgrade, downgrade, upgrade preview, or post-bump (SKILL.md step 1); a readiness check uses Install step 2 only. An upgrade preview uses Versions, Changelog Delta, and Upgrade Review.
 
 ## Versions
 
@@ -15,7 +15,7 @@ FIJIₕ's entry in `apm.yml` is `panz3r/fijih#<ref>` under `dependencies:` → `
 | Post-bump, not installed: `apm.yml`'s ref differs from the lock's | The lock's | `apm.yml`'s ref |
 | Post-bump, installed: the lock already records the new ref | The lock's version before the bump: `git diff HEAD -- apm.lock.yaml` while uncommitted, else `git log -p -- apm.lock.yaml` | The lock's |
 
-A version the user names, or `main`, needs no lookup: APM resolves it. Otherwise the latest tag is the highest `vX.Y.Z` on panz3r/fijih, listed through any route SKILL.md Inputs permits: the GitHub MCP, `gh api repos/panz3r/fijih/tags`, or `git ls-remote --tags --refs https://github.com/panz3r/fijih`. When no route lists tags, take the highest released version visible locally (the newest version heading in the cached `apm_modules/panz3r/fijih/CHANGELOG.md`, or the lock's `version`, skipping `-dev` versions and `[Unreleased]`), use its tag `v<version>` as the ref (`0.2.0` → `v0.2.0`), label it `latest visible, unconfirmed`, and continue with it.
+A version the user names, or `main`, needs no lookup: APM resolves it. Otherwise the latest tag is the highest `vX.Y.Z` on panz3r/fijih, listed through any route SKILL.md Inputs permits, tried in turn: the GitHub MCP, `gh api repos/panz3r/fijih/tags`, or `git ls-remote --tags --refs https://github.com/panz3r/fijih`. When no route lists tags, take the highest released version visible locally (the newest version heading in the cached `apm_modules/panz3r/fijih/CHANGELOG.md`, or the lock's `version`, skipping `-dev` versions and `[Unreleased]`), use its tag `v<version>` as the ref (`0.2.0` → `v0.2.0`), label it `latest visible, unconfirmed`, and continue with it.
 
 FIJIₕ is current when the target equals the installed version, or, for `main`, when the lock's `resolved_commit` equals the commit `gh api repos/panz3r/fijih/commits/main` or `git ls-remote https://github.com/panz3r/fijih main` shows (when neither is reachable, an install, upgrade, or post-bump runs the install and compares the lock afterwards; an upgrade preview reports the `main` commit as unconfirmed and runs nothing): report that and skip the install; anything but an upgrade preview still runs the audit (Install step 2) before the environment check. Install an older target only when the user named it (a downgrade).
 
@@ -30,7 +30,7 @@ The delta is every entry under a version heading after the installed version, up
 ## Install
 
 1. Install: when `apm.yml` declares FIJIₕ, set its ref to the target if it differs, then `apm install`; otherwise `apm install panz3r/fijih#<ref>`. Upgrade or downgrade: set the ref in `apm.yml`, then `apm install`. Post-bump, not installed: `apm install`. Post-bump, installed: run nothing before the audit. When `apm.yml` lists no `targets:` and APM's detection misses the team's runtime, add `--target <runtime>`.
-2. Run `apm audit --ci`. On drift, run `apm install --frozen`, then `apm audit --ci` again. When it still fails, stop installing, report the output, recommend `/fiji-diagnostic`, and continue with the environment and convention steps.
+2. Run `apm audit --ci`. On drift, run `apm install --frozen`, then `apm audit --ci` again. When it still fails, stop installing, report the output, recommend `/fiji-diagnostic`, and continue with the environment and convention steps. When the audit cannot run or does not finish, report `apm audit --ci: not completed (<reason>)`, recommend `/fiji-diagnostic`, and continue the same way.
 
 ## Upgrade Review
 
@@ -42,5 +42,5 @@ Decide each delta entry's project-side impact:
 | A requirement: a tool, MCP server, APM version, or runtime capability | Add it to the environment check |
 | A new user-invoked skill | One line: what it is for and its command |
 | Behaviour the team sees in a run (checkpoints, what FIJIₕ writes to Jira or GitHub, when it blocks) | A 'review this' note naming what changes for the team |
-| The work-item schema or run state | A note to check active work items under `_plans/fiji-work-items/` with `/fiji-help` |
+| The work-item schema or run state | When `_plans/fiji-work-items/` holds work items, a note to check them with `/fiji-help` |
 | Internal only (size, wording, a fix with no visible change) | Counted in one summary line |

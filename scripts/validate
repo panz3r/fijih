@@ -1138,6 +1138,20 @@ do
 done
 
 # Rules restored or added by the 0.3.0 skill review.
+grep -F 'An upgrade preview uses Versions, Changelog Delta, and Upgrade Review.' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup previews an upgrade without its project-side review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When the audit cannot run or does not finish, report `apm audit --ci: not completed (<reason>)`' \
+  "$SKILLS_ROOT/fiji-setup-project/references/upgrade.md" >/dev/null || \
+  fiji_die "setup has no fallback for an audit that does not finish"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A form is the ordered set of section headings and their level; descriptions with no headings share the form `no headings`.' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill leaves the sibling form undefined"
+grep -F 'counting a form only when at least one issue sharing it is by an author other than the target' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill lets the target's own author set the format"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'or a decision Resume Routing row 7 passes on at `source-reconciliation` or `review-remediation`, the checkpoint name and the user'"'"'s decision verbatim' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
