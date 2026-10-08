@@ -8,6 +8,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 - `fiji-prepare-jira-issue`: write, refine, split, or readiness-check Jira stories, tasks, and bugs before a run, in the format the project's own issues use, so Plan does not block on them. It also files a follow-up issue for a problem found in an earlier run, and writes to Jira only the text you approve.
 
+### Fixed
+
+- When a required check fails after cleanup because the base branch moved, post-cleanup reverification now asks whether to merge the base branch into the work-item branch. Once you approve, `fiji-deliver-change` merges it, blocks on any conflict, pushes, and reverifies. Reverification also blocks when a push after the handoff dismissed approvals, until the pull request is reviewed again ([#46](https://github.com/panz3r/fijih/issues/46)).
+
 ## [0.2.0] - 2026-10-06
 
 ### Added

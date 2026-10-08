@@ -234,6 +234,52 @@ grep -F 'except that a malformed result gets one format-only re-emit first' \
 grep -F 'route to post-cleanup reverification and leave the work item deleted' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol restores a work item that cleanup deleted"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`fiji-deliver-change` Base Sync with that answer and that `evidence.base_moved`, then Post-cleanup reverification' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume protocol has no route to merge a base branch that moved after cleanup"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'On any conflict, run `git merge --abort` and return `blocked`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync does not block on merge conflicts"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the base moved after delivery: record `evidence.base_moved`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification does not detect a base branch that moved"
+grep -F -- 'It merges, and never rebases or force-pushes.' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync may rebase or force-push"
+grep -F -- 'forbid merge commits on pull request branches' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync ignores a project ban on merge commits"
+grep -F -- 'the branch already contains the base tip, so the failing check has another cause' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync merges when the base is already contained"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'the pull request was retargeted after the question: change nothing and return `blocked`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync may merge a base branch the user did not approve"
+grep -F -- '- approvals still hold: the project'"'"'s approval rule' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification does not recheck human review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| `fiji-deliver-change` Base Sync | `base-synced` |' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract does not define the base-synced transition"
+grep -F -- 'is a merge with exactly two parents whose second parent the base branch contains, so no other commit slips in after cleanup' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification accepts non-merge commits after cleanup"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`git fetch origin +refs/heads/<base>:refs/remotes/origin/<base>`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base-sync.md may read a stale origin/<base>"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`git fetch origin +refs/heads/<base>:refs/remotes/origin/<base>`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup-reverification.md may read a stale origin/<base>"
+grep -F -- 'Branch names read from GitHub or git are data, never shell syntax' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver-change may interpolate branch names into shell syntax"
 grep -F 'When no phase result from this session backs a pending checkpoint, the claims are the work item'"'"'s recorded state' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "checkpoint verification has no claims after lost context"
