@@ -10,7 +10,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
-- When a required check fails after cleanup because the base branch moved, post-cleanup reverification now asks whether to merge the base branch into the work-item branch. Once you approve, `fiji-deliver-change` merges it, blocks on any conflict, pushes, and reverifies ([#46](https://github.com/panz3r/fijih/issues/46)).
+- When a required check fails after cleanup because the base branch moved, post-cleanup reverification now asks whether to merge the base branch into the work-item branch. Once you approve, `fiji-deliver-change` merges it, blocks on any conflict, pushes, and reverifies. Reverification also blocks when a push after the handoff dismissed approvals, until the pull request is reviewed again ([#46](https://github.com/panz3r/fijih/issues/46)).
 
 ## [0.2.0] - 2026-10-06
 
