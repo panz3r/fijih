@@ -12,7 +12,7 @@ This skill writes only FIJIₕ's version ref in `apm.yml`, what the APM commands
 ## Inputs
 
 - An optional target version: `vX.Y.Z`, or `main` for the unreleased dev tip.
-- `apm.yml`, `apm.lock.yaml`, the repository and its git history, and read-only GitHub access (MCP tools, or `gh` when the project's instructions allow it) for merged pull requests, branch protection, and rulesets. Without GitHub access, a convention only GitHub shows takes its default, or becomes a question when it blocks a run, and the report says so.
+- `apm.yml`, `apm.lock.yaml`, the repository and its git history, and read-only GitHub access to the project (MCP tools, or `gh` when the project's instructions allow it) for merged pull requests, branch protection, and rulesets. Without it, a convention only GitHub shows takes its default, or becomes a question when it blocks a run, and the report says so. Reading FIJIₕ's own tags and changelog reads the FIJIₕ package, not the project: a missing `gh` allowance does not restrict it, so use any read-only route upgrade.md lists, except one the project's instructions forbid outright.
 
 ## Procedure
 
@@ -54,7 +54,7 @@ Placement:
 
 ## Output
 
-- **Install**: FIJIₕ version before and after (`unchanged` when current, `preview, nothing installed` for an upgrade preview), the commands run, the files they changed, and the `apm audit --ci` result; a failure that `apm install --frozen` does not clear goes to `/fiji-diagnostic`.
+- **Install**: FIJIₕ version before and after (`unchanged` when current, `preview, nothing installed` for an upgrade preview, and `latest visible, unconfirmed` on a target upgrade.md could not confirm), the commands run, the files they changed, and the `apm audit --ci` result; a failure that `apm install --frozen` does not clear goes to `/fiji-diagnostic`.
 - **Environment**: each check as `pass`, `missing`, or `restart needed`, with what closes it.
 - **Conventions**: a table of convention, status (stated, inferred, default, or gap), value, and source.
 - **Upgrade review** (upgrade, upgrade preview, and post-bump only): each changelog entry with project-side impact and its proposal or note, then one line for the entries without impact.
