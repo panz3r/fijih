@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Model routing: an `AI-MODELS.md` file at the project root maps three tiers (`light`, `standard`, `deep`) to models, with one column per runtime, and the orchestrator runs each phase on its tier. Plan runs at `deep`, source reconciliation at `standard`, and `fiji-finalize-work-item` and every `fiji-deliver-change` subphase at `light`; the other phases keep running on the session's model. A `## Skills` table raises any phase's tier, an optional `critic` row picks the model for `fiji-quality-review`, and a failed phase's one retry runs one tier higher. FIJIₕ reads the file even when git does not track it, so you can try routing locally first. Preflight reports routing as `off`, `available`, or `unavailable`, and an unavailable runtime never blocks a run. `fiji-setup-project` proposes the file from the models the runtime accepts, and on a runtime that pins models only through agent files it offers to create them, writing them only when you accept ([#51](https://github.com/panz3r/fijih/issues/51)).
+
 ## [0.3.0] - 2026-10-08
 
 ### Added

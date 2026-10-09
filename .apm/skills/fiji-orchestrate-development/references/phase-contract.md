@@ -19,6 +19,7 @@ Every phase invocation must include:
   - For Implementation after a block on a planned manual, live-app, or end-to-end check task: the user's reported result for that check, verbatim, naming the task it answers.
   - For any phase re-invoked after a blocked result whose `risks` asked the user a question, such as a Copilot pass blocked on a `clarification-required` finding: present the question, wait for the answer, and pass it naming the question it answers. An answer that changes an acceptance criterion, or tasks when the phase that asked is neither Plan nor Implementation, goes where [scope-change.md](scope-change.md) routes it instead.
 - The verified Jira/GitHub/Figma tool availability produced by Preflight.
+- The model tier and binding it runs with, and the routing mode, per [model-routing.md](model-routing.md); `off` when the project has no `AI-MODELS.md`.
 - Exact mutation systems and work-item sections owned by the phase, copied from the owning skill's scope statement and Entry Gate, including its Jira writes from Jira Mutations by Phase below. Never narrow them, except through Push Rights.
 - Push rights for the work-item branch: `may_push` of `true`, `false`, or `hold` (see Push Rights).
 - Required validations and retry budget.

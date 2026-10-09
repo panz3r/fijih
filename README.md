@@ -94,6 +94,30 @@ Once installed, invoke the orchestrator from your agent's chat with a Jira ID, l
 
 The orchestrator resolves the source, runs the current stage, and pauses at each checkpoint to present evidence and wait for your decision before continuing. At any point, ask `/fiji-help` to check the current lifecycle position and get a recommended next action without mutating anything. When a run completes or ends blocked, the orchestrator offers an optional wrap-up (`/fiji-retrospective`): save learnings for the project, to your agent's memory or the project's instructions, and file redacted feedback issues on this repository. Each item needs your approval first.
 
+### Model routing
+
+FIJIₕ can run each phase on the cheapest model expected to do it well. It reasons in three tiers, `light`, `standard`, and `deep`, and never names a model itself. An `AI-MODELS.md` file at your project root maps each tier to a model, with one column per runtime:
+
+```markdown
+# AI models
+
+## Tiers
+
+| Tier | claude | copilot | default |
+|---|---|---|---|
+| light | <model>/<effort> | - | - |
+| standard | <model>/<effort> | - | - |
+| deep | <model>/<effort> | - | - |
+
+## Skills
+
+FIJIₕ routing: shadow
+```
+
+Planning runs at `deep` and source reconciliation at `standard`. Finalize and every delivery subphase are procedural, so they run at `light`. The other phases run on your session's model. A `| Skill | Tier |` table under `## Skills` raises any FIJIₕ skill to a higher tier, and an optional `critic` row under `## Tiers` sets the model for the local quality review. A failed phase is retried once, one tier higher. The file uses a generic format, so other tools can read the same tables; FIJIₕ ignores sections it does not know.
+
+FIJIₕ reads the file whether or not git tracks it, so you can keep it out of version control (for example in `.git/info/exclude`) while you try routing. Without the file, every phase runs on your session's model. Routing also needs a runtime that lets a subagent run on a chosen model. When the runtime does not, Preflight reports routing as unavailable and every phase runs on the session's model; it never blocks a run. `/fiji-setup-project` proposes the file from the models your runtime accepts. On a runtime that pins models only through agent files, it offers to create one project-owned agent file per tier and creates them only if you accept. The full rules are in [`references/model-routing.md`](.apm/skills/fiji-orchestrate-development/references/model-routing.md).
+
 ## Upgrade And Uninstall
 
 `/fiji-setup-project` can run an upgrade for you: it moves `apm.yml` to the latest release (or the version you name), reinstalls and audits, and reviews the changelog since your installed version for anything to change on the project side. Ask it what a newer version changes to get that review without installing.

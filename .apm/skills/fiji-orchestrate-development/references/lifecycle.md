@@ -25,6 +25,7 @@ Read each only when its case applies:
 - [scope-change.md](scope-change.md): once Plan is approved, the user's answer or decision changes an acceptance criterion, or an answer to a blocked result's question changes tasks; or the work item holds a pending Plan amendment.
 - [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion.
 - [legacy-work-items.md](legacy-work-items.md): the work item has no `lifecycle.transition`.
+- [model-routing.md](model-routing.md): the project root holds `AI-MODELS.md`, before Preflight and every phase invocation.
 
 ## The Verify Rule
 
@@ -69,5 +70,6 @@ Every run, before the first mutation, Preflight records under `evidence.tool_ava
 - The output of the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result --check`, which confirms `jq` is available. Every result is validated with that script, so a missing `jq` blocks every phase.
 - Whether the work-item branch can be pushed: the repository has a remote (`git remote -v`) and a read-only `git ls-remote <remote>` succeeds. A missing or unreachable remote blocks the phases that push (Automated review onward, and a `ci-fail` re-entry); Plan, Implementation, and Local QA review continue, and the Local QA review checkpoint names the missing remote as a blocker for Delivery.
 - Which read-only surface can read repository rulesets, branch protection, and check-run `isRequired`: GitHub MCP tools, or read-only `gh api` calls when the project's instructions allow the `gh` CLI. Its absence never blocks; Plan marks the affected Operational Requirements entries `unverified` instead.
+- Model routing: `off`, `available`, or `unavailable` with the reason, per Preflight in [model-routing.md](model-routing.md). It never blocks.
 
 Any other missing or ambiguous required tool blocks every phase that depends on it: stop before the first such phase and report the missing tool. FIJIₕ uses only the probed tools, never a broader wildcard substitute, and runs every required verification operation.
