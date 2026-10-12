@@ -56,7 +56,7 @@ Use the Tiers column of the runtime this session runs in; when that column is mi
 - neither column has a model for its tier;
 - Preflight recorded `model_routing` as `unavailable`.
 
-When the runtime rejects a binding at spawn, spawn the same invocation again with `inherit`. That is not the failed-invocation retry. Report the rejected binding at the next checkpoint.
+When the runtime rejects a binding at spawn, spawn the same invocation again with `inherit`. That is not the failed-invocation retry. Report the rejected binding at the next checkpoint, per Routing Status below.
 
 The one retry of a failed invocation runs one tier higher than the failed one, up to `deep`. A retry of an `inherit` invocation stays `inherit`. A format-only re-emit goes back to the same agent, so its model does not change.
 
@@ -68,4 +68,8 @@ Capability Preflight in [lifecycle.md](lifecycle.md) records `evidence.tool_avai
 - `available`: the subagent-spawning tool's schema accepts a model choice, or the runtime defines every agent this runtime's cells name.
 - `unavailable`, with the reason: the file names models for this runtime, but neither is true.
 
-`unavailable` never blocks. Every invocation then runs with `inherit`, and the next checkpoint says once that routing is configured but unavailable, with the reason.
+`unavailable` never blocks. Every invocation then runs with `inherit`.
+
+## Routing Status
+
+The first checkpoint or blocked report this run presents states the routing status in one line: `available` with the mode and this runtime's binding per tier (for example `available, shadow: light <model>/<effort>, standard <model>/<effort>, deep <model>/<effort>, critic inherit`), `off` with the reason, or `unavailable` with the reason. Later checkpoints mention routing only for a binding the runtime rejected or a retry that ran one tier higher.
