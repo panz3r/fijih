@@ -4,7 +4,7 @@ Model routing runs each phase subagent on the cheapest model expected to meet th
 
 ## AI-MODELS.md
 
-Read `AI-MODELS.md` from the root the Model routing entry under On-Demand References in [lifecycle.md](lifecycle.md) finds it at, directly, whether or not git tracks it and whether or not any instructions file links to it: a team may keep it untracked while it tries routing. Its format is shared with other tools, so read only the sections below and ignore any other:
+Read the `AI-MODELS.md` that `find-ai-models` printed in Capability Preflight ([lifecycle.md](lifecycle.md)) directly, whether or not git tracks it and whether or not any instructions file links to it: a team may keep it untracked while it tries routing. Its format is shared with other tools, so read only the sections below and ignore any other:
 
 ```markdown
 # AI models

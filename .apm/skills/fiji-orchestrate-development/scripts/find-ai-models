@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Prints the AI-MODELS.md that model routing reads, or `none`. A linked
+# worktree falls back to the main worktree's root, because an untracked
+# AI-MODELS.md stays in the main checkout.
+
+fiji_die() {
+  printf 'fiji: %s\n' "$*" >&2
+  exit 1
+}
+
+TARGET=''
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --target)
+      if [ "$#" -lt 2 ] || [ -z "$2" ]; then
+        fiji_die "$1 requires a value"
+      fi
+      TARGET=$2
+      shift 2
+      ;;
+    *) fiji_die "unknown argument: $1" ;;
+  esac
+done
+
+[ -n "$TARGET" ] || fiji_die "usage: find-ai-models --target <project-root>"
+[ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
+TARGET=$(CDPATH='' cd -- "$TARGET" && pwd)
+
+if [ -f "$TARGET/AI-MODELS.md" ]; then
+  printf '%s\n' "$TARGET/AI-MODELS.md"
+  exit 0
+fi
+
+MAIN_ROOT=''
+if command -v git >/dev/null 2>&1; then
+  # The first line of `git worktree list --porcelain` names the main worktree.
+  FIRST_LINE=$(git -C "$TARGET" worktree list --porcelain 2>/dev/null || true)
+  FIRST_LINE=${FIRST_LINE%%$'\n'*}
+  case "$FIRST_LINE" in
+    'worktree '*) MAIN_ROOT=${FIRST_LINE#worktree } ;;
+  esac
+fi
+if [ -n "$MAIN_ROOT" ] && [ -f "$MAIN_ROOT/AI-MODELS.md" ]; then
+  printf '%s\n' "$MAIN_ROOT/AI-MODELS.md"
+  exit 0
+fi
+
+printf 'none\n'

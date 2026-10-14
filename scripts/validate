@@ -187,7 +187,7 @@ grep -F -- '- [legacy-work-items.md](legacy-work-items.md): the work item has no
   fiji_die "lifecycle does not list the legacy work item reference with its trigger"
 [ -s "$CONTRACT_ROOT/references/model-routing.md" ] || fiji_die "orchestrator model routing reference is missing"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '- [model-routing.md](model-routing.md): the project has `AI-MODELS.md`, before Preflight and every phase invocation.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F -- '- [model-routing.md](model-routing.md): Preflight'"'"'s `find-ai-models` printed a path; read it then, before recording model routing, and apply it to every phase invocation.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle does not list the model routing reference with its trigger"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '`unavailable` never blocks.' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
@@ -205,9 +205,11 @@ grep -F -- 'The one retry of a failed invocation runs one tier higher than the f
   fiji_die "model routing retries a failed invocation on the same model"
 grep -F -- 'The first checkpoint or blocked report this run presents states it in one line' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "model routing never reports its status, so a run that routes nothing goes unnoticed"
+[ -x "$CONTRACT_ROOT/scripts/find-ai-models" ] || \
+  fiji_die "find-ai-models script is missing or not executable"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'at the root of the main worktree (the first `worktree` line of `git worktree list --porcelain`)' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "model routing misses an untracked AI-MODELS.md when a run starts in a linked worktree"
+grep -F -- '- Model routing: run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/find-ai-models --target {project-root}`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "Preflight does not locate AI-MODELS.md with find-ai-models, so a linked worktree may route nothing"
 grep -F -- 'Create them only when the user explicitly accepts that offer; approving the rest of the proposal does not accept it.' "$SKILLS_ROOT/fiji-setup-project/references/model-routing.md" >/dev/null || \
   fiji_die "setup-project may write model routing agent files without explicit acceptance"
 if grep -rniwE 'haiku|sonnet|opus|gpt-[0-9][0-9a-z.-]*|gemini' "$SKILLS_ROOT" >/dev/null; then
@@ -1304,6 +1306,8 @@ grep -F 'When none matches, say so and ask for the work-item ID, branch, or pull
 for script in \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence" \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/validate-phase-result" \
+  "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/find-ai-models" \
+  "$ROOT/test/test-find-ai-models.sh" \
   "$ROOT/test/test-apm-install.sh" \
   "$ROOT/test/test-verify-git-evidence.sh" \
   "$ROOT/test/test-apm-mcp-upgrade.sh"
