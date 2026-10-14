@@ -4,7 +4,7 @@ Model routing runs each phase subagent on the cheapest model expected to meet th
 
 ## AI-MODELS.md
 
-Read `{project-root}/AI-MODELS.md` directly, whether or not git tracks it and whether or not any instructions file links to it: a team may keep it untracked while it tries routing. Its format is shared with other tools, so read only the sections below and ignore any other:
+Read `AI-MODELS.md` from the root the Model routing entry under On-Demand References in [lifecycle.md](lifecycle.md) finds it at, directly, whether or not git tracks it and whether or not any instructions file links to it: a team may keep it untracked while it tries routing. Its format is shared with other tools, so read only the sections below and ignore any other:
 
 ```markdown
 # AI models
@@ -72,4 +72,4 @@ Capability Preflight in [lifecycle.md](lifecycle.md) records `evidence.tool_avai
 
 ## Routing Status
 
-The first checkpoint or blocked report this run presents states the routing status in one line: `available` with the mode and this runtime's binding per tier (for example `available, shadow: light <model>/<effort>, standard <model>/<effort>, deep <model>/<effort>, critic inherit`), `off` with the reason, or `unavailable` with the reason. Later checkpoints mention routing only for a binding the runtime rejected or a retry that ran one tier higher.
+The first checkpoint or blocked report states the routing status per Capability Preflight in [lifecycle.md](lifecycle.md). Later checkpoints mention routing only for a binding the runtime rejected or a retry that ran one tier higher.

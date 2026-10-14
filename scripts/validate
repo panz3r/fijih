@@ -187,15 +187,14 @@ grep -F -- '- [legacy-work-items.md](legacy-work-items.md): the work item has no
   fiji_die "lifecycle does not list the legacy work item reference with its trigger"
 [ -s "$CONTRACT_ROOT/references/model-routing.md" ] || fiji_die "orchestrator model routing reference is missing"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '- [model-routing.md](model-routing.md): the project root holds `AI-MODELS.md`, before Preflight and every phase invocation.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F -- '- [model-routing.md](model-routing.md): the project has `AI-MODELS.md`, before Preflight and every phase invocation.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle does not list the model routing reference with its trigger"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '`unavailable` never blocks.' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing may block a run on a runtime without model choice"
 grep -F -- 'Each table row raises that FIJIₕ skill to at least its tier and never lowers one.' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing Skills rows may lower a phase's tier"
-# shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Read `{project-root}/AI-MODELS.md` directly, whether or not git tracks it and whether or not any instructions file links to it' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+grep -F -- 'directly, whether or not git tracks it and whether or not any instructions file links to it' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing ignores an untracked or unlinked AI-MODELS.md"
 grep -F -- 'read only the sections below and ignore any other' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing may misread sections other tools add to AI-MODELS.md"
@@ -204,8 +203,11 @@ grep -F -- '| `fiji-deliver-change` (every subphase) | `light` |' "$CONTRACT_ROO
   fiji_die "model routing does not run delivery at the light tier"
 grep -F -- 'The one retry of a failed invocation runs one tier higher than the failed one' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing retries a failed invocation on the same model"
-grep -F -- 'The first checkpoint or blocked report this run presents states the routing status in one line' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
-  fiji_die "model routing never reports its status, so a working run cannot be audited"
+grep -F -- 'The first checkpoint or blocked report this run presents states it in one line' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "model routing never reports its status, so a run that routes nothing goes unnoticed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'at the root of the main worktree (the first `worktree` line of `git worktree list --porcelain`)' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "model routing misses an untracked AI-MODELS.md when a run starts in a linked worktree"
 grep -F -- 'Create them only when the user explicitly accepts that offer; approving the rest of the proposal does not accept it.' "$SKILLS_ROOT/fiji-setup-project/references/model-routing.md" >/dev/null || \
   fiji_die "setup-project may write model routing agent files without explicit acceptance"
 if grep -rniwE 'haiku|sonnet|opus|gpt-[0-9][0-9a-z.-]*|gemini' "$SKILLS_ROOT" >/dev/null; then
