@@ -199,8 +199,11 @@ grep -F -- 'directly, whether or not git tracks it and whether or not any instru
 grep -F -- 'read only the sections below and ignore any other' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing may misread sections other tools add to AI-MODELS.md"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '| `fiji-deliver-change` (every subphase) | `light` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
-  fiji_die "model routing does not run delivery at the light tier"
+grep -F -- '| `fiji-deliver-change`: every other subphase (Delivery, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync) | `light` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing does not run procedural delivery subphases at the light tier"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| `fiji-deliver-change`: the Jira context handoff Draft, a Record whose `Jira handoff draft` is marked stale, and Post-cleanup reverification | `standard` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing runs the Jira handoff draft or post-cleanup reverification below the standard tier"
 grep -F -- 'The one retry of a failed invocation runs one tier higher than the failed one' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing retries a failed invocation on the same model"
 grep -F -- 'The first checkpoint or blocked report this run presents states it in one line' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
