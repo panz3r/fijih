@@ -185,6 +185,39 @@ grep -F -- '- [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '- [legacy-work-items.md](legacy-work-items.md): the work item has no `lifecycle.transition`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle does not list the legacy work item reference with its trigger"
+[ -s "$CONTRACT_ROOT/references/model-routing.md" ] || fiji_die "orchestrator model routing reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [model-routing.md](model-routing.md): Preflight'"'"'s `find-ai-models` printed a path; read it then, before recording model routing, and apply it to every phase invocation.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not list the model routing reference with its trigger"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`unavailable` never blocks.' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing may block a run on a runtime without model choice"
+grep -F -- 'Each table row raises that FIJIₕ skill to at least its tier and never lowers one.' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing Skills rows may lower a phase's tier"
+grep -F -- 'directly, whether or not git tracks it and whether or not any instructions file links to it' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing ignores an untracked or unlinked AI-MODELS.md"
+grep -F -- 'read only the sections below and ignore any other' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing may misread sections other tools add to AI-MODELS.md"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| `fiji-deliver-change`: every other subphase (Delivery, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync) | `light` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing does not run procedural delivery subphases at the light tier"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| `fiji-deliver-change`: the Jira context handoff Draft, a Record whose `Jira handoff draft` is marked stale, and Post-cleanup reverification | `standard` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing runs the Jira handoff draft or post-cleanup reverification below the standard tier"
+grep -F -- 'The one retry of a failed invocation runs one tier higher than the failed one' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing retries a failed invocation on the same model"
+grep -F -- 'The first checkpoint or blocked report this run presents states it in one line' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "model routing never reports its status, so a run that routes nothing goes unnoticed"
+[ -x "$CONTRACT_ROOT/scripts/find-ai-models" ] || \
+  fiji_die "find-ai-models script is missing or not executable"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- Model routing: run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/find-ai-models --target {project-root}`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "Preflight does not locate AI-MODELS.md with find-ai-models, so a linked worktree may route nothing"
+grep -F -- 'Create them only when the user explicitly accepts that offer; approving the rest of the proposal does not accept it.' "$SKILLS_ROOT/fiji-setup-project/references/model-routing.md" >/dev/null || \
+  fiji_die "setup-project may write model routing agent files without explicit acceptance"
+if grep -rniwE 'haiku|sonnet|opus|gpt-[0-9][0-9a-z.-]*|gemini' "$SKILLS_ROOT" >/dev/null; then
+  fiji_die "a skill names a vendor model; model routing uses tiers, and the project maps them to models"
+fi
 grep -F 'evidence.tool_availability' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle reference lacks capability preflight evidence"
@@ -1276,6 +1309,8 @@ grep -F 'When none matches, say so and ask for the work-item ID, branch, or pull
 for script in \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence" \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/validate-phase-result" \
+  "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/find-ai-models" \
+  "$ROOT/test/test-find-ai-models.sh" \
   "$ROOT/test/test-apm-install.sh" \
   "$ROOT/test/test-verify-git-evidence.sh" \
   "$ROOT/test/test-apm-mcp-upgrade.sh"

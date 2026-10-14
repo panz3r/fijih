@@ -67,6 +67,9 @@ jobs:
       - name: Test verify-git-evidence
         run: bash test/test-verify-git-evidence.sh
 
+      - name: Test find-ai-models
+        run: bash test/test-find-ai-models.sh
+
       - name: Test APM install, replay, repair, and uninstall
         env:
           GITHUB_TOKEN: ${{ github.token }}
