@@ -10,7 +10,7 @@ Every phase invocation must include:
 - When the invocation follows an approved checkpoint, or a decision Resume Routing row 7 passes on at `source-reconciliation` or `review-remediation`, the checkpoint name and the user's decision verbatim; for `source-reconciliation`, also the `evidence.source_revision` its escalating result reported.
 - For a targeted repair, the rejected checkpoint and the user's request verbatim (after a failed checkpoint verification, the contradicted evidence instead of a request).
 - The re-entry reason (e.g. `quality-fail`) when the invocation is a backward re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter; for `user-request`, also the checkpoint, the branch tip it was presented at, and the user's decision verbatim, or, after an answer to a blocked result's question, the question, the branch tip, and the answer verbatim.
-- For a Plan amendment, its inputs per [scope-change.md](scope-change.md).
+- For a Plan amendment, an Inline scope change, or a Scope record, its inputs per [scope-change.md](scope-change.md).
 - Expected success and blocked transitions.
 - Applicable `AGENTS.md`/project instructions and the phase's default checkpoint.
 - Required inputs and prior evidence, including the user's words verbatim in these cases:
@@ -52,6 +52,7 @@ Every result is a `fiji/phase-result/v1` object matching [phase-result.schema.js
 | `fiji-implement-work-item` | `implementation-complete` | `checkpoint: implementation-approval` |
 | `fiji-quality-review` | `quality-gate-recorded` (the gate itself goes under `evidence.gate`) | `Approved: implementation-approval — <decision>`, `phase: qa-review`, `checkpoint: null`, `quality.gate` |
 | `fiji-finalize-work-item` | `qa-reviewed` | `checkpoint: local-qa-review` |
+| `fiji-finalize-work-item` Scope record | `scope-recorded` | The changed criteria, `Scope change:`, and `Approved: scope change`; no `lifecycle` field |
 | `fiji-deliver-change` Delivery | `delivery-complete` | Written in Delivery's final commit; the earlier commit after pull-request creation writes `Approved: local-qa-review — <decision>`, `phase: automated-review`, `checkpoint: null`, `artifacts.pull_request` |
 | `fiji-address-pr-review` Copilot pass | `ready-for-review` | `checkpoint: ready-for-review` |
 | `fiji-deliver-change` Ready-for-review | `review-requested` | One commit after marking ready and requesting reviewers: `Approved: ready-for-review — <decision>`, `phase: remote-review`, `checkpoint: null` |
@@ -60,6 +61,7 @@ Every result is a `fiji/phase-result/v1` object matching [phase-result.schema.js
 | `fiji-deliver-change` Cleanup | `cleanup-complete` | Does not write `lifecycle.transition` |
 | `fiji-deliver-change` Post-cleanup reverification | `ready` | Does not write `lifecycle.transition` |
 | `fiji-deliver-change` Base Sync | `base-synced` | Writes no work item (already deleted) |
+| `fiji-deliver-change` Description refresh | `description-refreshed` | Writes no work item |
 | `fiji-deliver-change` Stacked Pull Requests step | `base-retargeted` (reported under the current `lifecycle.phase`) | Does not write `lifecycle.transition` |
 | `fiji-deliver-change` Delivery or `fiji-address-pr-review` Copilot pass with a `ci-unmet` criterion | `ci-unmet` (routes a `ci-fail` re-entry) | No checkpoint |
 

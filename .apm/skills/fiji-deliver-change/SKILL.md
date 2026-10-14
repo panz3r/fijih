@@ -8,7 +8,7 @@ Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instruct
 
 - Git: commits and pushes on `artifacts.branch` (Push Rights and CI Evidence), and in Stacked Pull Requests only, the fast-forward of the local new-base branch (including `git merge --ff-only` in the worktree that has it checked out), and in Base Sync only, a merge of the base branch into `artifacts.branch`.
 - The project's change-intent file.
-- GitHub: the pull request (create, metadata, draft-to-ready, Copilot and human review requests; base retarget only in Stacked Pull Requests).
+- GitHub: the pull request (create, metadata, description refresh, draft-to-ready, Copilot and human review requests; base retarget only in Stacked Pull Requests).
 - Jira: the one marked handoff comment (Jira Mutation Allowlist).
 - Work item: Validation Evidence `(verify: ci)` lines, the Review Record `Jira handoff draft` entry, Change Log entries, `lifecycle.phase`, `lifecycle.checkpoint`, `lifecycle.transition`, `lifecycle.status`, `artifacts.pull_request`, `artifacts.jira_context_comment_id`, `artifacts.base_branch`, and the file's deletion in Cleanup.
 
@@ -65,6 +65,10 @@ This skill's only Jira write is the handoff: at most one marked comment per work
 ## Stacked Pull Requests
 
 When `artifacts.base_branch` names a sibling work item's branch whose pull request has merged, follow `{project-root}/.agents/skills/fiji-deliver-change/references/stacked-pull-requests.md` (transition `base-retargeted`).
+
+## Description Refresh
+
+When the invocation asks for a Description refresh, follow `{project-root}/.agents/skills/fiji-deliver-change/references/description-refresh.md` (transition `description-refreshed`); it changes only the pull request body.
 
 ## Base Sync
 

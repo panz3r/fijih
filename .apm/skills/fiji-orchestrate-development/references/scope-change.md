@@ -4,7 +4,33 @@ Read this once Plan is approved and the user's answer or decision changes an acc
 
 ## Classifying the Answer or Decision
 
-A scope change is defined in Transition Rules in [lifecycle.md](lifecycle.md) and, at a checkpoint, routed per Checkpoint Approval in [resume.md](resume.md); elsewhere it gets a [Plan Amendment](#plan-amendment). Beyond that, an answer to a blocked result's question that adds or changes tasks but no criterion re-enters Implementation with reason `user-request`, unless the phase that asked is Plan, which applies it itself, or Implementation, which applies it as a targeted repair without a re-entry. The re-entry's reference is the one the Attempt Counter in [lifecycle.md](lifecycle.md) gives for an answer to a blocked result's question.
+A scope change is defined in Transition Rules in [lifecycle.md](lifecycle.md). At `plan-approval` and `source-reconciliation`, route it per Checkpoint Approval in [resume.md](resume.md); everywhere else, route it by its kind below. Beyond that, an answer to a blocked result's question that adds or changes tasks but no criterion re-enters Implementation with reason `user-request`, unless the phase that asked is Plan, which applies it itself, or Implementation, which applies it as a targeted repair without a re-entry. The re-entry's reference is the one the Attempt Counter in [lifecycle.md](lifecycle.md) gives for an answer to a blocked result's question.
+
+## Kinds of Scope Change
+
+Classify each scope change by what it changes, first match wins:
+
+| Kind | The change | Route |
+|---|---|---|
+| Full | Adds or changes a `(verify: ci)` criterion; adds a kind of check Testing Strategy does not already plan (paid, live, or external runs included); changes Operational Requirements; or the user asks to see the plan | [Plan Amendment](#plan-amendment) |
+| Narrowing | Only relaxes or removes criteria or adds an exception to one, adds no task, and each changed criterion's latest Validation Evidence line already meets its new wording | [Inline Scope Change](#inline-scope-change), recorded without new work |
+| Inline | Anything else | [Inline Scope Change](#inline-scope-change) |
+
+## The Answer Is the Approval
+
+A Narrowing or Inline change needs no `plan-approval`: the user's answer approves it, so the question must state the change exactly. Name each affected criterion with its new wording (or that it is removed), and the tasks the change adds. When the user's words do not determine the new wording, ask one more question that states it; that answer is the approval. Pass the user's words verbatim, the question or checkpoint they answer, the branch tip they saw, and the stated wording to the phase that writes it. That phase commits the Change Log entries `Scope change: <the user's words> — <the question or checkpoint> at <branch tip>` and `Approved: scope change — <the answer>` together.
+
+## Inline Scope Change
+
+The writer depends on where the answer arrives:
+
+| The answer arrives | Narrowing | Inline |
+|---|---|---|
+| To a blocked Implementation result, or at `implementation-approval` | `fiji-implement-work-item`, as a targeted repair | `fiji-implement-work-item`, as a targeted repair |
+| At `local-qa-review`, `ready-for-review`, or `jira-handoff` | `fiji-finalize-work-item` Scope record, then present the same checkpoint again (at `jira-handoff`, after the Jira handoff Draft rewrites the draft it marked stale) | Re-enter Implementation with reason `user-request` |
+| To a blocked Copilot pass or Review remediation result, or at `review-remediation` | `fiji-finalize-work-item` Scope record, then re-invoke `fiji-address-pr-review` with the rest of the answer | Re-enter Implementation with reason `user-request` |
+
+A Scope record runs under the current phase's `may_push` default per Push Rights in [phase-contract.md](phase-contract.md), so the branch tip still equals the pull request head when a pull request exists. When a writer finds that the change needs more than its kind allows (a Narrowing that the evidence does not meet, or an Inline change that turns out Full), it returns blocked, and the change is routed again as the next kind.
 
 ## Plan Amendment
 

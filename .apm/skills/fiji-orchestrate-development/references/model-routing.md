@@ -44,7 +44,7 @@ Tiers order as `light` < `standard` < `deep`. `light` is procedural work: follow
 | `fiji-quality-review` | `critic` when Tiers has a `critic` row; otherwise none |
 | `fiji-finalize-work-item` | `light` |
 | `fiji-deliver-change`: the Jira context handoff Draft, a Record whose `Jira handoff draft` is marked stale, and Post-cleanup reverification | `standard` |
-| `fiji-deliver-change`: every other subphase (Delivery, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync) | `light` |
+| `fiji-deliver-change`: every other subphase (Delivery, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync, Description refresh) | `light` |
 | `fiji-address-pr-review` (Copilot pass and Review remediation) | none |
 
 A skill's tier is the higher of its fixed tier and its row in Skills. A skill with neither runs on the session's model (`inherit`). The `critic` tier stands apart from the order: a Skills row for `fiji-quality-review` does not replace a `critic` row.
