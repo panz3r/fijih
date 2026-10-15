@@ -18,11 +18,11 @@ Classify each scope change by what it changes, first match wins:
 
 ## The Answer Is the Approval
 
-A Narrowing or Inline change needs no `plan-approval`: the user's answer approves it, so the question must state the change exactly. Name each affected criterion with its new wording (or that it is removed), and the tasks the change adds. When the user's words do not determine the new wording, ask one more question that states it; that answer is the approval. Pass the user's words verbatim, the question or checkpoint they answer, the branch tip they saw, and the stated wording to the phase that writes it. That phase commits the Change Log entries `Scope change: <the user's words> — <the question or checkpoint> at <branch tip>` and `Approved: scope change — <the answer>` together.
+A Narrowing or Inline change needs no `plan-approval`: the user's answer approves it, so the question must state the change exactly. Name each affected criterion with its new wording (or that it is removed), and the tasks the change adds. When the user's words do not determine the new wording, ask one more question that states it; that answer is the approval. Pass the user's words verbatim, the question or checkpoint they answer, the branch tip they saw, and each criterion's wording exactly as the question showed it to the phase that writes it; never expand or reword it, so the criterion holds only what the user approved. That phase commits the Change Log entries `Scope change: <the user's words> — <the question or checkpoint> at <branch tip>` and `Approved: scope change — <the answer>` together.
 
 ## Inline Scope Change
 
-The writer depends on where the answer arrives:
+The writer depends on where the answer arrives. A scope change answered alongside a `quality-fail` or `ci-fail` re-entry rides on that re-entry: its reason stays, and Implementation applies the change in the same first commit.
 
 | The answer arrives | Narrowing | Inline |
 |---|---|---|
