@@ -199,8 +199,9 @@ grep -F -- 'When any check fails, change nothing and make no commit' "$SKILLS_RO
 grep -F -- 'It writes only the pull request body: no commit, no push, no work-item change' "$SKILLS_ROOT/fiji-deliver-change/references/description-refresh.md" >/dev/null || \
   fiji_die "description refresh may change more than the pull request body"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'When a Copilot pass or Review remediation result cites a `fix_commit` in `evidence.dispositions`, run `fiji-deliver-change` Description refresh before routing on' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "a review fix can leave the pull request description stale"
+if [ "$(grep -cF -- 'a `fiji-deliver-change` Description refresh result follows it; when none does, run the Description refresh before presenting' "$CONTRACT_ROOT/references/phase-contract.md")" -ne 2 ]; then
+  fiji_die "a review fix can leave the pull request description stale at ready-for-review or jira-handoff"
+fi
 grep -F -- 'a decision that asks only to update the pull request description is neither an approval nor more work' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "a description-only request re-enters Implementation"
 grep -F -- '- [scope-change.md](scope-change.md): once Plan is approved, the user'"'"'s answer or decision changes an acceptance criterion, or an answer to a blocked result'"'"'s question changes tasks; or the work item holds a pending Plan amendment.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
