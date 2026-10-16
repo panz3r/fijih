@@ -175,6 +175,35 @@ VALIDATE_PHASE_RESULT="$CONTRACT_ROOT/scripts/validate-phase-result"
   fiji_die "validate-phase-result script is missing or not executable"
 
 [ -s "$CONTRACT_ROOT/references/scope-change.md" ] || fiji_die "orchestrator scope change reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| Full | Adds or changes a `(verify: ci)` criterion; adds a kind of check Testing Strategy does not already plan (paid, live, or external runs included); changes Operational Requirements; or the user asks to see the plan | [Plan Amendment](#plan-amendment) |' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
+  fiji_die "scope change has no line between an inline change and a full Plan amendment"
+grep -F -- 'When the user'"'"'s words do not determine the new wording, ask one more question that states it; that answer is the approval.' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
+  fiji_die "an inline scope change may be applied from an answer that never stated the new criterion"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'commits the Change Log entries `Scope change: <the user'"'"'s words> — <the question or checkpoint> at <branch tip>` and `Approved: scope change — <the answer>` together' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
+  fiji_die "an inline scope change leaves no approval record"
+grep -F -- 'exactly as the question showed it to the phase that writes it; never expand or reword it' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
+  fiji_die "the orchestrator may expand an approved criterion beyond what the user saw"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A scope change answered alongside a `quality-fail` or `ci-fail` re-entry rides on that re-entry' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
+  fiji_die "a scope change answered with a quality-fail re-entry has no route"
+[ -s "$SKILLS_ROOT/fiji-implement-work-item/references/scope-change.md" ] || fiji_die "implement scope change reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'apply none of it and make no commit: return `outcome: blocked` naming the change under `risks`, so the orchestrator routes it through a Plan amendment' "$SKILLS_ROOT/fiji-implement-work-item/references/scope-change.md" >/dev/null || \
+  fiji_die "implement applies a scope change that needs a full Plan amendment"
+[ -s "$SKILLS_ROOT/fiji-finalize-work-item/references/scope-record.md" ] || fiji_die "finalize scope record reference is missing"
+grep -F -- 'When any check fails, change nothing and make no commit' "$SKILLS_ROOT/fiji-finalize-work-item/references/scope-record.md" >/dev/null || \
+  fiji_die "finalize records a scope change that needs new work"
+[ -s "$SKILLS_ROOT/fiji-deliver-change/references/description-refresh.md" ] || fiji_die "deliver description refresh reference is missing"
+grep -F -- 'It writes only the pull request body: no commit, no push, no work-item change' "$SKILLS_ROOT/fiji-deliver-change/references/description-refresh.md" >/dev/null || \
+  fiji_die "description refresh may change more than the pull request body"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+if [ "$(grep -cF -- 'A `fiji-deliver-change` Description refresh has run since the branch tip last changed; when none has in this session, run it before presenting' "$CONTRACT_ROOT/references/phase-contract.md")" -ne 2 ]; then
+  fiji_die "a review fix can leave the pull request description stale at ready-for-review or jira-handoff"
+fi
+grep -F -- 'a decision that asks only to update the pull request description is neither an approval nor more work' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a description-only request re-enters Implementation"
 grep -F -- '- [scope-change.md](scope-change.md): once Plan is approved, the user'"'"'s answer or decision changes an acceptance criterion, or an answer to a blocked result'"'"'s question changes tasks; or the work item holds a pending Plan amendment.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle does not list the scope change reference with its trigger"
 [ -s "$CONTRACT_ROOT/references/ci-evidence.md" ] || fiji_die "orchestrator CI evidence reference is missing"
@@ -199,7 +228,7 @@ grep -F -- 'directly, whether or not git tracks it and whether or not any instru
 grep -F -- 'read only the sections below and ignore any other' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing may misread sections other tools add to AI-MODELS.md"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '| `fiji-deliver-change`: every other subphase (Delivery, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync) | `light` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+grep -F -- '| `fiji-deliver-change`: every other subphase (Delivery, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync, Description refresh) | `light` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing does not run procedural delivery subphases at the light tier"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| `fiji-deliver-change`: the Jira context handoff Draft, a Record whose `Jira handoff draft` is marked stale, and Post-cleanup reverification | `standard` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
@@ -638,20 +667,20 @@ grep -F 'A pending `plan-approval` with a later `lifecycle.phase` is a Plan amen
 grep -F 'A decision that changes an acceptance criterion, even one that approves, is a scope change and goes to row 8' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume lets an approval that changes a criterion skip the Plan amendment"
-grep -F 'At a checkpoint, route it per Checkpoint Approval in [resume.md](resume.md); otherwise per [scope-change.md](scope-change.md), not to the phase that asked.' \
+grep -F 'Route it by its kind (Full, Narrowing, or Inline) per [scope-change.md](scope-change.md); at a checkpoint, Checkpoint Approval in [resume.md](resume.md) decides first.' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle does not route a scope change at a checkpoint through Checkpoint Approval"
 if grep -F "to the checkpoint's usual action" "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null; then
   fiji_die "lifecycle forbids the checkpoint exceptions that resume.md grants"
 fi
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'so is a pending `source-reconciliation` while the Change Log'"'"'s latest `Scope change:` entry has no later `Approved: plan-approval` entry' \
+grep -F 'so is a pending `source-reconciliation` while the Change Log'"'"'s latest `Scope change:` entry has no later `Approved: plan-approval` or `Approved: scope change` entry' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume has no observable test for a source reconciliation that suspended a Plan amendment"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'A scope change, except where Checkpoint Approval above sends it elsewhere: Plan amendment ([scope-change.md](scope-change.md))' \
+grep -F 'A scope change, except where Checkpoint Approval above sends it elsewhere: route it by its kind per [scope-change.md](scope-change.md)' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
-  fiji_die "resume routing does not send a scope change to a Plan amendment"
+  fiji_die "resume routing does not route a scope change by its kind"
 grep -F 'goes where [scope-change.md](scope-change.md) routes it instead' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator passes a scope-changing answer to the phase that asked"
@@ -747,7 +776,7 @@ grep -F '`plan-approval` → Implementation (with reason `user-request` after a 
 grep -F 'that adds or changes tasks but no criterion re-enters Implementation with reason' \
   "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
   fiji_die "lifecycle has no route for an answer that changes only tasks"
-grep -F 'or the user'"'"'s answer to this phase'"'"'s own blocked question that changes tasks, and no re-entry reason) is not a re-entry' \
+grep -F 'or the user'"'"'s answer to this phase'"'"'s own blocked question that changes tasks or, as an approved scope change, acceptance criteria, and no re-entry reason) is not a re-entry' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill counts its own answered question as a re-entry"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -755,7 +784,7 @@ grep -F 'since the previous `Reviewed head` (the whole branch diff when there is
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review has no baseline for rework before its first review"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'A pending Plan amendment, a `Scope change:` Change Log entry with no later `Approved: plan-approval` entry, counts as `plan`' \
+grep -F 'A pending Plan amendment, a `Scope change:` Change Log entry with no later `Approved: plan-approval` or `Approved: scope change` entry, counts as `plan`' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill cannot resume a pending Plan amendment after source drift"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text

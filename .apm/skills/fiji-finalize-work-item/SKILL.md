@@ -6,6 +6,8 @@ description: Verifies a FIJIₕ work item's tasks and acceptance evidence agains
 
 Runs automatically right after `fiji-quality-review`, before the Local QA review checkpoint; no approval precedes it.
 
+When the invocation carries an approved narrowing scope change to record (a Scope record), follow `{project-root}/.agents/skills/fiji-finalize-work-item/references/scope-record.md` instead of the steps below; it may also edit Acceptance Criteria and mark a `Jira handoff draft` stale.
+
 Edit only the work item: task checkboxes, File List, Implementation Record, Validation Evidence, Change Log, `lifecycle.checkpoint`, and `lifecycle.transition`. The Quality Gate section and its findings belong to `fiji-quality-review`, the Review Record to `fiji-deliver-change` and `fiji-address-pr-review`, and product source to `fiji-implement-work-item`; leave them unchanged. Keep the work item in place, and keep commits local unless the invocation grants `may_push: true`. Commit only on `artifacts.branch`: when the worktree is detached at that branch's tip and the branch is not checked out in another worktree, check the branch out first; in any other state than being on that branch, return the blocked result naming the observed HEAD.
 
 1. Read `quality.gate` from the work-item frontmatter. Continue on `pass` or `concerns`; any other value (`fail`, `pending`, or missing) blocks.
