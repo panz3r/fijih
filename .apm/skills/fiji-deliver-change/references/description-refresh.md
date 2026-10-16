@@ -1,6 +1,6 @@
 # Description Refresh
 
-Follow this only when the invocation asks for a Description refresh: after a Copilot pass or Review remediation pushed a fix, or with the user's request at `ready-for-review` or `jira-handoff` to update only the pull request description. It writes only the pull request body: no commit, no push, no work-item change, and no change to the title, labels, reviewers, or draft or ready state.
+Follow this only when the invocation asks for a Description refresh: before the `ready-for-review` or `jira-handoff` checkpoint is presented, or with the user's request there to update only the pull request description. It writes only the pull request body: no commit, no push, no work-item change, and no change to the title, labels, reviewers, or draft or ready state.
 
 1. Read the pull request, the work item, and the branch diff against `artifacts.base_branch` (the default branch when `null`). When the pull request head is not the branch tip, change nothing and return `blocked` naming both.
 2. Rewrite only what the description no longer states correctly, or what the user's request names: what the branch changes, how it was tested, and its operational notes, per GitHub Pull Request Metadata in the skill. Keep the rest of the description as written. When nothing is out of date and the user asked for nothing, leave it unchanged.
