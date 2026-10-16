@@ -73,4 +73,4 @@ Capability Preflight in [lifecycle.md](lifecycle.md) records `evidence.tool_avai
 
 ## Routing Status
 
-The first checkpoint or blocked report states the routing status per Capability Preflight in [lifecycle.md](lifecycle.md). Later checkpoints mention routing only for a binding the runtime rejected or a retry that ran one tier higher.
+The first checkpoint or blocked report states the routing status in its Preflight line, per Capability Preflight in [lifecycle.md](lifecycle.md). While routing is `available`, every report of a phase dispatch names that spawn's binding, for example `Running <phase> on <model>/<effort> (<tier>)` or `on the session's model (inherit)`, so a spawn without its binding is visible. Later checkpoints mention routing only for a binding the runtime rejected or a retry that ran one tier higher.

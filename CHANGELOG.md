@@ -13,6 +13,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 - A change to an acceptance criterion after Plan approval no longer always runs a Plan amendment and a second `plan-approval`. The orchestrator asks a question that states the new wording, and your answer approves it. A narrowing change that the recorded evidence already meets is recorded by `fiji-finalize-work-item` with no new work; any other change is applied by Implementation, in a targeted repair or a `user-request` re-entry. A full Plan amendment remains for a new or changed CI-only criterion, a new kind of check, a change to Operational Requirements, or when you ask to see the plan ([#57](https://github.com/panz3r/fijih/issues/57)).
 
+### Fixed
+
+- The orchestrator reads GitHub with read-only `gh` calls (`gh pr view`, `gh api` GET requests, read-only GraphQL queries) when the project has no GitHub MCP tool and its instructions allow the `gh` CLI, so it can route and verify instead of stopping. The first checkpoint or blocked report opens with one Preflight line covering Jira, GitHub and its surface, `jq`, the remote, the ruleset read surface and model routing, and a probe the run skipped reads `not probed`. While routing is on, each phase dispatch names the model it runs on ([#65](https://github.com/panz3r/fijih/issues/65)).
+
 ## [0.3.0] - 2026-10-08
 
 ### Added

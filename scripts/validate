@@ -235,8 +235,16 @@ grep -F -- '| `fiji-deliver-change`: the Jira context handoff Draft, a Record wh
   fiji_die "model routing runs the Jira handoff draft or post-cleanup reverification below the standard tier"
 grep -F -- 'The one retry of a failed invocation runs one tier higher than the failed one' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing retries a failed invocation on the same model"
-grep -F -- 'The first checkpoint or blocked report this run presents states it in one line' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "model routing never reports its status, so a run that routes nothing goes unnoticed"
+grep -F -- 'The first checkpoint or blocked report this run presents opens with one Preflight line' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "Preflight results, model routing included, go unreported, so a skipped probe goes unnoticed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A probe this run did not make reads `not probed`, never left out' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the Preflight line may leave out a probe the run skipped"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'the orchestrator itself reads GitHub with read-only `gh` calls only' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the orchestrator cannot read GitHub in a project whose only GitHub surface is gh"
+grep -F -- 'every report of a phase dispatch names that spawn'"'"'s binding' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "a phase spawn without its model binding goes unnoticed"
 [ -x "$CONTRACT_ROOT/scripts/find-ai-models" ] || \
   fiji_die "find-ai-models script is missing or not executable"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -569,9 +577,9 @@ grep -F 'shows that only the work-item file changed.' \
   "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "CI Evidence rejects runs on a work-item-only earlier head"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'the orchestrator does not run `gh`, so the phase that resolves threads confirms it' \
+grep -F 'the orchestrator never runs a mutating `gh` command, so the phase that resolves threads confirms `gh` can' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "Preflight asks the orchestrator to run gh"
+  fiji_die "Preflight asks the orchestrator to run a mutating gh command"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'first confirm `gh auth status` succeeds' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
