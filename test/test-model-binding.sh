@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+SCRIPT="$ROOT/.apm/skills/fiji-orchestrate-development/scripts/model-binding"
+TEMPORARY_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-model-binding-test.XXXXXX")
+trap 'rm -rf "$TEMPORARY_ROOT"' EXIT HUP INT TERM
+TEMPORARY_ROOT=$(CDPATH='' cd -P -- "$TEMPORARY_ROOT" && pwd)
+PROJECT="$TEMPORARY_ROOT/project"
+mkdir "$PROJECT"
+
+fail() {
+  printf 'FAIL: %s\n' "$*" >&2
+  exit 1
+}
+
+# Runs the script and checks the tier, binding, and mode it prints.
+expect() {
+  local label=$1 tier=$2 binding=$3 mode=$4 output
+  shift 4
+  output=$("$SCRIPT" --target "$PROJECT" "$@")
+  printf '%s\n' "$output" | grep -qx "tier	$tier" || fail "$label: expected tier $tier, got: $output"
+  printf '%s\n' "$output" | grep -qx "binding	$binding" || fail "$label: expected binding $binding, got: $output"
+  printf '%s\n' "$output" | grep -qx "mode	$mode" || fail "$label: expected mode $mode, got: $output"
+}
+
+expect "no AI-MODELS.md" none inherit off --runtime claude --skill fiji-draft-work-item
+
+cat > "$PROJECT/AI-MODELS.md" <<'EOF'
+# AI models
+
+## Tiers
+
+| Tier | claude | copilot | default |
+|---|---|---|---|
+| light | haiku/low | - | small-model |
+| standard | sonnet/medium | | mid-model |
+| deep | opus/high | - | - |
+
+## Skills
+
+FIJIₕ routing: shadow
+
+| Skill | Tier |
+|---|---|
+| `fiji-implement-work-item` | standard |
+| fiji-finalize-work-item | light |
+| fiji-reconcile-source | light |
+
+## Other tool
+
+| Tier | Something |
+|---|---|
+| light | ignored |
+EOF
+
+expect "plan is deep" deep opus/high shadow --runtime claude --skill fiji-draft-work-item
+expect "reconcile stays standard when a row is lower" standard sonnet/medium shadow --runtime claude --skill fiji-reconcile-source
+expect "a Skills row raises a skill with no fixed tier" standard sonnet/medium shadow --runtime claude --skill fiji-implement-work-item
+expect "finalize is light" light haiku/low shadow --runtime claude --skill fiji-finalize-work-item
+expect "procedural delivery is light" light haiku/low shadow --runtime claude --skill fiji-deliver-change
+expect "handoff draft is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase handoff-draft
+expect "reverification is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase post-cleanup-reverification
+expect "a skill without a tier inherits" none inherit shadow --runtime claude --skill fiji-help
+expect "quality review without a critic row inherits" none inherit shadow --runtime claude --skill fiji-quality-review
+expect "a retry runs one tier higher" deep opus/high shadow --runtime claude --skill fiji-implement-work-item --retry
+expect "a deep retry stays deep" deep opus/high shadow --runtime claude --skill fiji-draft-work-item --retry
+expect "an inherit retry stays inherit" none inherit shadow --runtime claude --skill fiji-help --retry
+expect "a dash cell falls back to default" light small-model shadow --runtime copilot --skill fiji-finalize-work-item
+expect "an empty cell falls back to default" standard mid-model shadow --runtime copilot --skill fiji-reconcile-source
+expect "a missing runtime column falls back to default" light small-model shadow --runtime codex --skill fiji-finalize-work-item
+expect "no model in either column inherits" deep inherit shadow --runtime copilot --skill fiji-draft-work-item
+
+cat > "$PROJECT/AI-MODELS.md" <<'EOF'
+# AI models
+
+## Tiers
+
+| Tier | claude |
+|---|---|
+| light | haiku/low |
+| critic | opus/max |
+
+## Skills
+
+FIJIₕ routing: active
+
+| Skill | Tier |
+|---|---|
+| fiji-quality-review | standard |
+EOF
+
+expect "a critic row picks the quality review model" critic opus/max active --runtime claude --skill fiji-quality-review
+expect "a tier with no row inherits" deep inherit active --runtime claude --skill fiji-draft-work-item
+
+printf 'model-binding tests passed\n'

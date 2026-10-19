@@ -247,6 +247,11 @@ grep -F -- 'every report of a phase dispatch names that spawn'"'"'s binding' "$C
   fiji_die "a phase spawn without its model binding goes unnoticed"
 [ -x "$CONTRACT_ROOT/scripts/find-ai-models" ] || \
   fiji_die "find-ai-models script is missing or not executable"
+[ -x "$CONTRACT_ROOT/scripts/model-binding" ] || \
+  fiji_die "model-binding script is missing or not executable"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Spawn with that `binding` exactly, model and effort both, and name it in the dispatch report; never work it out from the file by hand.' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "the orchestrator may work out a model binding by hand instead of with model-binding"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '- Model routing: run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/find-ai-models --target {project-root}`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "Preflight does not locate AI-MODELS.md with find-ai-models, so a linked worktree may route nothing"
@@ -1347,6 +1352,8 @@ for script in \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence" \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/validate-phase-result" \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/find-ai-models" \
+  "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/model-binding" \
+  "$ROOT/test/test-model-binding.sh" \
   "$ROOT/test/test-find-ai-models.sh" \
   "$ROOT/test/test-apm-install.sh" \
   "$ROOT/test/test-verify-git-evidence.sh" \

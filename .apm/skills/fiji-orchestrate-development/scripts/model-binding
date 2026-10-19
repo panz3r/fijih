@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Prints the model binding for one phase spawn, per Tier per Skill and
+# Binding in references/model-routing.md, as key<TAB>value lines:
+# ai_models, mode, skill, tier, binding, source.
+
+fiji_die() {
+  printf 'fiji: %s\n' "$*" >&2
+  exit 1
+}
+
+TARGET=''
+RUNTIME=''
+SKILL=''
+SUBPHASE=''
+RETRY=false
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --target|--runtime|--skill|--subphase)
+      if [ "$#" -lt 2 ] || [ -z "$2" ]; then
+        fiji_die "$1 requires a value"
+      fi
+      case "$1" in
+        --target) TARGET=$2 ;;
+        --runtime) RUNTIME=$2 ;;
+        --skill) SKILL=$2 ;;
+        --subphase) SUBPHASE=$2 ;;
+      esac
+      shift 2
+      ;;
+    --retry) RETRY=true; shift ;;
+    *) fiji_die "unknown argument: $1" ;;
+  esac
+done
+
+[ -n "$TARGET" ] && [ -n "$RUNTIME" ] && [ -n "$SKILL" ] || \
+  fiji_die "usage: model-binding --target <project-root> --runtime <apm-target> --skill <skill> [--subphase handoff-draft|post-cleanup-reverification] [--retry]"
+
+SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+FILE=$("$SCRIPT_DIR/find-ai-models" --target "$TARGET")
+
+# Trims spaces and backticks from one table cell.
+fiji_cell() {
+  local value=$1
+  value=${value//\`/}
+  while [ "${value# }" != "$value" ]; do value=${value# }; done
+  while [ "${value% }" != "$value" ]; do value=${value% }; done
+  printf '%s' "$value"
+}
+
+# Prints the data rows of one `## <section>` table as cells joined by tabs.
+fiji_table() {
+  local section=$1 line in_section=false cell out first
+  local -a cells
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      "## $section"*) in_section=true; continue ;;
+      '## '*) in_section=false; continue ;;
+    esac
+    [ "$in_section" = true ] || continue
+    case "$line" in
+      '|'*) ;;
+      *) continue ;;
+    esac
+    line=${line#|}
+    line=${line%|}
+    IFS='|' read -r -a cells <<< "$line"
+    out=''
+    first=true
+    for cell in "${cells[@]}"; do
+      cell=$(fiji_cell "$cell")
+      if [ "$first" = true ]; then out=$cell; first=false; else out="$out	$cell"; fi
+    done
+    case "$out" in
+      -*|:*) continue ;;
+    esac
+    printf '%s\n' "$out"
+  done < "$FILE"
+}
+
+fiji_rank() {
+  case "$1" in
+    light) printf 1 ;;
+    standard) printf 2 ;;
+    deep) printf 3 ;;
+    *) printf 0 ;;
+  esac
+}
+
+fiji_emit() {
+  printf 'ai_models\t%s\nmode\t%s\nskill\t%s\ntier\t%s\nbinding\t%s\nsource\t%s\n' \
+    "$FILE" "$1" "$SKILL" "$2" "$3" "$4"
+  exit 0
+}
+
+if [ "$FILE" = none ]; then
+  fiji_emit off none inherit 'no AI-MODELS.md'
+fi
+
+mode=shadow
+if grep -q '^FIJIₕ routing: *active' "$FILE"; then
+  mode=active
+fi
+
+# Fixed tier per skill (Tier per Skill in references/model-routing.md).
+case "$SKILL" in
+  fiji-draft-work-item) fixed=deep ;;
+  fiji-reconcile-source) fixed=standard ;;
+  fiji-finalize-work-item) fixed=light ;;
+  fiji-deliver-change)
+    case "$SUBPHASE" in
+      handoff-draft|post-cleanup-reverification) fixed=standard ;;
+      *) fixed=light ;;
+    esac
+    ;;
+  *) fixed=none ;;
+esac
+
+TIERS=$(fiji_table Tiers)
+HEADER=$(printf '%s\n' "$TIERS" | grep -m1 -i '^tier	' || true)
+ROWS=$(printf '%s\n' "$TIERS" | grep -v -i '^tier	' || true)
+
+tier=$fixed
+if [ "$SKILL" = fiji-quality-review ] && printf '%s\n' "$ROWS" | grep -q '^critic	'; then
+  tier=critic
+else
+  row=$(fiji_table Skills | grep -m1 "^$SKILL	" || true)
+  if [ -n "$row" ]; then
+    raised=${row#*	}
+    raised=${raised%%	*}
+    if [ "$(fiji_rank "$raised")" -gt "$(fiji_rank "$tier")" ]; then
+      tier=$raised
+    fi
+  fi
+fi
+
+if [ "$RETRY" = true ]; then
+  case "$tier" in
+    light) tier=standard ;;
+    standard) tier=deep ;;
+  esac
+fi
+
+if [ "$tier" = none ]; then
+  fiji_emit "$mode" none inherit 'skill has no tier'
+fi
+
+# Index of a header column, counted from 0, or -1 when absent.
+fiji_column() {
+  local wanted=$1 index=0 name
+  local -a names
+  IFS='	' read -r -a names <<< "$HEADER"
+  for name in "${names[@]}"; do
+    if [ "$name" = "$wanted" ]; then printf '%s' "$index"; return 0; fi
+    index=$((index + 1))
+  done
+  printf -- '-1'
+}
+
+tier_row=$(printf '%s\n' "$ROWS" | grep -m1 "^$tier	" || true)
+if [ -z "$tier_row" ] || [ -z "$HEADER" ]; then
+  fiji_emit "$mode" "$tier" inherit "no $tier row in Tiers"
+fi
+IFS='	' read -r -a values <<< "$tier_row"
+
+for column in "$RUNTIME" default; do
+  index=$(fiji_column "$column")
+  [ "$index" -ge 0 ] || continue
+  value=${values[$index]:-}
+  if [ -n "$value" ] && [ "$value" != - ]; then
+    fiji_emit "$mode" "$tier" "$value" "$column column"
+  fi
+done
+
+fiji_emit "$mode" "$tier" inherit "no model for $tier in the $RUNTIME or default column"
