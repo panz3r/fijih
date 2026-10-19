@@ -12,6 +12,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Changed
 
 - A change to an acceptance criterion after Plan approval no longer always runs a Plan amendment and a second `plan-approval`. The orchestrator asks a question that states the new wording, and your answer approves it. A narrowing change that the recorded evidence already meets is recorded by `fiji-finalize-work-item` with no new work; any other change is applied by Implementation, in a targeted repair or a `user-request` re-entry. A full Plan amendment remains for a new or changed CI-only criterion, a new kind of check, a change to Operational Requirements, or when you ask to see the plan ([#57](https://github.com/panz3r/fijih/issues/57)).
+- `implementation-approval` is now on risk: after a clean Implementation (success, no risks, no scope change, verification passed), FIJIₕ approves it itself, records `Approved: implementation-approval — automatic (no risk triggers)`, and starts Local QA review, whose checkpoint also shows the implementation summary. Any risk, a failed verification, a resumed run, or `AGENTS.md` keeping it required still stops for you ([#63](https://github.com/panz3r/fijih/issues/63)).
 
 ### Fixed
 

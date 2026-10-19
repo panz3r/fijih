@@ -176,6 +176,18 @@ VALIDATE_PHASE_RESULT="$CONTRACT_ROOT/scripts/validate-phase-result"
 
 [ -s "$CONTRACT_ROOT/references/scope-change.md" ] || fiji_die "orchestrator scope change reference is missing"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| Implementation | `fiji-implement-work-item` | `implementation` | `implementation-complete` | `implementation-approval` (on risk) | Yes |' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "implementation-approval is not on-risk"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A pending `implementation-approval` with no Implementation result validated in this session, such as on resume, is always presented.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a resumed run may skip implementation-approval without a result to check"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- the result'"'"'s commits add a `Scope change:` Change Log entry;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "implementation-approval may be skipped after a scope change in Implementation"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'or `automatic (no risk triggers)` when the invocation says the orchestrator approved it automatically' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "an automatic implementation-approval leaves no audit record"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| Full | Adds or changes a `(verify: ci)` criterion; adds a kind of check Testing Strategy does not already plan (paid, live, or external runs included); changes Operational Requirements; or the user asks to see the plan | [Plan Amendment](#plan-amendment) |' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
   fiji_die "scope change has no line between an inline change and a full Plan amendment"
 grep -F -- 'When the user'"'"'s words do not determine the new wording, ask one more question that states it; that answer is the approval.' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \

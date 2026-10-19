@@ -6,7 +6,7 @@ FIJIₕ runs Preflight, then five sequential stages that each end at exactly one
 |---|---|---|---|---|---|
 | Preflight | `fiji-orchestrate-development` | `preflight` | `preflight-complete` | Automatic unless blocked | No |
 | Plan | `fiji-draft-work-item` | `plan` | `plan-complete` | `plan-approval` (required) | Yes |
-| Implementation | `fiji-implement-work-item` | `implementation` | `implementation-complete` | `implementation-approval` (required) | Yes |
+| Implementation | `fiji-implement-work-item` | `implementation` | `implementation-complete` | `implementation-approval` (on risk) | Yes |
 | Local QA review | `fiji-quality-review` then `fiji-finalize-work-item` | `qa-review` | `qa-reviewed` | `local-qa-review` (required) | **No** |
 | Automated review | `fiji-deliver-change` (Delivery subphase) then `fiji-address-pr-review` (Copilot findings) | `automated-review` | `ready-for-review` | `ready-for-review` (required) | Yes |
 | Remote reviews and handoff | `fiji-deliver-change` (+ `fiji-address-pr-review` interrupt) | `remote-review` | `ready` | `jira-handoff` (required) | Yes |
@@ -34,6 +34,15 @@ The orchestrator verifies immediately before each presentation of a checkpoint w
 ## Risk Escalation
 
 An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcome` is not `success` (other than a result blocked only by `hold`, per Push Rights in [phase-contract.md](phase-contract.md)), its `risks` array is non-empty, Source reconciliation reports a `conflicting` or `scope-removing` difference, or Review remediation leaves a `clarification-required` finding. The project's `AGENTS.md` may add triggers. Otherwise the interrupt resumes the suspended stage automatically.
+
+`implementation-approval` is the one stage checkpoint that is `on-risk`. Right after validating an Implementation result in this session, verify it per the Verify Rule. It becomes `required`, and is presented as usual, when any of these holds:
+
+- the result's `outcome` is not `success`, or its `risks` array is non-empty;
+- verification finds a discrepancy;
+- the result's commits add a `Scope change:` Change Log entry;
+- the project's `AGENTS.md` keeps `implementation-approval` required, or adds a trigger that holds.
+
+Otherwise it is approved automatically, with the decision `automatic (no risk triggers)`, and Local QA review starts without presenting it. The `local-qa-review` presentation that follows also shows what `implementation-approval` would have: the tasks completed, the commits, and the validations. A pending `implementation-approval` with no Implementation result validated in this session, such as on resume, is always presented.
 
 ## Definitions
 

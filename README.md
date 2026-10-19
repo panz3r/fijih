@@ -14,7 +14,7 @@ FIJIₕ runs the story lifecycle as five sequential stages, each ending at one c
 flowchart LR
     Preflight -->|automatic| Plan
     Plan -->|approval| Implementation
-    Implementation -->|approval| QA[Local QA review]
+    Implementation -->|approval on risk| QA[Local QA review]
     QA -->|approval| Auto[Automated review]
     Auto -->|approval| Remote[Remote reviews & handoff]
     Remote --> Done([Ready])
@@ -29,7 +29,7 @@ flowchart LR
     Remediate -. resumes .-> Remote
 ```
 
-The orchestrator itself verifies claimed evidence directly before presenting a checkpoint, rather than delegating verification to a separate subagent. Local QA review is the one checkpoint it does not verify, because the quality review is already an independent check. Verification runs again whenever the branch tip or the presented result has changed.
+The orchestrator itself verifies claimed evidence directly before presenting a checkpoint, rather than delegating verification to a separate subagent. Local QA review is the one checkpoint it does not verify, because the quality review is already an independent check. Verification runs again whenever the branch tip or the presented result has changed. When Implementation finishes with no risks, no scope change, and nothing failing verification, FIJIₕ approves the Implementation checkpoint itself and goes straight to Local QA review, whose checkpoint then also shows the implementation summary; set `implementation-approval` as required in `AGENTS.md` to keep the stop.
 
 Every phase records its result in the work item under `_plans/fiji-work-items/`: the current phase, the last transition it completed, and the checkpoint waiting for you. You can stop at any point and run the same command again. The orchestrator resumes from that recorded state, not from the chat history. An approval counts only for the checkpoint you gave it to, so a later checkpoint always asks again.
 
