@@ -199,7 +199,7 @@ grep -F -- 'When any check fails, change nothing and make no commit' "$SKILLS_RO
 grep -F -- 'It writes only the pull request body: no commit, no push, no work-item change' "$SKILLS_ROOT/fiji-deliver-change/references/description-refresh.md" >/dev/null || \
   fiji_die "description refresh may change more than the pull request body"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-if [ "$(grep -cF -- 'A `fiji-deliver-change` Description refresh has run since the branch tip last changed; when none has in this session, run it before presenting' "$CONTRACT_ROOT/references/phase-contract.md")" -ne 2 ]; then
+if [ "$(grep -cF -- 'A `fiji-deliver-change` Description refresh has run since the latest commit that changes more than the work-item file; when none has in this session, run it before presenting' "$CONTRACT_ROOT/references/phase-contract.md")" -ne 2 ]; then
   fiji_die "a review fix can leave the pull request description stale at ready-for-review or jira-handoff"
 fi
 grep -F -- 'a decision that asks only to update the pull request description is neither an approval nor more work' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
