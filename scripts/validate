@@ -252,6 +252,64 @@ grep -F -- 'every report of a phase dispatch names that spawn'"'"'s binding' "$C
   fiji_die "find-ai-models script is missing or not executable"
 [ -x "$CONTRACT_ROOT/scripts/model-binding" ] || \
   fiji_die "model-binding script is missing or not executable"
+
+# Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
+TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
+printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
+  > "$TIER_CHECK_ROOT/AI-MODELS.md"
+fiji_binding_tier() {
+  local line
+  while IFS= read -r line; do
+    case "$line" in
+      "tier	"*) printf '%s' "${line#tier	}"; return 0 ;;
+    esac
+  done < <("$CONTRACT_ROOT/scripts/model-binding" --target "$TIER_CHECK_ROOT" --runtime claude "$@")
+}
+TABLE_SKILLS=''
+TABLE_ROWS=0
+in_table=false
+while IFS= read -r row; do
+  case "$row" in
+    '## Tier per Skill'*) in_table=true; continue ;;
+    '## '*) in_table=false; continue ;;
+  esac
+  [ "$in_table" = true ] || continue
+  case "$row" in
+    '| `fiji-'*) ;;
+    *) continue ;;
+  esac
+  skill=${row#'| `'}
+  skill=${skill%%'`'*}
+  tier_cell=${row##*' | '}
+  expected=$(printf '%s' "$tier_cell" | grep -o -E 'light|standard|deep|critic|none' | head -n 1)
+  [ "$expected" = critic ] && expected=none
+  TABLE_SKILLS="$TABLE_SKILLS $skill"
+  TABLE_ROWS=$((TABLE_ROWS + 1))
+  case "$row" in
+    *'handoff Draft'*) subphases='handoff-draft post-cleanup-reverification' ;;
+    *) subphases='-' ;;
+  esac
+  for subphase in $subphases; do
+    if [ "$subphase" = - ]; then
+      actual=$(fiji_binding_tier --skill "$skill")
+    else
+      actual=$(fiji_binding_tier --skill "$skill" --subphase "$subphase")
+    fi
+    [ "$actual" = "$expected" ] || \
+      fiji_die "model-binding gives $skill${subphase#-} tier $actual, but Tier per Skill says $expected"
+  done
+done < "$CONTRACT_ROOT/references/model-routing.md"
+[ "$TABLE_ROWS" -ge 8 ] || fiji_die "Tier per Skill table could not be read for the model-binding check"
+while IFS= read -r case_skill; do
+  case " $TABLE_SKILLS " in
+    *" $case_skill "*) ;;
+    *) fiji_die "model-binding has a fixed tier for $case_skill, which Tier per Skill does not list" ;;
+  esac
+done < <(grep -o -E '^  fiji-[a-z-]+\)' "$CONTRACT_ROOT/scripts/model-binding" | tr -d ' )')
+printf '| critic | C |\n' >> "$TIER_CHECK_ROOT/AI-MODELS.md"
+[ "$(fiji_binding_tier --skill fiji-quality-review)" = critic ] || \
+  fiji_die "model-binding ignores a critic row for fiji-quality-review"
+rm -rf "$TIER_CHECK_ROOT"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'Spawn with that `binding` exactly, model and effort both, and name it in the dispatch report; never work it out from the file by hand.' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "the orchestrator may work out a model binding by hand instead of with model-binding"
