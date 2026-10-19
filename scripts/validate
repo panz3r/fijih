@@ -199,7 +199,7 @@ grep -F -- 'When any check fails, change nothing and make no commit' "$SKILLS_RO
 grep -F -- 'It writes only the pull request body: no commit, no push, no work-item change' "$SKILLS_ROOT/fiji-deliver-change/references/description-refresh.md" >/dev/null || \
   fiji_die "description refresh may change more than the pull request body"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-if [ "$(grep -cF -- 'A `fiji-deliver-change` Description refresh has run since the branch tip last changed; when none has in this session, run it before presenting' "$CONTRACT_ROOT/references/phase-contract.md")" -ne 2 ]; then
+if [ "$(grep -cF -- 'A `fiji-deliver-change` Description refresh has run since the latest commit that changes more than the work-item file; when none has in this session, run it before presenting' "$CONTRACT_ROOT/references/phase-contract.md")" -ne 2 ]; then
   fiji_die "a review fix can leave the pull request description stale at ready-for-review or jira-handoff"
 fi
 grep -F -- 'a decision that asks only to update the pull request description is neither an approval nor more work' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
@@ -235,10 +235,84 @@ grep -F -- '| `fiji-deliver-change`: the Jira context handoff Draft, a Record wh
   fiji_die "model routing runs the Jira handoff draft or post-cleanup reverification below the standard tier"
 grep -F -- 'The one retry of a failed invocation runs one tier higher than the failed one' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing retries a failed invocation on the same model"
-grep -F -- 'The first checkpoint or blocked report this run presents states it in one line' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "model routing never reports its status, so a run that routes nothing goes unnoticed"
+grep -F -- 'The first checkpoint or blocked report this run presents opens with one Preflight line' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "Preflight results, model routing included, go unreported, so a skipped probe goes unnoticed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A probe this run did not make reads `not probed`, never left out' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the Preflight line may leave out a probe the run skipped"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Before dispatching a phase that depends on a tool the line shows as `not probed`, probe that tool' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a phase may start on a tool Preflight never probed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'the orchestrator itself reads GitHub with read-only `gh` calls only' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the orchestrator cannot read GitHub in a project whose only GitHub surface is gh"
+grep -F -- 'every report of a phase dispatch names that spawn'"'"'s binding' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "a phase spawn without its model binding goes unnoticed"
 [ -x "$CONTRACT_ROOT/scripts/find-ai-models" ] || \
   fiji_die "find-ai-models script is missing or not executable"
+[ -x "$CONTRACT_ROOT/scripts/model-binding" ] || \
+  fiji_die "model-binding script is missing or not executable"
+
+# Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
+TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
+printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
+  > "$TIER_CHECK_ROOT/AI-MODELS.md"
+fiji_binding_tier() {
+  local line
+  while IFS= read -r line; do
+    case "$line" in
+      "tier	"*) printf '%s' "${line#tier	}"; return 0 ;;
+    esac
+  done < <("$CONTRACT_ROOT/scripts/model-binding" --target "$TIER_CHECK_ROOT" --runtime claude "$@")
+}
+TABLE_SKILLS=''
+TABLE_ROWS=0
+in_table=false
+while IFS= read -r row; do
+  case "$row" in
+    '## Tier per Skill'*) in_table=true; continue ;;
+    '## '*) in_table=false; continue ;;
+  esac
+  [ "$in_table" = true ] || continue
+  case "$row" in
+    '| `fiji-'*) ;;
+    *) continue ;;
+  esac
+  skill=${row#'| `'}
+  skill=${skill%%'`'*}
+  tier_cell=${row##*' | '}
+  expected=$(printf '%s' "$tier_cell" | grep -o -E 'light|standard|deep|critic|none' | head -n 1)
+  [ "$expected" = critic ] && expected=none
+  TABLE_SKILLS="$TABLE_SKILLS $skill"
+  TABLE_ROWS=$((TABLE_ROWS + 1))
+  case "$row" in
+    *'handoff Draft'*) subphases='handoff-draft post-cleanup-reverification' ;;
+    *) subphases='-' ;;
+  esac
+  for subphase in $subphases; do
+    if [ "$subphase" = - ]; then
+      actual=$(fiji_binding_tier --skill "$skill")
+    else
+      actual=$(fiji_binding_tier --skill "$skill" --subphase "$subphase")
+    fi
+    [ "$actual" = "$expected" ] || \
+      fiji_die "model-binding gives $skill${subphase#-} tier $actual, but Tier per Skill says $expected"
+  done
+done < "$CONTRACT_ROOT/references/model-routing.md"
+[ "$TABLE_ROWS" -ge 8 ] || fiji_die "Tier per Skill table could not be read for the model-binding check"
+while IFS= read -r case_skill; do
+  case " $TABLE_SKILLS " in
+    *" $case_skill "*) ;;
+    *) fiji_die "model-binding has a fixed tier for $case_skill, which Tier per Skill does not list" ;;
+  esac
+done < <(grep -o -E '^  fiji-[a-z-]+\)' "$CONTRACT_ROOT/scripts/model-binding" | tr -d ' )')
+printf '| critic | C |\n' >> "$TIER_CHECK_ROOT/AI-MODELS.md"
+[ "$(fiji_binding_tier --skill fiji-quality-review)" = critic ] || \
+  fiji_die "model-binding ignores a critic row for fiji-quality-review"
+rm -rf "$TIER_CHECK_ROOT"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Pass the `model` and `effort` lines to the spawning tool exactly as printed, both of them' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "the orchestrator may work out a model binding by hand instead of with model-binding"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '- Model routing: run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/find-ai-models --target {project-root}`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "Preflight does not locate AI-MODELS.md with find-ai-models, so a linked worktree may route nothing"
@@ -569,9 +643,9 @@ grep -F 'shows that only the work-item file changed.' \
   "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "CI Evidence rejects runs on a work-item-only earlier head"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'the orchestrator does not run `gh`, so the phase that resolves threads confirms it' \
+grep -F 'the orchestrator never runs a mutating `gh` command, so the phase that resolves threads confirms `gh` can' \
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "Preflight asks the orchestrator to run gh"
+  fiji_die "Preflight asks the orchestrator to run a mutating gh command"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'first confirm `gh auth status` succeeds' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
@@ -1339,6 +1413,8 @@ for script in \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence" \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/validate-phase-result" \
   "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/find-ai-models" \
+  "$ROOT/.apm/skills/fiji-orchestrate-development/scripts/model-binding" \
+  "$ROOT/test/test-model-binding.sh" \
   "$ROOT/test/test-find-ai-models.sh" \
   "$ROOT/test/test-apm-install.sh" \
   "$ROOT/test/test-verify-git-evidence.sh" \
