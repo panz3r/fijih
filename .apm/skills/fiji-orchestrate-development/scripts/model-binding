@@ -3,7 +3,8 @@ set -euo pipefail
 
 # Prints the model binding for one phase spawn, per Tier per Skill and
 # Binding in references/model-routing.md, as key<TAB>value lines:
-# ai_models, mode, skill, tier, binding, source.
+# ai_models, mode, skill, tier, binding, model, effort, source. `model`
+# and `effort` split the binding for the spawning tool; `-` means none.
 
 fiji_die() {
   printf 'fiji: %s\n' "$*" >&2
@@ -89,8 +90,12 @@ fiji_rank() {
 }
 
 fiji_emit() {
-  printf 'ai_models\t%s\nmode\t%s\nskill\t%s\ntier\t%s\nbinding\t%s\nsource\t%s\n' \
-    "$FILE" "$1" "$SKILL" "$2" "$3" "$4"
+  local model=$3 effort=-
+  case "$3" in
+    */*) model=${3%%/*}; effort=${3#*/} ;;
+  esac
+  printf 'ai_models\t%s\nmode\t%s\nskill\t%s\ntier\t%s\nbinding\t%s\nmodel\t%s\neffort\t%s\nsource\t%s\n' \
+    "$FILE" "$1" "$SKILL" "$2" "$3" "$model" "$effort" "$4"
   exit 0
 }
 

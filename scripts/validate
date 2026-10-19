@@ -311,7 +311,7 @@ printf '| critic | C |\n' >> "$TIER_CHECK_ROOT/AI-MODELS.md"
   fiji_die "model-binding ignores a critic row for fiji-quality-review"
 rm -rf "$TIER_CHECK_ROOT"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Spawn with that `binding` exactly, model and effort both, and name it in the dispatch report; never work it out from the file by hand.' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+grep -F -- 'Pass the `model` and `effort` lines to the spawning tool exactly as printed, both of them' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "the orchestrator may work out a model binding by hand instead of with model-binding"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '- Model routing: run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/find-ai-models --target {project-root}`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \

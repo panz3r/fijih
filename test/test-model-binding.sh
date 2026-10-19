@@ -24,6 +24,15 @@ expect() {
   printf '%s\n' "$output" | grep -qx "mode	$mode" || fail "$label: expected mode $mode, got: $output"
 }
 
+# Runs the script and checks the model and effort it splits out of the binding.
+expect_split() {
+  local label=$1 model=$2 effort=$3 output
+  shift 3
+  output=$("$SCRIPT" --target "$PROJECT" "$@")
+  printf '%s\n' "$output" | grep -qx "model	$model" || fail "$label: expected model $model, got: $output"
+  printf '%s\n' "$output" | grep -qx "effort	$effort" || fail "$label: expected effort $effort, got: $output"
+}
+
 expect "no AI-MODELS.md" none inherit off --runtime claude --skill fiji-draft-work-item
 
 cat > "$PROJECT/AI-MODELS.md" <<'EOF'
@@ -70,6 +79,9 @@ expect "a dash cell falls back to default" light small-model shadow --runtime co
 expect "an empty cell falls back to default" standard mid-model shadow --runtime copilot --skill fiji-reconcile-source
 expect "a missing runtime column falls back to default" light small-model shadow --runtime codex --skill fiji-finalize-work-item
 expect "no model in either column inherits" deep inherit shadow --runtime copilot --skill fiji-draft-work-item
+expect_split "model and effort are split out" sonnet medium --runtime claude --skill fiji-implement-work-item
+expect_split "a cell without an effort has none" small-model - --runtime copilot --skill fiji-finalize-work-item
+expect_split "inherit has no effort" inherit - --runtime claude --skill fiji-help
 
 cat > "$PROJECT/AI-MODELS.md" <<'EOF'
 # AI models
