@@ -15,7 +15,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
-- The orchestrator reads GitHub with read-only `gh` calls (`gh pr view`, `gh api` GET requests, read-only GraphQL queries) when the project has no GitHub MCP tool and its instructions allow the `gh` CLI, so it can route and verify instead of stopping. The first checkpoint or blocked report opens with one Preflight line covering Jira, GitHub and its surface, `jq`, the remote, the ruleset read surface and model routing, and a probe the run skipped reads `not probed`. While routing is on, the orchestrator takes each phase's model and effort from a bundled `model-binding` script, which reads both `AI-MODELS.md` tables, instead of reading the file by hand, and each dispatch names that binding ([#65](https://github.com/panz3r/fijih/issues/65)).
+- The orchestrator reads GitHub with read-only `gh` calls (`gh pr view`, `gh api` GET requests, read-only GraphQL queries) when the project has no GitHub MCP tool and its instructions allow the `gh` CLI, so it can route and verify instead of stopping. The first checkpoint or blocked report opens with one Preflight line covering Jira, GitHub and its surface, `jq`, the remote, the ruleset read surface and model routing, and a probe the run skipped reads `not probed` and is made before any phase that needs it. While routing is on, the orchestrator takes each phase's model and effort from a bundled `model-binding` script, which reads both `AI-MODELS.md` tables, instead of reading the file by hand, and each dispatch names that binding ([#65](https://github.com/panz3r/fijih/issues/65)).
 
 ## [0.3.0] - 2026-10-08
 

@@ -241,6 +241,9 @@ grep -F -- 'The first checkpoint or blocked report this run presents opens with 
 grep -F -- 'A probe this run did not make reads `not probed`, never left out' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "the Preflight line may leave out a probe the run skipped"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Before dispatching a phase that depends on a tool the line shows as `not probed`, probe that tool' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a phase may start on a tool Preflight never probed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'the orchestrator itself reads GitHub with read-only `gh` calls only' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "the orchestrator cannot read GitHub in a project whose only GitHub surface is gh"
 grep -F -- 'every report of a phase dispatch names that spawn'"'"'s binding' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
