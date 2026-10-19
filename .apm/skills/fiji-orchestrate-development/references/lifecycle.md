@@ -37,12 +37,14 @@ An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcom
 
 `implementation-approval` is the one stage checkpoint that is `on-risk`. Right after validating an Implementation result in this session, verify it per the Verify Rule. It becomes `required`, and is presented as usual, when any of these holds:
 
-- the result's `outcome` is not `success`, or its `risks` array is non-empty;
+- the result's `outcome` is not `success`;
+- its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;
+- any of its `validations` is not `passed`;
 - verification finds a discrepancy;
 - the result's commits add a `Scope change:` Change Log entry;
 - the project's `AGENTS.md` keeps `implementation-approval` required, or adds a trigger that holds.
 
-Otherwise it is approved automatically, with the decision `automatic (no risk triggers)`, and Local QA review starts without presenting it. The `local-qa-review` presentation that follows also shows what `implementation-approval` would have: the tasks completed, the commits, and the validations. A pending `implementation-approval` with no Implementation result validated in this session, such as on resume, is always presented.
+Otherwise it is approved automatically, with the decision `automatic (no risk triggers)`, and Local QA review starts without presenting it. The `local-qa-review` presentation that follows also shows what `implementation-approval` would have: the tasks completed, the commits, the validations, and the result's residual `risks`, which alone never make the checkpoint `required`. A pending `implementation-approval` with no Implementation result validated in this session, such as on resume, is always presented.
 
 ## Definitions
 

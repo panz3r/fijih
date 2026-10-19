@@ -185,6 +185,12 @@ grep -F -- 'A pending `implementation-approval` with no Implementation result va
 grep -F -- '- the result'"'"'s commits add a `Scope change:` Change Log entry;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "implementation-approval may be skipped after a scope change in Implementation"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "implementation-approval may be skipped while Implementation has a question for the user"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'and every planned check that did not fully run (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement may hide a planned check that did not run among residual risks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'or `automatic (no risk triggers)` when the invocation says the orchestrator approved it automatically' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "an automatic implementation-approval leaves no audit record"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
