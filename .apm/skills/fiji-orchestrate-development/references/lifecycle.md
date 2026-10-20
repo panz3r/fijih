@@ -39,7 +39,7 @@ An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcom
 
 - the result's `outcome` is not `success`;
 - its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;
-- any of its `validations` is `failed`, or `not-run` without the user's decision to defer it quoted in its `details`;
+- any of its `validations` is `failed`, or `not-run` unless its `details` quote the user's decision to defer it, or name the Testing Strategy entry or project instruction that leaves it to CI;
 - verification finds a discrepancy;
 - the result's commits add a `Scope change:` Change Log entry;
 - the project's `AGENTS.md` keeps `implementation-approval` required, or adds a trigger that holds.
