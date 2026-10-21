@@ -252,6 +252,9 @@ grep -F -- 'every report of a phase dispatch names that spawn'"'"'s binding' "$C
   fiji_die "find-ai-models script is missing or not executable"
 [ -x "$CONTRACT_ROOT/scripts/model-binding" ] || \
   fiji_die "model-binding script is missing or not executable"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'first run the bundled `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/model-binding` for that spawn, with the flags Binding in [references/model-routing.md](references/model-routing.md) lists, and pass its `model` and `effort` lines to the spawn exactly as printed; never work a tier out from `AI-MODELS.md` yourself.' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the always-read spawn step does not run model-binding, so an orchestrator that skips model-routing.md binds no model"
 
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
