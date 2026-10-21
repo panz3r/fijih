@@ -30,7 +30,7 @@ FIJIₕ routing: shadow
 - **Tiers** has one row per tier and one column per runtime, named by its APM target (`claude`, `copilot`, `codex`, and so on), plus an optional `default` column. Rows and columns may be left out.
 - A cell is `<model>/<effort>`, `<model>` alone, or the name of a project-owned agent that pins a model: whatever the runtime's subagent mechanism accepts to choose one. `-` or an empty cell means the session's model.
 - The `critic` row is optional and sets the model for `fiji-quality-review`.
-- **Skills** is optional. `FIJIₕ routing:` is `shadow` or `active`; this version binds only the fixed tiers below in either mode, and a file without the line reads as `shadow`. Each table row raises that FIJIₕ skill to at least its tier and never lowers one.
+- **Skills** is optional. `FIJIₕ routing:` is `shadow` or `active`, and a file without the line reads as `shadow`; in this version both modes bind the same way. Each table row raises that FIJIₕ skill to at least its tier and never lowers one.
 
 Tiers order as `light` < `standard` < `deep`. `light` is procedural work: follow steps, call tools, write a result. `standard` is ordinary engineering judgment in a known codebase. `deep` is planning, ambiguous scope, and cross-cutting change.
 
@@ -51,7 +51,7 @@ A skill's tier is the higher of its fixed tier and its row in Skills. A skill wi
 
 ## Binding
 
-Before each phase spawn, unless Preflight recorded `model_routing` as `unavailable`, run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/model-binding --target {project-root} --runtime <this runtime's APM target> --skill <owning skill>`, adding `--subphase handoff-draft` for a Jira handoff Draft or a Record that rewrites a stale draft, `--subphase post-cleanup-reverification` for that subphase, and `--retry` for the one retry of a failed invocation. It applies this section and Tier per Skill to `AI-MODELS.md` and prints the `tier`, the `binding`, its `model` and `effort` split out, and its `source`. Pass the `model` and `effort` lines to the spawning tool exactly as printed, both of them (`-` means none; `inherit` means no model choice; on a runtime whose cells name agents, `model` is the agent to spawn), and name the `binding` in the dispatch report; never work it out from the file by hand. The rules below say what the script computes.
+Before each phase spawn, unless Preflight recorded `model_routing` as `unavailable`, run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/model-binding` with the flags step 5 of Execution in [SKILL.md](../SKILL.md) gives. It applies this section and Tier per Skill to `AI-MODELS.md` and prints the `tier`, the `binding`, its `model` and `effort` split out, and its `source`. Pass the `model` and `effort` lines to the spawning tool exactly as printed, both of them (`-` means none; `inherit` means no model choice; on a runtime whose cells name agents, `model` is the agent to spawn); never work the binding out from the file by hand. The rules below say what the script computes.
 
 Use the Tiers column of the runtime this session runs in; when that column is missing, or its cell for the tier is `-` or empty, use the `default` column. Spawn the phase subagent with that cell's model and effort through the runtime's own mechanism: the model and effort choices of the subagent-spawning tool, or the project-owned agent the cell names. The binding is the cell's value, or `inherit` when:
 
@@ -59,19 +59,13 @@ Use the Tiers column of the runtime this session runs in; when that column is mi
 - neither column has a model for its tier;
 - Preflight recorded `model_routing` as `unavailable`.
 
-When the runtime rejects a binding at spawn, spawn the same invocation again with `inherit`. That is not the failed-invocation retry. Report the rejected binding at the next checkpoint, per Routing Status below.
+A binding the runtime rejects at spawn is spawned again with `inherit`, per step 5 of Execution in [SKILL.md](../SKILL.md); report the rejected binding at the next checkpoint, per Routing Status below.
 
 The one retry of a failed invocation runs one tier higher than the failed one, up to `deep`. A retry of an `inherit` invocation stays `inherit`. A format-only re-emit goes back to the same agent, so its model does not change.
 
 ## Preflight
 
-Capability Preflight in [lifecycle.md](lifecycle.md) records `evidence.tool_availability.model_routing` as one of:
-
-- `off`: the project has no `AI-MODELS.md`, or its Tiers section names no model for this runtime or `default`.
-- `available`: the subagent-spawning tool's schema accepts a model choice, or the runtime defines every agent this runtime's cells name.
-- `unavailable`, with the reason: the file names models for this runtime, but neither is true.
-
-`unavailable` never blocks. Every invocation then runs with `inherit`.
+Capability Preflight in [lifecycle.md](lifecycle.md) records `evidence.tool_availability.model_routing` as `off`, `available`, or `unavailable`, by the criterion it states there. `unavailable` never blocks. Every invocation then runs with `inherit`.
 
 ## Routing Status
 
