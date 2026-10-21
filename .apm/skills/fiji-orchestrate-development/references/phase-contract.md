@@ -57,7 +57,7 @@ Every result is a `fiji/phase-result/v1` object matching [phase-result.schema.js
 | `fiji-address-pr-review` Copilot pass | `ready-for-review` | `checkpoint: ready-for-review` |
 | `fiji-deliver-change` Ready-for-review | `review-requested` | One commit after marking ready and requesting reviewers: `Approved: ready-for-review — <decision>`, `phase: remote-review`, `checkpoint: null` |
 | `fiji-address-pr-review` Review remediation | `review-remediated` | `checkpoint: review-remediation` only when escalated |
-| `fiji-deliver-change` Jira context handoff | `handoff-drafted` before approval, `handoff-recorded` after | Draft: `checkpoint: jira-handoff`. Record: one commit after posting and verifying the comment (or recording no-handoff-needed): `Approved: jira-handoff — <decision>`, `checkpoint: null`, `artifacts.jira_context_comment_id` |
+| `fiji-deliver-change` Jira context handoff | `handoff-drafted` before approval, `handoff-recorded` after | Draft: `checkpoint: jira-handoff`. Record: one commit after posting and verifying the comment (or recording no-handoff-needed): `Approved: jira-handoff — <decision>`, `checkpoint: null`, `artifacts.jira_context_comment_id`. A Record whose `Jira handoff draft` is marked stale (its text begins `Stale —`) returns `handoff-drafted` with Draft's writes and no `Approved:` entry |
 | `fiji-deliver-change` Cleanup | `cleanup-complete` | Does not write `lifecycle.transition` |
 | `fiji-deliver-change` Post-cleanup reverification | `ready` | Does not write `lifecycle.transition` |
 | `fiji-deliver-change` Base Sync | `base-synced` | Writes no work item (already deleted) |
