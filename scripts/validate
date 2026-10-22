@@ -197,8 +197,23 @@ grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the projec
 grep -F -- 'A validation the user already decided to defer stays `not-run`, with their decision verbatim' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement does not record the user's deferral of a validation"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'and every planned check that did not fully run (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+grep -F -- 'and every planned check that ran only in part (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why (one that could not run at all blocks, as above)' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement may hide a planned check that did not run among residual risks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI is deferred the same way, not missing.' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review fails a validation the project leaves to CI"
+grep -F 'both in your first commit; work those tasks, then any earlier task still unchecked.' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement leaves earlier unchecked tasks undone after a targeted repair"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A difference a recorded decision already settled is not a difference: one that restores a criterion, or its earlier wording, that a user decision quoted in the Change Log removed or replaced' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconciliation can silently undo an approved scope change"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'then one `Rejected: <summary> — Jira <field>: "<text>"` entry per pending difference the decision rejects or leaves unapproved' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconciliation forgets which differences the user rejected"
 grep -F -- 'a required validation cannot run, other than one the user already decided to defer or one the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement blocks on a validation the user deferred or the plan leaves to CI"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -635,7 +650,7 @@ grep -F 'write `AC-<n>: deferred — <decision verbatim> (<question or checkpoin
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill leaves a deferred validation out of the work item, so Local QA fails it"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'other than a check or validation the user deferred, as `concerns` describes' \
+grep -F 'and a check the user deferred, as `concerns` describes, have not failed' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review fails the gate on a validation the user deferred"
 grep -F 'For Plan after a block on a missing blocking decision' \
@@ -991,7 +1006,7 @@ grep -F 'list each under `evidence.accepted_risks`; its existing entry stays its
 grep -F 'Return `risks: []` only when no new risk appeared, so an approved adoption does not escalate again for risks the user already accepted.' \
   "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
   fiji_die "reconcile skill escalates an approved adoption again for accepted risks"
-grep -F 'additive: adds a requirement while every existing criterion, task, and recorded execution decision stays valid as written.' \
+grep -F 'additive: adds a requirement while every existing criterion, task, and recorded execution decision stays valid as written' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill may adopt a changed requirement as additive"
 grep -F 'conflicting: changes what an existing criterion, task, or recorded execution decision requires.' \
