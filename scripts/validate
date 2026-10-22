@@ -674,7 +674,7 @@ grep -F -- 'a run still in progress with `"conclusion": "in_progress"`' \
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'When a required check has a completed run that counts for the tip, the most recent completed run decides it' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification blocks on a run Cleanup started although a completed run already counts for the tip"
-grep -F "also read the check runs of the newest commit on the tip's first-parent chain that changes more than the work-item path" \
+grep -F "also read the runs of every commit from the newest commit on the tip's first-parent chain that changes more than the work-item path" \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification reads only the tip's own check runs"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
