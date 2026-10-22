@@ -197,8 +197,23 @@ grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the projec
 grep -F -- 'A validation the user already decided to defer stays `not-run`, with their decision verbatim' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement does not record the user's deferral of a validation"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'and every planned check that did not fully run (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+grep -F -- 'and every planned check that ran only in part (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why (one that could not run at all blocks, as above)' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement may hide a planned check that did not run among residual risks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI is deferred the same way, not missing.' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review fails a validation the project leaves to CI"
+grep -F 'both in your first commit; work those tasks, then any earlier task still unchecked.' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement leaves earlier unchecked tasks undone after a targeted repair"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A difference a recorded decision already settled is not a difference: one that restores a criterion, or its earlier wording, that a user decision quoted in the Change Log removed or replaced' \
+  "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconciliation can silently undo an approved scope change"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'then one `Rejected: <summary> — Jira <field>: "<text>"` entry per pending difference the decision rejects or leaves unapproved' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconciliation forgets which differences the user rejected"
 grep -F -- 'a required validation cannot run, other than one the user already decided to defer or one the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement blocks on a validation the user deferred or the plan leaves to CI"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -230,6 +245,8 @@ grep -F -- 'When any check fails, change nothing and make no commit' "$SKILLS_RO
 [ -s "$SKILLS_ROOT/fiji-deliver-change/references/description-refresh.md" ] || fiji_die "deliver description refresh reference is missing"
 grep -F -- 'It writes only the pull request body: no commit, no push, no work-item change' "$SKILLS_ROOT/fiji-deliver-change/references/description-refresh.md" >/dev/null || \
   fiji_die "description refresh may change more than the pull request body"
+grep -F -- 'or a commit the tip differs from only in the work-item file' "$SKILLS_ROOT/fiji-deliver-change/references/description-refresh.md" >/dev/null || \
+  fiji_die "description refresh blocks on a pull request head that lacks only work-item commits"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 if [ "$(grep -cF -- 'A `fiji-deliver-change` Description refresh has run since the latest commit that changes more than the work-item file; when none has in this session, run it before presenting' "$CONTRACT_ROOT/references/phase-contract.md")" -ne 2 ]; then
   fiji_die "a review fix can leave the pull request description stale at ready-for-review or jira-handoff"
@@ -433,10 +450,22 @@ grep -F -- 'the pull request was retargeted after the question: change nothing a
 grep -F -- '- approvals still hold: the approval rule in subphase 3 (Jira context handoff) of the skill is met by approvals the pull request still shows' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification does not recheck human review"
+grep -F -- 'A merged pull request passes the open and not-draft checks here and the approvals check below' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification blocks on a merged pull request"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| `fiji-deliver-change` Base Sync | `base-synced` |' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not define the base-synced transition"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| Jira context handoff Record | `hold`: Cleanup, which follows it with no checkpoint between, pushes its commit with Cleanup'"'"'s own |' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the Jira handoff Record pushes on its own, starting a CI run for a work-item-only commit"
+grep -F -- 'push them together with the Jira handoff Record'"'"'s held commit, so the run ends with one push' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Cleanup does not push the held Jira handoff Record commit"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A Record whose `Jira handoff draft` is marked stale (its text begins `Stale —`) returns `handoff-drafted` with Draft'"'"'s writes and no `Approved:` entry' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract records an approval for a stale handoff draft"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'is a merge with exactly two parents whose second parent `origin/<base>` contains (`git merge-base --is-ancestor <second-parent> origin/<base>` exits `0`), so no other commit slips in after cleanup' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
@@ -621,7 +650,7 @@ grep -F 'write `AC-<n>: deferred — <decision verbatim> (<question or checkpoin
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill leaves a deferred validation out of the work item, so Local QA fails it"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'other than a check or validation the user deferred, as `concerns` describes' \
+grep -F 'and a check the user deferred, as `concerns` describes, have not failed' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review fails the gate on a validation the user deferred"
 grep -F 'For Plan after a block on a missing blocking decision' \
@@ -650,6 +679,20 @@ grep -F 'Read each check'"'"'s current state once and continue' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification waits for CI"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'return `outcome: blocked` with `CI still running: <check> (run <run_id>)` under `risks`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification passes while a required check is still running"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'a run still in progress with `"conclusion": "in_progress"`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification has no shape for a running check"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'When a required check has a completed run that counts for the tip, the most recent completed run decides it' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification blocks on a run Cleanup started although a completed run already counts for the tip"
+grep -F "also read the runs of every commit from the newest commit on the tip's first-parent chain that changes more than the work-item path" \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification reads only the tip's own check runs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the completed run created last (highest `run_number`) decides' \
   "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "CI evidence lets a superseded failure decide"
@@ -674,6 +717,10 @@ grep -F 'row 7 finding human review no longer clear' \
 grep -F 'every requested human reviewer has submitted a review since their latest review request' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill counts a review from before a re-request"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Count approvals per human reviewer, never per review: take each reviewer'"'"'s latest review whose state is not `COMMENTED`' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver skill counts approvals per review or counts a dismissed one"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
@@ -758,6 +805,14 @@ grep -F 'it shows no source drift since the recorded source revision' \
 grep -F 'first apply them to the `Jira handoff draft` entry so it holds exactly the text you post' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "handoff Record posts edits the work item draft does not hold"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'as the `Jira handoff draft` entry, replacing any earlier one, including one marked stale' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "handoff Draft can leave a stale draft next to the new one"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'commit Draft'"'"'s writes with no `Approved:` entry' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "handoff Record records an approval for a stale draft it never posted"
 grep -F 'treats the file'"'"'s content as the result, never a copy typed from the reply' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator validates a hand-copied phase result"
@@ -951,7 +1006,7 @@ grep -F 'list each under `evidence.accepted_risks`; its existing entry stays its
 grep -F 'Return `risks: []` only when no new risk appeared, so an approved adoption does not escalate again for risks the user already accepted.' \
   "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
   fiji_die "reconcile skill escalates an approved adoption again for accepted risks"
-grep -F 'additive: adds a requirement while every existing criterion, task, and recorded execution decision stays valid as written.' \
+grep -F 'additive: adds a requirement while every existing criterion, task, and recorded execution decision stays valid as written' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill may adopt a changed requirement as additive"
 grep -F 'conflicting: changes what an existing criterion, task, or recorded execution decision requires.' \
@@ -1464,6 +1519,18 @@ grep -F 'Before returning any blocked result, hold included, commit every pendin
 grep -F 'so exactly one marked comment remains' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill can leave two handoff comments"
+grep -F -- 'Leave out any statement none of them supports' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
+  fiji_die "handoff comment may state claims no source supports"
+grep -F -- 'Record re-derives nothing: it posts the approved entry with the user'"'"'s requested edits applied verbatim' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
+  fiji_die "the Jira handoff Record may drop or rewrite edits the user approved"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'one per human reviewer: that reviewer'"'"'s latest review that is not `COMMENTED`, counted only when it is `APPROVED`' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the orchestrator may count approvals per review, not per reviewer"
+grep -F -- 'marks it stale by prefixing its text with' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill marks a handoff draft stale where the deliver skill does not look"
+grep -F -- 'mark it stale by prefixing its text with' "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
+  fiji_die "implement skill marks a handoff draft stale where the deliver skill does not look"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'whose second parent `origin/<base>` contains' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \

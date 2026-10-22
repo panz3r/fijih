@@ -51,7 +51,7 @@ When none of these holds, it is approved automatically, with the decision `autom
 
 - **Source drift** is a change to the Jira issue after `source.revision` that the issue's changelog and comments attribute to something other than FIJIₕ's own writes in Jira Mutations by Phase ([phase-contract.md](phase-contract.md)) or a status change by project automation; a newer last-updated timestamp alone is not drift.
 - A **human-reviewer finding** is an unresolved review thread opened by a human reviewer, or a changes-requested review that the same reviewer has not followed with a later review and that has not been dismissed; it is awaiting the reviewer when FIJIₕ's reply is its latest comment, and pending otherwise, whoever wrote that latest comment; both are unresolved.
-- **Human review is clear** when no human-reviewer finding is unresolved and the project's approval rule is met. The rule comes from `AGENTS.md` or its instructions (for example, how many approvals from which roles) and counts only approvals the pull request still shows; without one, every requested human reviewer must have submitted a review since their latest review request.
+- **Human review is clear** when no human-reviewer finding is unresolved and the project's approval rule is met. The rule comes from `AGENTS.md` or its instructions (for example, how many approvals from which roles) and counts only approvals the pull request still shows, one per human reviewer: that reviewer's latest review that is not `COMMENTED`, counted only when it is `APPROVED`; the author's and bots' reviews never count; without such a rule, every requested human reviewer must have submitted a review since their latest review request.
 
 ## Transition Rules
 
