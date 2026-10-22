@@ -667,6 +667,9 @@ grep -F -- 'a run still in progress with `"conclusion": "in_progress"`' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification has no shape for a running check"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'When a required check has a completed run that counts for the tip, the most recent completed run decides it' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification blocks on a run Cleanup started although a completed run already counts for the tip"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the completed run created last (highest `run_number`) decides' \
   "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "CI evidence lets a superseded failure decide"
