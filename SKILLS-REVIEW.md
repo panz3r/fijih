@@ -1,6 +1,6 @@
 # FIJIₕ Skill Review
 
-The current quality status of every skill in the bundle, as reviewed for the 0.3.0 release (version 0.3.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md).
+The current quality status of every skill in the bundle for the 0.4.0 release (version 0.4.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md). Skills that changed in 0.4.0 were graded again; the others keep their 0.3.0 grade, shown in the Reviewed column.
 
 ## How to read the scores
 
@@ -16,21 +16,23 @@ The current quality status of every skill in the bundle, as reviewed for the 0.3
 
 ## Scores
 
-| Skill | Grade | Principles | Open findings |
-|---|:---:|:---:|:---:|
-| `fiji-orchestrate-development` | **A** | 10/10 | 0 |
-| `fiji-draft-work-item` | **A** | 10/10 | 0 |
-| `fiji-reconcile-source` | **A** | 10/10 | 0 |
-| `fiji-implement-work-item` | **A** | 10/10 | 0 |
-| `fiji-quality-review` | **A** | 10/10 | 0 |
-| `fiji-finalize-work-item` | **A** | 10/10 | 0 |
-| `fiji-deliver-change` | **A** | 10/10 | 0 |
-| `fiji-address-pr-review` | **A** | 10/10 | 0 |
-| `fiji-retrospective` | **A** | 10/10 | 0 |
-| `fiji-help` | **A** | 10/10 | 0 |
-| `fiji-diagnostic` | **A** | 10/10 | 0 |
-| `fiji-setup-project` | **A** | 10/10 | 0 |
-| `fiji-prepare-jira-issue` | **A** | 10/10 | 0 |
+| Skill | Reviewed | Grade | Principles | Open findings |
+|---|:---:|:---:|:---:|:---:|
+| `fiji-orchestrate-development` | 0.4.0 | **A** | 10/10 | 0 |
+| `fiji-draft-work-item` | 0.3.0 | **A** | 10/10 | 0 |
+| `fiji-reconcile-source` | 0.4.0 | **B** | 9/10 | 3 P2 |
+| `fiji-implement-work-item` | 0.4.0 | **B** | 8/10 | 1 P2, 1 P3, 2 other |
+| `fiji-quality-review` | 0.4.0 | **B** | 9/10 | 2 P2, 1 P3, 1 other |
+| `fiji-finalize-work-item` | 0.4.0 | **B** | 8/10 | 3 P2, 2 P3 |
+| `fiji-deliver-change` | 0.4.0 | **A** | 10/10 | 0 |
+| `fiji-address-pr-review` | 0.4.0 | **B** | 8/10 | 2 P2, 2 P3 |
+| `fiji-retrospective` | 0.3.0 | **A** | 10/10 | 0 |
+| `fiji-help` | 0.3.0 | **A** | 10/10 | 0 |
+| `fiji-diagnostic` | 0.3.0 | **A** | 10/10 | 0 |
+| `fiji-setup-project` | 0.4.0 | **B** | 9/10 | 1 P2, 2 P3 |
+| `fiji-prepare-jira-issue` | 0.3.0 | **A** | 10/10 | 0 |
+
+`fiji-orchestrate-development` and `fiji-deliver-change` were graded C and repaired to A within 0.4.0. `fiji-reconcile-source`, `fiji-implement-work-item`, and `fiji-quality-review` were graded C, had their P1 findings fixed, and were graded again. Every 0.4.0 grade records the text as it ships, and the open findings are listed in each skill's section below.
 
 The key rules behind each grade are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
 
@@ -38,6 +40,10 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 
 ### fiji-orchestrate-development: A
 
+- **Bindings come from a script.** Before each spawn the orchestrator runs `model-binding` and passes its `model` and `effort` lines as printed, so it never works a tier out of `AI-MODELS.md` by hand.
+- **Every Preflight probe is reported.** A tool the run did not probe reads `not probed`, and it is probed before a phase that depends on it. GitHub can be read with read-only `gh`.
+- **Implementation approval only on risk.** A clean Implementation is approved automatically and recorded as such; a non-success result, a user question, a failed or unexplained `not-run` validation, a scope change, an `AGENTS.md` override, or a resume still stops for the user.
+- **Three kinds of scope change.** A change needing new kinds of checks goes through a Plan amendment, a narrowing is recorded by Finalize, and any other settled change is applied inline by Implementation, with the user's words passed on verbatim.
 - **New issues are not lost items.** Resume step 5 tells three cases apart:
   - A Jira issue with no work-item history is new, and routing row 3 starts Plan.
   - A work item that branch history shows existed blocks, naming the commit to restore.
@@ -45,7 +51,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 - **Explicit version check.** `schema` must be `fiji/work-item/v1` and `workflow` must match the template. Any other value is contradictory state, reported with the found and installed values.
 - **Every decision is routed.** Row 7 passes any decision at `source-reconciliation` or `review-remediation` to the owning phase, so no decision presents the checkpoint again. Row 8 defers to Checkpoint Approval for its exceptions, which are stated once.
 - **Blocked reports name the fix.** A missing convention or tool names `/fiji-setup-project`, and a gap in the Jira issue names `/fiji-prepare-jira-issue`.
-- *Optional notes:*
+- *Optional notes (0.3.0):*
   - lifecycle.md's subphase list leaves out Base Sync and Stacked Pull Requests.
   - `lifecycle.checkpoint` is a free string in the frozen v1 schema.
 
@@ -55,31 +61,57 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 - **Media-only issues.** With no description from the user and none already quoted, Plan blocks before creating a branch and never plans with no product source.
 - **Targeted Repair section.** The repair procedure has its own section after the steps, with a one-line route at the top.
 
-### fiji-reconcile-source: A
+### fiji-reconcile-source: B
 
-- **Write scope in one place.** One statement lists what the skill changes. It stages only the work-item file and blocks on uncommitted work-item changes, so it never commits another phase's edits.
-- **Every decision is applied.** After any decision, editorial and additive differences are adopted unless rejected, and conflicting or scope-removing ones only when approved. An unclear decision blocks with a question.
-- **Risks survive.** A pending risk keeps the checkpoint over step 6's reset. A step-5 escalation records its new risks, so they are not escalated a second time.
+- **Settled differences stay settled.** A Jira difference that restores what a recorded user decision removed, or that matches a `Rejected:` Change Log entry, is listed as settled instead of adopted again; when Jira changes that item again, the new wording is a difference.
+- **Unclear cases go to the user.** A difference that fits no kind, fits more than one, or needs a `(verify: ci)` tag, a new Testing Strategy check, or an Operational Requirements entry is conflicting. An unclear decision discards uncommitted edits and blocks with a question.
+- **Decisions are tied to a revision.** A decision applies only while its checkpoint is pending and Jira still shows the revision the user saw; otherwise it is not applied, and the result says why.
+- **The pending checkpoint survives lost context.** An escalation commits the checkpoint and its `Reconciliation risk:` entries before returning, and risks the user already accepted do not escalate again.
+- **Open findings:**
+  - P2: an approved difference that needs CI, Testing Strategy, or Operational Requirements changes has no route to a Plan amendment, and this skill cannot edit those sections.
+  - P2: a decision that asks for more than the pending differences (for example, relaxing another criterion) has no rule.
+  - P2: tasks mapped only to a criterion removed by an adopted difference have no rule.
 
-### fiji-implement-work-item: A
+### fiji-implement-work-item: B
 
-- **One first commit.** The entry gate says which writes go in the first work-item commit and that the Jira transition follows it.
-- **`ci-fail` re-entries measure on CI.** `pending-ci` does not satisfy a criterion the re-entry targets. The re-entry:
-  - blocks without push rights;
-  - names the runs it watches, and blocks when one is still running once the wait budget is spent;
-  - records results in the canonical `ci-met`/`ci-unmet` line.
+- **State before code.** The first commit holds only the work-item file, the Jira work-started transition follows it, and a re-entry is counted once per trigger, so a resumed run never counts it twice.
+- **Deferred is not missing.** `pending-ci` counts only on `(verify: ci)` criteria, a check the user deferred is recorded with their words, and a planned manual, live-app, or end-to-end check is never dropped silently: one that ran only in part becomes a user question, and one that could not run at all blocks.
+- **Repairs finish the work.** A Targeted repair works its new tasks, then any earlier task still unchecked.
+- **Strict CI evidence on `ci-fail`.** A run counts only on the same head or on one that differs only in the work-item file, and the newest completed run decides.
+- **Open findings:**
+  - P2: a retried Targeted repair has no check for its own earlier Change Log entry and tasks, so it can add them twice.
+  - P3: a resumed run is not told it may skip the first commit when its writes are already recorded.
+  - Grouping and ordering: the rules for a check that cannot run are spread over four places, and the numbered entry steps are not the order they run in.
 
-### fiji-quality-review: A
+### fiji-quality-review: B
 
-- **One current gate.** Each review replaces the Quality Gate section. A scoped `user-request` review carries forward the earlier findings and risks still present outside its scope, so Implementation never re-tasks fixed findings and Finalize keeps accepted follow-ups.
-- **Non-overlapping gates.** `pass` excludes residual risk. Residual risk never makes the gate `fail`: a suspected blocker must be reproduced as a `blocking` finding first.
+- **Narrow mutation boundary.** The review's only write is one work-item commit; fixes go back to Implementation through a `quality-fail` re-entry.
+- **Evidence threshold.** Only reproducible or directly evidenced issues are findings; a suspicion is residual risk that names what would confirm it, and residual risk alone never fails the gate.
+- **Deferred is not missing.** A `(verify: ci)` criterion recorded `pending-ci` and a validation the Testing Strategy or project instructions leave to CI are deferred; a check the user deferred gives `concerns`.
+- **Scoped re-review.** After user-requested rework the review is anchored on the recorded `Reviewed head`, and the gate is selected from its findings plus the earlier ones still present.
+- **Open findings:**
+  - P2: the Quality Gate section is not required to record a required validation that has not passed, which Implementation reads to add its re-entry task.
+  - P2: on a scoped review, the criteria "the new tasks touch" have no observable test.
+  - P3: no bound on the effort, or the location of scratch code, when reproducing a suspected blocking issue.
+  - Grouping: the scoped-review rules are spread over three steps.
 
-### fiji-finalize-work-item: A
+### fiji-finalize-work-item: B
 
-- **Checks evidence without writing it.** A task's evidence must cite a commit in range. A missing Implementation Record entry, commit citation, or Validation Evidence line stays missing and is reported, never backfilled.
+- **Precise evidence, asymmetric outcome.** A task is evidenced by an entry citing an in-range commit, or for a manual check by the user's quoted result or deferral; an unchecked task without evidence blocks, and a checked one is reported, never unchecked.
+- **Never makes up evidence.** Only records lagging behind committed evidence are updated.
+- **A Scope record only narrows.** It checks that the change relaxes or removes criteria and needs no new work, keeps the user's wording and criterion numbers, and marks a handoff draft stale in the same commit.
+- **Open findings:**
+  - P2: "follow scope-record.md instead of the steps below" does not say which general rules (HEAD check, blocked result, result validation) still apply.
+  - P2: a blocked Scope record result has no stated `phase`.
+  - P2: "stale" records in step 3 have no observable test, and the Change Log is not stated to be append-only.
+  - P3: `may_push: hold` and `evidence.held_commits` are not handled; a Scope record push has no rule for an unpushed commit that changes more than the work item.
 
 ### fiji-deliver-change: A
 
+- **Approvals counted per reviewer.** Each human reviewer's latest review that is not `COMMENTED` counts, and only when it is `APPROVED`; author and bot reviews never count.
+- **One handoff draft.** The Review Record holds a single `Jira handoff draft` entry, replaced on rewrite and marked `Stale —` when later work supersedes it. Every statement in it comes from a source read in the same invocation.
+- **One push at the end.** The Jira handoff Record keeps its commit local, and Cleanup pushes it with its own commits.
+- **CI after Cleanup.** Post-cleanup reverification reads the runs of every commit since the last one that changed more than the work item, so a run Cleanup's push starts does not block it; a Base Sync merge still waits for CI.
 - **Exactly one handoff comment.**
   - Before posting, the skill confirms it can edit or delete the existing marked comment.
   - When it can do neither, or when several marked comments exist, it posts nothing and blocks with the approved text.
@@ -90,11 +122,15 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
   - take the head branch from the pull request.
 - *Optional notes:* the case where the QA Engineer is the pull request author is not settled, and the description does not mention Stacked Pull Requests.
 
-### fiji-address-pr-review: A
+### fiji-address-pr-review: B
 
-- **Changes-requested reviews are findings.** In Review remediation, the skill classifies a changes-requested review with no threads, replies to it, records it, and requests its reviewer again; it never dismisses the review.
-- **Bounded Copilot wait.** The skill polls for 15 minutes, or the limit `AGENTS.md` sets, before blocking.
-- **No lost writes on a block.** Every blocked result, hold included, commits its pending work-item writes. The only exceptions are the scope-change block and the wrong-HEAD block.
+- **Resolve only confirmed fixes.** A fixed thread is resolved only after GitHub shows both the reply and the pushed fix; under `hold`, threads stay open and the commits are listed as held.
+- **Scope stays with the user.** A fix that would change an acceptance criterion or leave the work item's scope becomes `clarification-required`.
+- **Bounded Copilot wait.** Re-review is detected from the latest `review_requested` event, and the wait is capped at 15 minutes unless `AGENTS.md` sets another limit.
+- **Open findings:**
+  - P2: no single statement of what the phase may write, which the orchestrator copies into each invocation.
+  - P2: no rule for a fix whose validation fails before it is pushed and its thread resolved.
+  - P3: no fallback for `may_push: false`; no time limit when watching CI runs.
 
 ### fiji-retrospective: A
 
@@ -113,15 +149,14 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 - **No destructive repair.** A lock-only install or a version bump routes to `/fiji-setup-project`, so `apm install` cannot silently drop FIJIₕ or skip the upgrade review.
 - **Separate statuses.** Artifact presence and audit-proven integrity are separate checks. `restart needed` is an MCP ownership status, and drift that `--frozen` does not clear is reported for a manual fix, with no repeated command.
 
-### fiji-setup-project: A
+### fiji-setup-project: B
 
-- **Installs the chosen version.** When `apm.yml` already declares FIJIₕ, its ref is set to the target before `apm install`.
-- **Mode from repository state.** A bare invocation (for example, one routed from help or diagnostic) takes its mode from repository state, so a version bump is completed.
-- **APM minimum.** A changelog delta that raises the minimum APM version stops APM commands. When the delta can only be read after the install, the minimum is reported as `unchecked before install`.
-- **Complete change list.** Change attribution hashes gitignored deploy directories and user-level MCP files, or lists them as `not checked`. Figma is reported as `conditional`.
-- *Optional notes:*
-  - The description is about 365 characters, against a 200-character target.
-  - A readiness check runs `apm install --frozen` on drift without asking.
+- **One confirmation.** Conventions are inferred from repository evidence with their source cited, and the user is asked only about gaps that block a run or sources that conflict.
+- **Accurate change reports.** Snapshots before and after each APM command, including gitignored deploy directories and user-level MCP files, keep the report from blaming APM for the user's edits.
+- **No unrequested writes.** APM-managed files change only through APM, nothing is committed, and agent files for model routing are created only on a separate, explicit acceptance.
+- **Open findings:**
+  - P2: the model-routing status (`available`, `unavailable`, `off`) has no rule for when each applies and does not match the Output statuses or what the orchestrator's Preflight reports.
+  - P3: no fallback when the reference files are not installed yet; no route for reading the target version's routing reference in an upgrade preview.
 
 ### fiji-prepare-jira-issue: A
 
