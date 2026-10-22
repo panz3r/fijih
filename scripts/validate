@@ -443,6 +443,11 @@ grep -F -- '| `fiji-deliver-change` Base Sync | `base-synced` |' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not define the base-synced transition"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| Jira context handoff Record | `hold`: Cleanup, which follows it with no checkpoint between, pushes its commit with Cleanup'"'"'s own |' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the Jira handoff Record pushes on its own, starting a CI run for a work-item-only commit"
+grep -F -- 'push them together with the Jira handoff Record'"'"'s held commit, so the run ends with one push' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Cleanup does not push the held Jira handoff Record commit"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A Record whose `Jira handoff draft` is marked stale (its text begins `Stale —`) returns `handoff-drafted` with Draft'"'"'s writes and no `Approved:` entry' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract records an approval for a stale handoff draft"

@@ -85,6 +85,7 @@ Every invocation states `may_push` for the work-item branch:
 | Implementation, Local QA review | `false` |
 | Automated review (Delivery, Copilot pass) | `true` |
 | Remote reviews and handoff, Review remediation | `true` |
+| Jira context handoff Record | `hold`: Cleanup, which follows it with no checkpoint between, pushes its commit with Cleanup's own |
 
 The orchestrator may narrow a default, and widens one only for a `ci-fail` re-entry into Implementation, which gets `may_push: true` to measure on CI against the existing pull request; its remote work stays limited to pushing the branch. At most one running invocation per branch has `may_push: true`, and while any invocation is watching a CI run on the branch, every other one gets `hold`, so a push cannot cancel the watched run. Before presenting a checkpoint that compares the branch tip with the pull request head, let an invocation with `may_push: true` push every local commit the head lacks: held commits, and after lost context any work-item-only commit ahead of it. At `ready-for-review` that is the `fiji-address-pr-review` Copilot pass, whose step 6 pushes them and rewrites the same checkpoint.
 
