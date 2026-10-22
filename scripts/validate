@@ -199,6 +199,11 @@ grep -F -- 'A validation the user already decided to defer stays `not-run`, with
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'and every planned check that did not fully run (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement may hide a planned check that did not run among residual risks"
+grep -F -- 'a required validation cannot run, other than one the user already decided to defer or one the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement blocks on a validation the user deferred or the plan leaves to CI"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'except a check the user already decided to defer or one left to CI, which item 5 records only as a `not-run` validation' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement asks the user again about a check they deferred or the plan leaves to CI"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'or `automatic (no risk triggers)` when the invocation says the orchestrator approved it automatically' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "an automatic implementation-approval leaves no audit record"
@@ -464,6 +469,10 @@ grep -F 'why no work-started transition was made' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "implementation approval rejects a recorded missing or failed work-started transition"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'unless the result lists under `evidence.user_questions` why no work-started transition was made' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "implementation approval accepts a missing work-started transition the user was never asked about"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'or `checkpoint: source-reconciliation` again when it finds a new risk' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "result transitions clear the checkpoint for a new reconciliation risk"
@@ -553,6 +562,10 @@ grep -F 'planned manual, live-app, or end-to-end check task that cannot run keep
 grep -F 'A task that is a planned manual, live-app, or end-to-end check with no evidence leaves its criteria unmet' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review does not fail an unevidenced planned check"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'quoting the user'"'"'s decision to defer its planned check: it is residual risk, not missing evidence, and on its own it makes the gate `concerns`' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review fails the gate on a planned check the user deferred"
 grep -F 'quote the user'"'"'s description the invocation passes verbatim in Product Context' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill does not keep the user's description of a media-only issue"
@@ -599,6 +612,18 @@ grep -F 'and that it runs on pull requests for this branch' \
 grep -F 'check the task off only when that result reports the check passed' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill checks off a task whose reported check failed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'write the Validation Evidence line of each criterion the task maps to as `AC-<n>: deferred — <decision verbatim> (<question or checkpoint>)`, check the task off' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill blocks on a planned check the user deferred, or leaves the deferral out of the work item"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'write `AC-<n>: deferred — <decision verbatim> (<question or checkpoint>)` for each criterion that validation measures' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill leaves a deferred validation out of the work item, so Local QA fails it"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'other than a check or validation the user deferred, as `concerns` describes' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review fails the gate on a validation the user deferred"
 grep -F 'For Plan after a block on a missing blocking decision' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator does not pass the user's answer to a Plan block"
@@ -867,12 +892,23 @@ grep -F 'apply the answer to the tasks it affects instead: append, rewrite, or r
 grep -F 'or otherwise the latest Change Log `Re-entry` reason, is `user-request`, read `{project-root}/.agents/skills/fiji-implement-work-item/references/user-request.md` before your first work-item commit (on a resumed run, before working any task)' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill skips its user-request rules on a resumed run"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a resumed run finds a `Scope change:` Change Log entry with its `Approved: scope change` entry and unchecked tasks referencing it' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill skips its scope-change rules on a resumed run"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'a resumed run whose `Scope change:` entry already exists skips this check' \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/scope-change.md" >/dev/null || \
+  fiji_die "implement skill blocks a resumed inline scope change as if it needed a Plan amendment"
 grep -F 'On a resumed run where tasks referencing that entry already exist, work their unchecked ones instead of appending them again.' \
   "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill re-appends a user request's tasks after an interrupted re-entry"
 grep -F 'work their unchecked ones instead of applying the answer again.' \
   "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill re-applies an answer after an interrupted re-entry"
+grep -F 'Check these cases in this order and apply the first that matches' \
+  "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
+  fiji_die "implement skill applies overlapping user-request cases"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F '`plan-approval` → Implementation (with reason `user-request` after a Plan amendment)' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
@@ -1104,6 +1140,10 @@ grep -F 'When none matches, or the transition call fails, leave the status uncha
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill has no fallback for a missing Jira work-started transition"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'leave the status unchanged and list that under `evidence.user_questions` with the transitions you saw' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill reports a missing Jira work-started transition only as a residual risk"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'needs work outside the work item'"'"'s scope is `clarification-required`: ask whether to widen scope' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill resolves a valid out-of-scope finding without asking"
@@ -1167,9 +1207,9 @@ for skill in fiji-draft-work-item fiji-reconcile-source fiji-implement-work-item
     fiji_die "phase skill states the blocked-transition rule only as a prohibition: $skill"
   fi
 done
-grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it and citing at least one commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result quoted in the task'"'"'s Implementation Record entry' \
+grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it and citing at least one commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result, or the user'"'"'s decision to defer it, quoted in the task'"'"'s Implementation Record entry' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
-  fiji_die "finalize skill lists a user-reported check as a task discrepancy"
+  fiji_die "finalize skill lists a user-reported or user-deferred check as a task discrepancy"
 grep -F 'from the Quality Gate section'"'"'s findings and residual risks' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill loses the residual risks quality review recorded"
