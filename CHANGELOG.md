@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Review remediation and the Jira handoff no longer miss or repeat reviewer feedback. A request or question in the body of an approving or commented review counts as a finding, so human review is not clear until FIJIₕ has replied to it ([#59](https://github.com/panz3r/fijih/issues/59)). A question the pull request author already answered in a conversation comment is recorded as addressed instead of being asked again ([#68](https://github.com/panz3r/fijih/issues/68)). An escalated Review remediation always leaves `review-remediation` pending, so your answer is routed to it ([#69](https://github.com/panz3r/fijih/issues/69)). Before the `jira-handoff` checkpoint, the orchestrator checks the draft against the work item's Quality Gate, Validation Evidence, Review Record, and Change Log, and the draft lists every residual risk still open ([#60](https://github.com/panz3r/fijih/issues/60)). Choosing no handoff over a drafted comment records your decision as the rationale, and requested edits are carried out as you asked, keeping any text you supplied verbatim. `fiji-address-pr-review` resolves a thread only for a fix whose validation passes, and stops watching CI after 15 minutes unless `AGENTS.md` sets another limit.
+
 ## [0.4.0] - 2026-10-22
 
 ### Added
