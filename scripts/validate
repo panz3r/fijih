@@ -814,7 +814,7 @@ grep -F 'A request or question in the body of a human reviewer'"'"'s `APPROVED` 
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Jira handoff ignores findings in an approving or commented review body"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'and every request or question in the body of a human reviewer'"'"'s `APPROVED` or `COMMENTED` review that the Review Record holds no disposition for' \
+grep -F 'and every request or question in the body of a human reviewer'"'"'s `APPROVED` or `COMMENTED` review that FIJIₕ has not yet answered in a conversation comment quoting it' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "Review remediation ignores findings in an approving or commented review body"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -826,7 +826,7 @@ grep -F 'that same commit also sets `lifecycle.checkpoint: review-remediation`, 
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "escalated Review remediation leaves no pending checkpoint"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'The work item'"'"'s `lifecycle.checkpoint` is `review-remediation`; when it is not, re-invoke the phase as a targeted repair for that write before presenting' \
+grep -F 'For a `review-remediated` result, the work item'"'"'s `lifecycle.checkpoint` is `review-remediation`; when it is not, re-invoke the phase as a targeted repair for that write before presenting' \
   "$SKILLS_ROOT/fiji-orchestrate-development/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator presents an escalated Review remediation with no pending checkpoint"
 grep -F 'Every outcome, decision, deferred item, and residual risk the draft states matches the work item'"'"'s Quality Gate, Validation Evidence, Review Record, and Change Log' \
@@ -841,6 +841,27 @@ grep -F 'This skill writes only:' \
 grep -F 'A fix is durable only when its affected validation passes' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "Review remediation resolves a thread on a fix whose validation fails"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and `resolved: true` once that reply is posted, and request no review for it' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation re-requests review from a reviewer whose body finding it answered"
+grep -F 'is awaiting its reviewer and is not active: post nothing new on it and request no review for it' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation replies again to findings already awaiting their reviewer"
+grep -F 'A finding the invocation'"'"'s user answer or decision names is active whoever commented last, and is classified again from that answer.' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation drops the user's answer to a finding it already replied to"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'revert that fix commit before pushing, keep the finding `valid` without a durable fix' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation pushes a fix whose validation fails"
+grep -F 'reply on the review, in a pull request conversation comment that names it, so that reply is its latest comment' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation leaves a changes-requested review with no reply"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'keep its criterion `pending-ci` and return `blocked` naming the run as still running' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
+  fiji_die "Copilot pass has no stop condition for a measuring run still in progress"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'as the `Jira handoff draft` entry, replacing any earlier one, including one marked stale' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
