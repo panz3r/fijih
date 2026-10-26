@@ -25,7 +25,7 @@ The current quality status of every skill in the bundle for the 0.4.0 release (v
 | `fiji-quality-review` | 0.4.0 | **B** | 9/10 | 2 P2, 1 P3, 1 other |
 | `fiji-finalize-work-item` | 0.4.0 | **B** | 8/10 | 3 P2, 2 P3 |
 | `fiji-deliver-change` | 0.5.0-dev | **B** | 9/10 | 1 P3, 1 other |
-| `fiji-address-pr-review` | 0.4.0 | **B** | 8/10 | 2 P2, 2 P3 |
+| `fiji-address-pr-review` | 0.5.0-dev | **B** | 9/10 | 3 P2, 1 P3 |
 | `fiji-retrospective` | 0.3.0 | **A** | 10/10 | 0 |
 | `fiji-help` | 0.3.0 | **A** | 10/10 | 0 |
 | `fiji-diagnostic` | 0.3.0 | **A** | 10/10 | 0 |
@@ -119,14 +119,16 @@ Graded again in the 0.5.0 cycle, after post-cleanup reverification moved to deci
   - Deduplication: the merged-pull-request approvals exemption and the run-counting rule are each stated twice.
 ### fiji-address-pr-review: B
 
-- **Resolve only confirmed fixes.** A fixed thread is resolved only after GitHub shows both the reply and the pushed fix; under `hold`, threads stay open and the commits are listed as held.
-- **Scope stays with the user.** A fix that would change an acceptance criterion or leave the work item's scope becomes `clarification-required`.
-- **Bounded Copilot wait.** Re-review is detected from the latest `review_requested` event, and the wait is capped at 15 minutes unless `AGENTS.md` sets another limit.
-- **Open findings:**
-  - P2: no single statement of what the phase may write, which the orchestrator copies into each invocation.
-  - P2: no rule for a fix whose validation fails before it is pushed and its thread resolved.
-  - P3: no fallback for `may_push: false`; no time limit when watching CI runs.
+Graded again in the 0.5.0 cycle, after review-body findings were added; earlier rounds found and fixed three P1 gaps between them and the reply, escalation, and hold paths.
 
+- **Complete review coverage.** Unresolved threads, changes-requested reviews still in effect, and each request or question in an approving or commented review's body (keyed `<review ID>#<n>`) are findings, each with its own reply route. A question already answered in a later conversation comment is `already-addressed`, and a finding already awaiting its reviewer gets no duplicate reply.
+- **Durable fixes only.** A fix counts only when its affected validation passes; otherwise it is reverted before the push, the thread stays open, and the reply names the failed validation.
+- **Scoped writes.** One list states everything the skill may change, and draft/ready state and Jira stay with `fiji-deliver-change`.
+- **Open findings:**
+  - P2: a decision at `review-remediation` that does not answer an open `clarification-required` question has no rule for that finding.
+  - P2: in the Copilot pass, no precedence between a `ci-unmet` criterion and an open `clarification-required` finding.
+  - P2: reverting a failing fix commit that also holds another finding's working fix has no rule.
+  - P3: no stop rule when Copilot posts new findings after the last allowed round.
 ### fiji-retrospective: A
 
 - **Classification section.** Items are classified as learnings, feedback, or both, or as product follow-ups that go to `/fiji-prepare-jira-issue follow-up from <Jira ID>`.

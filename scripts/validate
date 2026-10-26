@@ -861,9 +861,73 @@ grep -F 'it shows no source drift since the recorded source revision' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "plan-approval verification compares raw Jira timestamps"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'first apply them to the `Jira handoff draft` entry so it holds exactly the text you post' \
+grep -F 'keeping any text the user supplied verbatim, so it holds exactly the text you post' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "handoff Record posts edits the work item draft does not hold"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a request or question in the body of a human reviewer'"'"'s `APPROVED` or `COMMENTED` review (a review-body finding)' \
+  "$SKILLS_ROOT/fiji-orchestrate-development/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle ignores findings in an approving or commented review body"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A request or question in the body of a human reviewer'"'"'s `APPROVED` or `COMMENTED` review is also a finding' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Jira handoff ignores findings in an approving or commented review body"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and every request or question in the body of a human reviewer'"'"'s `APPROVED` or `COMMENTED` review that FIJIₕ has not yet answered in a conversation comment quoting it' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation ignores findings in an approving or commented review body"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'a reply by the pull request author or by FIJIₕ that answers it makes the finding `already-addressed`, citing that comment' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation escalates a question the pull request already answered"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'that same commit also sets `lifecycle.checkpoint: review-remediation`, so the user'"'"'s answer has a pending checkpoint' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "escalated Review remediation leaves no pending checkpoint"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'For a `review-remediated` result, the work item'"'"'s `lifecycle.checkpoint` is `review-remediation`; when it is not, re-invoke the phase as a targeted repair for that write before presenting' \
+  "$SKILLS_ROOT/fiji-orchestrate-development/references/phase-contract.md" >/dev/null || \
+  fiji_die "orchestrator presents an escalated Review remediation with no pending checkpoint"
+grep -F 'Every outcome, decision, deferred item, and residual risk the draft states matches the work item'"'"'s Quality Gate, Validation Evidence, Review Record, and Change Log' \
+  "$SKILLS_ROOT/fiji-orchestrate-development/references/phase-contract.md" >/dev/null || \
+  fiji_die "Jira handoff verification does not test the draft against the work item"
+grep -F 'and every approval it states matches the pull request'"'"'s counted approvals' \
+  "$SKILLS_ROOT/fiji-orchestrate-development/references/phase-contract.md" >/dev/null || \
+  fiji_die "Jira handoff verification does not check the approvals the draft states"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Run it again for every spawn, with that spawn'"'"'s own flags; never reuse another spawn'"'"'s output' \
+  "$SKILLS_ROOT/fiji-orchestrate-development/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator reuses one spawn's model binding for another"
+grep -F 'when the draft held a comment, the rationale is the user'"'"'s decision verbatim' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "a no-handoff decision over a drafted comment records no rationale"
+grep -F 'This skill writes only:' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address-pr-review has no single write scope"
+grep -F 'A fix is durable only when its affected validation passes' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation resolves a thread on a fix whose validation fails"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and `resolved: true` once that reply is posted, and request no review for it' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation re-requests review from a reviewer whose body finding it answered"
+grep -F 'is awaiting its reviewer and is not active: post nothing new on it and request no review for it' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation replies again to findings already awaiting their reviewer"
+grep -F 'A finding the invocation'"'"'s user answer or decision names is active whoever commented last, and is classified again from that answer.' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation drops the user's answer to a finding it already replied to"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'revert that fix commit before pushing, keep the finding `valid` without a durable fix' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation pushes a fix whose validation fails"
+grep -F 'reply on the review, in a pull request conversation comment that names it, so that reply is its latest comment' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation leaves a changes-requested review with no reply"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'keep its criterion `pending-ci` and return `blocked` naming the run as still running' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
+  fiji_die "Copilot pass has no stop condition for a measuring run still in progress"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'as the `Jira handoff draft` entry, replacing any earlier one, including one marked stale' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
@@ -1581,7 +1645,7 @@ grep -F 'so exactly one marked comment remains' \
 grep -F -- 'Leave out any statement none of them supports' \
   "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
   fiji_die "handoff comment may state claims no source supports"
-grep -F -- 'Record re-derives nothing: it posts the approved entry with the user'"'"'s requested edits applied verbatim' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
+grep -F -- 'Record re-derives nothing: it posts the approved entry with the user'"'"'s requested edits applied as the user requested them, keeping any text the user supplied verbatim' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
   fiji_die "the Jira handoff Record may drop or rewrite edits the user approved"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'one per human reviewer: that reviewer'"'"'s latest review that is not `COMMENTED`, counted only when it is `APPROVED`' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
