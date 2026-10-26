@@ -8,7 +8,7 @@ A `ci-fail` re-entry invocation grants `may_push: true` so you can push to the e
 
 Apply these rules to every run:
 
-- Count a run for the branch tip only when its `head_sha` equals that tip, or a compare of its `head_sha` to the tip (`git diff --name-only <head_sha> <tip>`, run locally because the tip may hold unpushed work-item-only commits) shows only the work-item file changed; a run cancelled by a newer push is `inconclusive` and must be observed again.
+- Count a run for the branch tip only when its `head_sha` equals that tip, or only the work-item file changed between them, checked locally because the tip may hold unpushed work-item-only commits: `git log --format=%h <tip>..<head_sha>` prints no commit, and neither does `git log --format=%h <head_sha>..<tip> -- . ':(exclude)<work-item path>'`; a run cancelled by a newer push is `inconclusive` and must be observed again.
 - A skipped job, or one not triggered for that head, is neither a pass nor a fail and is not evidence for any criterion or claim.
 - When more than one run of a workflow counts for the tip, the completed run created last (highest `run_number`) decides; an earlier failure it supersedes is reported but is not a risk or a discrepancy.
 - A run in which the measuring job was skipped or not triggered supersedes no earlier run of that workflow.

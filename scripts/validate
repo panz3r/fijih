@@ -425,11 +425,19 @@ grep -F -- 'or differs from it only by held work-item-only commits: `git log --f
 grep -F -- 'read locally because the tip may hold unpushed work-item-only commits' "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "the orchestrator compares runs to a tip GitHub cannot see"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'With `may_push: true`, push only when an unpushed commit changes more than the work-item file, in Cleanup,' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+grep -F -- 'With `may_push: true`, push every unpushed commit only when one of them changes more than the work-item file or is a review fix commit, in Cleanup,' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "fiji-deliver-change pushes work-item-only commits on their own"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'otherwise keep the work-item-only commits local, listed under `evidence.held_commits`, so the pull request head differs from the tip only in the work-item file' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+grep -F -- 'With `may_push: true`, push every unpushed commit only when one of them changes more than the work-item file or is a review fix commit, when the invocation says' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "fiji-address-pr-review pushes a result commit with no fix"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Without `may_push: true`, commit the deletion, list every unpushed commit under `evidence.held_commits`, and return `outcome: blocked` as a hold-only block' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Cleanup under hold reports success with its deletion unpushed"
+grep -F -- 'Then push per the push rule above.' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "fiji-address-pr-review pushes review records with no fix"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'keep work-item-only commits local even then, so a push cannot cancel the watched run' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "a push requested by AGENTS.md can cancel the CI run Delivery is watching"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
@@ -904,15 +912,15 @@ grep -F -- 'Count approvals per human reviewer, never per review: take each revi
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill counts approvals per review or counts a dismissed one"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'or a compare of its `head_sha` to the tip (`git diff --name-only <head_sha> <tip>`, run locally because the tip may hold unpushed work-item-only commits) shows only the work-item file changed' \
+grep -F 'or only the work-item file changed between them, checked locally because the tip may hold unpushed work-item-only commits' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "fiji-address-pr-review counts only runs on the exact tip"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'or a compare of its `head_sha` to the tip (`git diff --name-only <head_sha> <tip>`, run locally because the tip may hold unpushed work-item-only commits) shows only the work-item file changed' \
+grep -F 'or only the work-item file changed between them, checked locally because the tip may hold unpushed work-item-only commits' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "fiji-deliver-change counts only runs on the exact tip"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'or a compare of its `head_sha` to the tip (`git diff --name-only <head_sha> <tip>`, run locally because the tip may hold unpushed work-item-only commits) shows only the work-item file changed' \
+grep -F 'or only the work-item file changed between them, checked locally because the tip may hold unpushed work-item-only commits' \
   "$SKILLS_ROOT/fiji-implement-work-item/references/ci-fail.md" >/dev/null || \
   fiji_die "fiji-implement-work-item counts only runs on the exact tip"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text

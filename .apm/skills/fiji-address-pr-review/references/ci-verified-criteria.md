@@ -1,6 +1,6 @@
 # CI-Verified Criteria in the Copilot Pass
 
-Follow this in the Copilot pass when the work item has any `(verify: ci)` criterion, after pushing in step 4. The CI Run Evidence rules in SKILL.md apply.
+Follow this in the Copilot pass when the work item has any `(verify: ci)` criterion, after step 4 and its push, if any. The CI Run Evidence rules in SKILL.md apply. Your final head is the latest head you pushed (the pull request head), which counts for the tip when the tip differs from it only in the work-item file.
 
 If you pushed anything beyond the work-item file, any `ci-met` line was measured on a head that no longer counts for the current tip, or any `(verify: ci)` criterion is still `pending-ci`, re-measure every `(verify: ci)` criterion on your final head and record `AC-<n>: ci-met — <value> (run <run_id> on <head_sha>)` or `ci-unmet` in Validation Evidence (one line per criterion; a new measurement replaces the previous line).
 
