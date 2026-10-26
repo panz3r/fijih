@@ -38,13 +38,16 @@ Tiers order as `light` < `standard` < `deep`. `light` is procedural work: follow
 
 | Owning skill | Fixed tier |
 |---|---|
-| `fiji-draft-work-item` (Plan, its targeted repairs, and Plan amendments) | `deep` |
+| `fiji-draft-work-item` (Plan and Plan amendments) | `deep` |
+| `fiji-draft-work-item`: a targeted repair of Plan or of a Plan amendment | `standard` |
 | `fiji-reconcile-source` | `standard` |
 | `fiji-implement-work-item` | none |
 | `fiji-quality-review` | `critic` when Tiers has a `critic` row; otherwise none |
+| `fiji-quality-review`: a scoped re-review: a `user-request` re-review whose commits since the work item's latest `Reviewed head` change only non-product files (`git log --name-only <reviewed head>..<tip>`; [Definitions in lifecycle.md](lifecycle.md#definitions)); with no `Reviewed head`, it is not a scoped re-review | `standard`, even when Tiers has a `critic` row |
 | `fiji-finalize-work-item` | `light` |
 | `fiji-deliver-change`: the Jira context handoff Draft, a Record whose `Jira handoff draft` is marked stale, and Post-cleanup reverification | `standard` |
-| `fiji-deliver-change`: every other subphase (Delivery, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync, Description refresh) | `light` |
+| `fiji-deliver-change`: Delivery, when the work item has a `(verify: ci)` criterion | `standard` |
+| `fiji-deliver-change`: every other subphase (Delivery with no `(verify: ci)` criterion, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync, Description refresh) | `light` |
 | `fiji-address-pr-review` (Copilot pass and Review remediation) | none |
 
 A skill's tier is the higher of its fixed tier and its row in Skills. A skill with neither runs on the session's model (`inherit`). The `critic` tier stands apart from the order: a Skills row for `fiji-quality-review` does not replace a `critic` row.

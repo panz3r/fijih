@@ -64,14 +64,17 @@ FIJIₕ routing: shadow
 EOF
 
 expect "plan is deep" deep opus/high shadow --runtime claude --skill fiji-draft-work-item
+expect "a plan repair is standard" standard sonnet/medium shadow --runtime claude --skill fiji-draft-work-item --subphase targeted-repair
 expect "reconcile stays standard when a row is lower" standard sonnet/medium shadow --runtime claude --skill fiji-reconcile-source
 expect "a Skills row raises a skill with no fixed tier" standard sonnet/medium shadow --runtime claude --skill fiji-implement-work-item
 expect "finalize is light" light haiku/low shadow --runtime claude --skill fiji-finalize-work-item
 expect "procedural delivery is light" light haiku/low shadow --runtime claude --skill fiji-deliver-change
+expect "delivery measuring CI criteria is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase delivery-ci
 expect "handoff draft is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase handoff-draft
 expect "reverification is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase post-cleanup-reverification
 expect "a skill without a tier inherits" none inherit shadow --runtime claude --skill fiji-help
 expect "quality review without a critic row inherits" none inherit shadow --runtime claude --skill fiji-quality-review
+expect "a scoped re-review is standard" standard sonnet/medium shadow --runtime claude --skill fiji-quality-review --subphase scoped-review
 expect "a retry runs one tier higher" deep opus/high shadow --runtime claude --skill fiji-implement-work-item --retry
 expect "a deep retry stays deep" deep opus/high shadow --runtime claude --skill fiji-draft-work-item --retry
 expect "an inherit retry stays inherit" none inherit shadow --runtime claude --skill fiji-help --retry
@@ -103,6 +106,7 @@ FIJIₕ routing: active
 EOF
 
 expect "a critic row picks the quality review model" critic opus/max active --runtime claude --skill fiji-quality-review
+expect "a scoped re-review ignores the critic row" standard inherit active --runtime claude --skill fiji-quality-review --subphase scoped-review
 expect "a tier with no row inherits" deep inherit active --runtime claude --skill fiji-draft-work-item
 
 printf 'model-binding tests passed\n'

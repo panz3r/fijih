@@ -59,7 +59,7 @@
         "attempt": {
           "type": "integer",
           "minimum": 1,
-          "description": "Rework-cycle counter for the whole work item: starts at 1 and increments only on a backward re-entry into an earlier stage, never on forward transitions or interrupts."
+          "description": "Rework-cycle counter for the whole work item: starts at 1 and increments only on a backward re-entry into Implementation (quality-fail, ci-fail, user-request), never on forward transitions, interrupts, or an Amendment record."
         }
       }
     },

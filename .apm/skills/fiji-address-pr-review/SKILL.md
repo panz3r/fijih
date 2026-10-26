@@ -44,7 +44,7 @@ Return `fiji/phase-result/v1`. Put finding dispositions under `evidence.disposit
 | Context | `phase` | `transition` | `next_recommended_phase` | Work-item write on this result |
 |---|---|---|---|---|
 | Copilot pass, findings clear | `automated-review` | `ready-for-review` | `remote-review` | `lifecycle.checkpoint: ready-for-review`, `lifecycle.transition: ready-for-review` |
-| Copilot pass, any `ci-unmet` | `automated-review` | `ci-unmet` (`outcome: success`), criteria under `evidence.ci_unmet_criteria` | `implementation` | `lifecycle.transition: ci-unmet` |
+| Copilot pass, any `ci-unmet` that is not a measurement problem (`ci-verified-criteria.md`) | `automated-review` | `ci-unmet` (`outcome: success`), those criteria under `evidence.ci_unmet_criteria` | `implementation` | `lifecycle.transition: ci-unmet` |
 | Review remediation | `review-remediation` | `review-remediated` | `remote-review` | `lifecycle.transition: review-remediated`; `lifecycle.checkpoint: review-remediation` only when escalated |
 
 Transition `ready-for-review` only means Copilot's findings are clear; the checkpoint still follows. Review remediation escalates to required when the result's `outcome` is not `success` (a hold-only blocked result excepted), its `risks` array is non-empty, or a `clarification-required` finding is left open (the project's `AGENTS.md` may add triggers); say which trigger applies in `summary`.

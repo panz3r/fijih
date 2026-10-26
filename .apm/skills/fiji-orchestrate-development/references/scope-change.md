@@ -12,8 +12,8 @@ Classify each scope change by what it changes, first match wins:
 
 | Kind | The change | Route |
 |---|---|---|
-| Full | Adds or changes a `(verify: ci)` criterion; adds a kind of check Testing Strategy does not already plan (paid, live, or external runs included); changes Operational Requirements; or the user asks to see the plan | [Plan Amendment](#plan-amendment) |
-| Narrowing | Only relaxes or removes criteria or adds an exception to one, adds no task, and each changed criterion's latest Validation Evidence line already meets its new wording | [Inline Scope Change](#inline-scope-change), recorded without new work |
+| Full | Adds a `(verify: ci)` criterion, or changes one other than by relaxing it to wording its latest Validation Evidence line already meets; adds a kind of check Testing Strategy does not already plan (paid, live, or external runs included); changes Operational Requirements; or the user asks to see the plan | [Plan Amendment](#plan-amendment) |
+| Narrowing | Only relaxes or removes criteria (`(verify: ci)` ones included) or adds an exception to one, adds no task, and each changed criterion's latest Validation Evidence line already meets its new wording | [Inline Scope Change](#inline-scope-change), recorded without new work |
 | Inline | Anything else | [Inline Scope Change](#inline-scope-change) |
 
 ## The Answer Is the Approval
@@ -27,8 +27,8 @@ The writer depends on where the answer arrives. A scope change answered alongsid
 | The answer arrives | Narrowing | Inline |
 |---|---|---|
 | To a blocked Implementation result, or at `implementation-approval` | `fiji-implement-work-item`, as a targeted repair | `fiji-implement-work-item`, as a targeted repair |
-| At `local-qa-review`, `ready-for-review`, or `jira-handoff` | `fiji-finalize-work-item` Scope record, then present the same checkpoint again (at `jira-handoff`, after the Jira handoff Draft rewrites the draft it marked stale) | Re-enter Implementation with reason `user-request` |
-| To a blocked Copilot pass or Review remediation result, or at `review-remediation` | `fiji-finalize-work-item` Scope record, then re-invoke `fiji-address-pr-review` with the rest of the answer | Re-enter Implementation with reason `user-request` |
+| At `local-qa-review`, `ready-for-review`, or `jira-handoff` | `fiji-finalize-work-item` Scope record, then present the same checkpoint again (at `jira-handoff`, after the Jira handoff Draft rewrites the draft it marked stale), unless a conditional approval has approved it (Checkpoint Approval in [resume.md](resume.md)) | Re-enter Implementation with reason `user-request` |
+| To a blocked Delivery, Copilot pass, or Review remediation result, or at `review-remediation` | `fiji-finalize-work-item` Scope record, then re-run Delivery, or re-invoke `fiji-address-pr-review` with the rest of the answer | Re-enter Implementation with reason `user-request` |
 
 A Scope record runs under the current phase's `may_push` default per Push Rights in [phase-contract.md](phase-contract.md), so the branch tip still equals the pull request head when a pull request exists. When a writer finds that the change needs more than its kind allows (a Narrowing that the evidence does not meet, or an Inline change that turns out Full), it returns blocked, and the change is routed again as the next kind.
 
@@ -36,7 +36,7 @@ A Scope record runs under the current phase's `may_push` default per Push Rights
 
 1. Invoke `fiji-draft-work-item` with the user's words verbatim, what they answer (the question, or the checkpoint), and the branch tip the user saw it at. It amends the approved work item, keeps `lifecycle.phase`, and sets `lifecycle.checkpoint: plan-approval`.
 2. Present `plan-approval`, verifying first. A request for more work there is a targeted repair of the amendment.
-3. Once it is approved, Implementation re-enters with reason `user-request`, recording both the approval and the re-entry, and the lifecycle runs forward as User-requested rework does ([lifecycle.md](lifecycle.md)).
+3. Once it is approved, when every task in the work item is checked, run `fiji-finalize-work-item` Amendment record with the decision: it records the approval and returns the work item to where the amendment interrupted it (the checkpoint it answered, or, after Delivery has run, Delivery again to measure a changed `(verify: ci)` criterion), with no re-entry. Otherwise, or when the Amendment record returns blocked, Implementation re-enters with reason `user-request`, recording both the approval and the re-entry, and the lifecycle runs forward as User-requested rework does ([lifecycle.md](lifecycle.md)).
 
 Step 6 of the Resume Protocol in [resume.md](resume.md) defines when the amendment is pending. Meanwhile source drift suspends it like Plan (Resume Routing row 4), and `fiji-reconcile-source` restores `plan-approval` afterwards.
 
