@@ -39,7 +39,7 @@ An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcom
 
 - the result's `outcome` is not `success`;
 - its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;
-- any of its `validations` is `failed`, or `not-run` unless its `details` quote the user's decision to defer it, or name the Testing Strategy entry or project instruction that leaves it to CI;
+- any of its `validations` is `failed`, or `not-run` unless its `details` quote the user's decision to defer it, name the Testing Strategy entry or project instruction that leaves it to CI, or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;
 - the result's commits add a `Scope change:` Change Log entry;
 - the project's `AGENTS.md` keeps `implementation-approval` required, or adds a trigger that holds.
 
@@ -51,6 +51,7 @@ When none of these holds, it is approved automatically, with the decision `autom
 
 - **Source drift** is a change to the Jira issue after `source.revision` that the issue's changelog and comments attribute to something other than FIJIₕ's own writes in Jira Mutations by Phase ([phase-contract.md](phase-contract.md)) or a status change by project automation; a newer last-updated timestamp alone is not drift.
 - A **human-reviewer finding** is an unresolved review thread opened by a human reviewer, a changes-requested review that the same reviewer has not followed with a later review and that has not been dismissed, or a request or question in the body of a human reviewer's `APPROVED` or `COMMENTED` review (a review-body finding). For a thread or a changes-requested review, it is awaiting the reviewer when FIJIₕ's reply is its latest comment, and pending otherwise, whoever wrote that latest comment; both are unresolved. A review-body finding is pending until the Review Record holds a disposition for it under that review's ID and FIJIₕ's reply to it is posted; it is then resolved, with no wait for the reviewer.
+- **Non-product files** are the work item, ignore and allow lists (such as `.gitignore` or a secret scanner's ignore file), CI workflow configuration, and any path the project's `AGENTS.md` names as non-product.
 - **Human review is clear** when no human-reviewer finding is unresolved and the project's approval rule is met. The rule comes from `AGENTS.md` or its instructions (for example, how many approvals from which roles) and counts only approvals the pull request still shows, one per human reviewer: that reviewer's latest review that is not `COMMENTED`, counted only when it is `APPROVED`; the author's and bots' reviews never count; without such a rule, every requested human reviewer must have submitted a review since their latest review request.
 
 ## Transition Rules

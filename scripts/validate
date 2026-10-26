@@ -193,7 +193,7 @@ grep -F -- '- the result'"'"'s commits add a `Scope change:` Change Log entry;' 
 grep -F -- '- its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "implementation-approval may be skipped while Implementation has a question for the user"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '- any of its `validations` is `failed`, or `not-run` unless its `details` quote the user'"'"'s decision to defer it, or name the Testing Strategy entry or project instruction that leaves it to CI;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F -- '- any of its `validations` is `failed`, or `not-run` unless its `details` quote the user'"'"'s decision to defer it, name the Testing Strategy entry or project instruction that leaves it to CI, or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "a deferred or CI-only validation stops implementation-approval again"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI also stays `not-run`, with that entry or instruction named in its `details`' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
@@ -356,6 +356,27 @@ grep -F -- 'unless every `ci-unmet` criterion is a measurement problem' "$SKILLS
   fiji_die "the Copilot pass treats a measurement problem as a code failure"
 grep -F -- 'is not a code failure: the measuring phase returns blocked with a question on the criterion instead' "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "a measurement problem uses a ci-fail fix round"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a validation with no changed inputs stops implementation-approval"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A `not-run` validation whose `details` name its unchanged inputs: the branch diff since the named commit' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "implementation-approval accepts unchanged inputs without checking the diff"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'So does a validation none of whose inputs changed: name its inputs (paths or globs) in its `details`' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement does not report a validation skipped for unchanged inputs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'So is a validation recorded `not-run` because none of its inputs changed' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review fails a validation skipped for unchanged inputs"
+grep -F -- '- **Non-product files** are the work item, ignore and allow lists' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not define non-product files"
+grep -F -- 'When those commits change only non-product files (' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review gives a non-product rework a full review"
+grep -F -- 're-request Copilot review on the new head only when the rework changed a file other than non-product files' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery re-requests Copilot review for rework that changed no product file"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`--subphase scoped-review` for a `fiji-quality-review` whose `user-request` re-entry commits change only non-product files' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the spawn step does not bind a non-product re-review at standard"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
@@ -392,6 +413,7 @@ while IFS= read -r row; do
     *'handoff Draft'*) subphases='handoff-draft post-cleanup-reverification' ;;
     *'targeted repair'*) subphases='targeted-repair' ;;
     *'Delivery, when'*) subphases='delivery-ci' ;;
+    *'non-product'*) subphases='scoped-review' ;;
     *) subphases='-' ;;
   esac
   for subphase in $subphases; do

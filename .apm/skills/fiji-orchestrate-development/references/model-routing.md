@@ -43,6 +43,7 @@ Tiers order as `light` < `standard` < `deep`. `light` is procedural work: follow
 | `fiji-reconcile-source` | `standard` |
 | `fiji-implement-work-item` | none |
 | `fiji-quality-review` | `critic` when Tiers has a `critic` row; otherwise none |
+| `fiji-quality-review`: a `user-request` re-review whose commits change only non-product files ([Definitions in lifecycle.md](lifecycle.md#definitions)) | `standard`, even when Tiers has a `critic` row |
 | `fiji-finalize-work-item` | `light` |
 | `fiji-deliver-change`: the Jira context handoff Draft, a Record whose `Jira handoff draft` is marked stale, and Post-cleanup reverification | `standard` |
 | `fiji-deliver-change`: Delivery, when the work item has a `(verify: ci)` criterion | `standard` |
