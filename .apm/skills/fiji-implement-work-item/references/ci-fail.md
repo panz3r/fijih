@@ -2,13 +2,13 @@
 
 Read this when the re-entry reason is `ci-fail`.
 
-A `ci-fail` re-entry invocation grants `may_push: true` so you can push to the existing pull request branch and measure on CI. Replace the criterion's Validation Evidence line with `AC-<n>: ci-met — <measured value> (run <run_id> on <head_sha>)` or `AC-<n>: ci-unmet — <measured value> (run <run_id> on <head_sha>)`. Keep a commit that only records CI results local while any run you are watching is in progress; it goes out with your next push, or, as your last commit, once every watched run has completed. The runs that push starts count through the work-item-only compare rule below and need no new observation.
+A `ci-fail` re-entry invocation grants `may_push: true` so you can push to the existing pull request branch and measure on CI. Replace the criterion's Validation Evidence line with `AC-<n>: ci-met — <measured value> (run <run_id> on <head_sha>)` or `AC-<n>: ci-unmet — <measured value> (run <run_id> on <head_sha>)`. Keep a commit that only records CI results local: it goes out with your next push, or after this re-entry with Delivery's. A run on a head that differs from the tip only in the work-item file counts through the compare rule below and needs no new observation.
 
 `pending-ci` does not satisfy a criterion this re-entry targets: check its task off only when a run that counts for your pushed head records it `ci-met`. When the invocation does not grant `may_push: true`, keep the task unchecked and return blocked, naming the push right needed. The runs you watch are, for each targeted criterion, the latest run of its measuring workflow that counts for your last code-changing pushed head; watch each until it completes. When one is still queued or in progress once the invocation's wait budget is spent, return blocked naming the run ID and its status; re-invoking after it completes resumes the measurement.
 
 Apply these rules to every run:
 
-- Count a run for the branch tip only when its `head_sha` equals that tip, or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed; a run cancelled by a newer push is `inconclusive` and must be observed again.
+- Count a run for the branch tip only when its `head_sha` equals that tip, or a compare of its `head_sha` to the tip (`git diff --name-only <head_sha> <tip>`, run locally because the tip may hold unpushed work-item-only commits) shows only the work-item file changed; a run cancelled by a newer push is `inconclusive` and must be observed again.
 - A skipped job, or one not triggered for that head, is neither a pass nor a fail and is not evidence for any criterion or claim.
 - When more than one run of a workflow counts for the tip, the completed run created last (highest `run_number`) decides; an earlier failure it supersedes is reported but is not a risk or a discrepancy.
 - A run in which the measuring job was skipped or not triggered supersedes no earlier run of that workflow.
