@@ -310,6 +310,26 @@ grep -F -- 'every report of a phase dispatch names that spawn'"'"'s binding' "$C
 grep -F -- 'first run the bundled `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/model-binding` for that spawn, with the flags below, and pass its `model` and `effort` lines to the spawn exactly as printed; never work a tier out from `AI-MODELS.md` yourself.' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the always-read spawn step does not run model-binding, so an orchestrator that skips model-routing.md binds no model"
 
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'A **conditional approval** approves on a condition it states exactly' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "an approval with stated changes is presented again after its rework"
+grep -F -- 'each only when the rework did exactly what the condition names and nothing else' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a conditional approval can approve rework that did more than its condition"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Pass each checkpoint it approves on as the decision `conditional: <the user'"'"'s words> (verified at <branch tip>)`' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a conditional approval leaves no audit record"
+grep -F -- 'or a conditional approval holds for C' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "Resume Routing row 7 does not route a conditional approval that holds"
+grep -F -- 'and, for a conditional approval (Checkpoint Approval in [resume.md](resume.md)), that it is one.' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "a targeted repair is not told it carries a conditional approval"
+grep -F -- 'Ask everything in this first result: include the adjacent items a reviewer would expect but the issue does not name' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Plan can leave adjacent scope questions to later repairs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Ask, under `risks`, only about what the request itself leaves undecided.' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a Plan repair can ask new questions the request did not raise"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'record each other item you notice as a default under `Defaults taken at plan approval` in Engineering Context' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a Plan repair turns non-blocking items into new questions"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
@@ -344,6 +364,7 @@ while IFS= read -r row; do
   TABLE_ROWS=$((TABLE_ROWS + 1))
   case "$row" in
     *'handoff Draft'*) subphases='handoff-draft post-cleanup-reverification' ;;
+    *'targeted repair'*) subphases='targeted-repair' ;;
     *) subphases='-' ;;
   esac
   for subphase in $subphases; do

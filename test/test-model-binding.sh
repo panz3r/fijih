@@ -64,6 +64,7 @@ FIJIₕ routing: shadow
 EOF
 
 expect "plan is deep" deep opus/high shadow --runtime claude --skill fiji-draft-work-item
+expect "a plan repair is standard" standard sonnet/medium shadow --runtime claude --skill fiji-draft-work-item --subphase targeted-repair
 expect "reconcile stays standard when a row is lower" standard sonnet/medium shadow --runtime claude --skill fiji-reconcile-source
 expect "a Skills row raises a skill with no fixed tier" standard sonnet/medium shadow --runtime claude --skill fiji-implement-work-item
 expect "finalize is light" light haiku/low shadow --runtime claude --skill fiji-finalize-work-item

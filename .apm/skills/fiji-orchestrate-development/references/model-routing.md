@@ -38,7 +38,8 @@ Tiers order as `light` < `standard` < `deep`. `light` is procedural work: follow
 
 | Owning skill | Fixed tier |
 |---|---|
-| `fiji-draft-work-item` (Plan, its targeted repairs, and Plan amendments) | `deep` |
+| `fiji-draft-work-item` (Plan and Plan amendments) | `deep` |
+| `fiji-draft-work-item`: a targeted repair of Plan or of a Plan amendment | `standard` |
 | `fiji-reconcile-source` | `standard` |
 | `fiji-implement-work-item` | none |
 | `fiji-quality-review` | `critic` when Tiers has a `critic` row; otherwise none |

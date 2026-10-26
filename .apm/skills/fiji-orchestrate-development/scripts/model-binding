@@ -36,7 +36,7 @@ while [ "$#" -gt 0 ]; do
 done
 
 [ -n "$TARGET" ] && [ -n "$RUNTIME" ] && [ -n "$SKILL" ] || \
-  fiji_die "usage: model-binding --target <project-root> --runtime <apm-target> --skill <skill> [--subphase handoff-draft|post-cleanup-reverification] [--retry]"
+  fiji_die "usage: model-binding --target <project-root> --runtime <apm-target> --skill <skill> [--subphase targeted-repair|handoff-draft|post-cleanup-reverification] [--retry]"
 
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 FILE=$("$SCRIPT_DIR/find-ai-models" --target "$TARGET")
@@ -110,7 +110,12 @@ fi
 
 # Fixed tier per skill (Tier per Skill in references/model-routing.md).
 case "$SKILL" in
-  fiji-draft-work-item) fixed=deep ;;
+  fiji-draft-work-item)
+    case "$SUBPHASE" in
+      targeted-repair) fixed=standard ;;
+      *) fixed=deep ;;
+    esac
+    ;;
   fiji-reconcile-source) fixed=standard ;;
   fiji-finalize-work-item) fixed=light ;;
   fiji-deliver-change)

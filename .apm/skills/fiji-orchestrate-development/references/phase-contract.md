@@ -8,7 +8,7 @@ Every phase invocation must include:
 - Work-item path and source identity.
 - Current lifecycle state and accepted `from` states.
 - When the invocation follows an approved checkpoint, or a decision Resume Routing row 7 passes on at `source-reconciliation` or `review-remediation`, the checkpoint name and the user's decision verbatim; for `source-reconciliation`, also the `evidence.source_revision` its escalating result reported.
-- For a targeted repair, the rejected checkpoint and the user's request verbatim (after a failed checkpoint verification, the contradicted evidence instead of a request).
+- For a targeted repair, the rejected checkpoint and the user's request verbatim (after a failed checkpoint verification, the contradicted evidence instead of a request), and, for a conditional approval (Checkpoint Approval in [resume.md](resume.md)), that it is one.
 - The re-entry reason (e.g. `quality-fail`) when the invocation is a backward re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter; for `user-request`, also the checkpoint, the branch tip it was presented at, and the user's decision verbatim, or, after an answer to a blocked result's question, the question, the branch tip, and the answer verbatim.
 - For a Plan amendment, an Inline scope change, or a Scope record, its inputs per [scope-change.md](scope-change.md).
 - Expected success and blocked transitions.
