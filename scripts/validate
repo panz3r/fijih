@@ -318,7 +318,7 @@ grep -F -- 'each only when the rework did exactly what the condition names and n
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'Pass each checkpoint it approves on as the decision `conditional: <the user'"'"'s words> (verified at <branch tip>)`' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "a conditional approval leaves no audit record"
-grep -F -- 'or a conditional approval holds for C' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+grep -F -- 'or a conditional approval has approved C (its rework verified per Checkpoint Approval)' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "Resume Routing row 7 does not route a conditional approval that holds"
 grep -F -- 'and, for a conditional approval (Checkpoint Approval in [resume.md](resume.md)), that it is one.' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "a targeted repair is not told it carries a conditional approval"
@@ -375,7 +375,7 @@ grep -F -- 'When those commits change only non-product files (' "$SKILLS_ROOT/fi
 grep -F -- 're-request Copilot review on the new head only when a product file changed since the branch tip presented at the checkpoint that asked for the rework' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Delivery re-requests Copilot review for rework that changed no product file"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '`--subphase scoped-review` for a `fiji-quality-review` whose commits since the branch tip at which the user requested the rework change only non-product files' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- '`--subphase scoped-review` for a `fiji-quality-review` scoped re-review' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the spawn step does not bind a non-product re-review at standard"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'no result since then reports a risk or user question that the presentation the user answered did not show' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
@@ -386,7 +386,7 @@ grep -F -- 'a Plan amendment'"'"'s `plan-approval` only when it was given at `pl
 grep -F -- 'It stays in force for the rest of this session until it approves or fails' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "a conditional approval is consumed by the rework it starts"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'unless a conditional approval holds for it (Checkpoint Approval in [resume.md](resume.md)) |' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
+grep -F -- 'unless a conditional approval has approved it (Checkpoint Approval in [resume.md](resume.md)) |' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
   fiji_die "a narrowing conditional approval presents its checkpoint again"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'except a criterion whose line ends `— measurement: <cause>` (a measurement problem, which no code change fixes' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
@@ -402,6 +402,17 @@ grep -F -- 'when `lifecycle.transition` is `ci-unmet` and this commit leaves no 
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '(a validation left to CI or recorded `not-run` because none of its inputs changed, as `pass` describes,' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review fails the gate on a validation skipped for unchanged inputs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'At `jira-handoff` it approves only a Jira handoff draft unchanged from the one the user saw' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a conditional approval can post a handoff draft the user never saw"
+grep -F -- 'including a conditional approval whose rework has not yet run' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "row 7 can take a conditional approval before its rework runs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'a `user-request` re-review whose commits since the work item'"'"'s latest `Reviewed head` change only non-product files' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "the scoped re-review tier uses a different range than the review itself"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'no later `Approved: plan-approval` or `Approved: scope change` entry (a pending Plan amendment)' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a Plan repair misreads a pending amendment after source reconciliation"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \

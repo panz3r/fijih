@@ -4,7 +4,7 @@ Follow this in the Copilot pass when the work item has any `(verify: ci)` criter
 
 If you pushed anything beyond the work-item file, any `ci-met` line was measured on a head that no longer counts for the current tip, or any `(verify: ci)` criterion is still `pending-ci`, re-measure every `(verify: ci)` criterion on your final head and record `AC-<n>: ci-met — <value> (run <run_id> on <head_sha>)` or `ci-unmet` in Validation Evidence (one line per criterion; a new measurement replaces the previous line).
 
-A measurement problem is a criterion measured unmet because of how it is measured, not because of the change: its baseline or comparison value is stale or read from outside this branch, or its measuring job exercises nothing the branch changes. Whatever else is unmet, record its line as `AC-<n>: ci-unmet — <value> (run <run_id> on <head_sha>) — measurement: <cause>`.
+A measurement problem is a criterion measured unmet because of how it is measured, not because of the change: its baseline or comparison value is stale or read from outside this branch, or its measuring job exercises nothing the branch changes. Whatever else is unmet, record its line as `AC-<n>: ci-unmet — <value> (run <run_id> on <head_sha>) — measurement: <cause>`. When the invocation passes the user's answer that such a criterion fails because of the change, it is not a measurement problem: drop the note.
 
 Then return the first result that applies:
 
