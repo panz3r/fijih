@@ -687,8 +687,34 @@ grep -F -- 'a run still in progress with `"conclusion": "in_progress"`' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification has no shape for a running check"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'When a required check has a completed run that counts for the tip, the most recent completed run decides it' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+grep -F -- 'The completed run with the highest `run_number` among the counted heads decides its workflow'"'"'s checks' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification blocks on a run Cleanup started although a completed run already counts for the tip"
+grep -F 'Then decide each workflow, not each name in the tip'"'"'s check list: that list only maps a required check to its workflow and never decides on its own.' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification decides CI from the tip's check list"
+grep -F -- '- GitHub reports the pull request mergeable: one it reports as conflicting (not mergeable) is a discrepancy unless it is merged' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification returns ready for a conflicting pull request"
+grep -F 'or GitHub reports the pull request as conflicting, and the pull request is not merged, also test' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "a conflicting pull request does not ask to merge the moved base"
+grep -F 'so one question covers all its failed jobs once the newer run completes' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification asks about failed checks once per job"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'is reported under `evidence.accepted_checks` with those words' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification blocks again on a check the user accepted"
+grep -F 'every check accepted so far in this session, with the user'"'"'s words' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the orchestrator does not pass accepted checks to reverification"
+grep -F 'passing every failed check the user accepted in this session with the user'"'"'s words' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume does not pass accepted checks to reverification"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A merged pull request reports its failed checks under `evidence` without blocking' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "a failed check blocks reverification of a merged pull request forever"
 grep -F "also read the runs of every commit from the newest commit on the tip's first-parent chain that changes more than the work-item path" \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification reads only the tip's own check runs"

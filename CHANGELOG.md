@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Post-cleanup reverification decides CI per workflow: the latest completed run on the tip or on an earlier head that differs only in the work-item file decides each workflow, so a run Cleanup's push starts no longer blocks it when an earlier run already passed. A failed job whose workflow is still running waits for that run, so one question covers every failed check; accepting them holds for the rest of the session. A pull request GitHub reports as conflicting is a discrepancy, with the same offer to merge the moved base, and a Base Sync conflict lists each file and the commands to resolve it. A merged pull request with a failed check no longer blocks ([#56](https://github.com/panz3r/fijih/issues/56), [#58](https://github.com/panz3r/fijih/issues/58), [#77](https://github.com/panz3r/fijih/issues/77)).
+
 ## [0.4.0] - 2026-10-22
 
 ### Added
