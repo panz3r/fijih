@@ -436,7 +436,7 @@ grep -F -- 'Without `may_push: true`, commit the deletion, list every unpushed c
 grep -F -- 'Then push per the push rule above.' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "fiji-address-pr-review pushes review records with no fix"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'keep work-item-only commits local even then, so a push cannot cancel the watched run' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+grep -F -- 'keep work-item-only commits local even then, so a push cannot cancel that run' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "a push requested by AGENTS.md can cancel the CI run Delivery is watching"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
