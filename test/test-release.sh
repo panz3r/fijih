@@ -27,6 +27,7 @@ expect_failure() {
 mkdir -p "$COPY"
 (cd "$ROOT" && tar --exclude=.git -cf - .) | (cd "$COPY" && tar -xf -)
 printf '0.9.0-dev\n' > "$COPY/VERSION"
+printf '0.9.0-dev\n' > "$COPY/.apm/skills/fiji-orchestrate-development/assets/VERSION"
 awk '!done && /^version:/ { print "version: 0.9.0-dev"; done = 1; next } { print }' \
   "$ROOT/apm.yml" > "$COPY/apm.yml"
 cat > "$COPY/CHANGELOG.md" <<'EOF'
@@ -59,6 +60,7 @@ expect_failure "prepare accepted an existing release" prepare 0.8.0 2026-10-06
 
 release prepare 0.9.0 2026-10-06
 [ "$(cat "$COPY/VERSION")" = "0.9.0" ] || fail "prepare did not set VERSION"
+[ "$(cat "$COPY/.apm/skills/fiji-orchestrate-development/assets/VERSION")" = "0.9.0" ] || fail "prepare did not set the shipped version marker"
 grep -Fxq 'version: 0.9.0' "$COPY/apm.yml" || fail "prepare did not set the apm.yml version"
 grep -Fxq '## [0.9.0] - 2026-10-06' "$COPY/CHANGELOG.md" || fail "prepare did not rename the Unreleased heading"
 if grep -Fxq '## [Unreleased]' "$COPY/CHANGELOG.md"; then
@@ -87,6 +89,7 @@ fi
 
 release next-dev 0.10.0
 [ "$(cat "$COPY/VERSION")" = "0.10.0-dev" ] || fail "next-dev did not set VERSION"
+[ "$(cat "$COPY/.apm/skills/fiji-orchestrate-development/assets/VERSION")" = "0.10.0-dev" ] || fail "next-dev did not set the shipped version marker"
 grep -Fxq 'version: 0.10.0-dev' "$COPY/apm.yml" || fail "next-dev did not set the apm.yml version"
 [ "$(grep -n '^## \[Unreleased\]$' "$COPY/CHANGELOG.md" | cut -d: -f1)" -lt \
   "$(grep -n '^## \[0.9.0\]' "$COPY/CHANGELOG.md" | cut -d: -f1)" ] || fail "next-dev did not add Unreleased above the release"

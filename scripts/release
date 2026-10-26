@@ -4,7 +4,7 @@ set -euo pipefail
 # Mechanical release steps for FIJIₕ, shared by the Release workflow and
 # usable locally, run against the repository root (or FIJI_RELEASE_ROOT).
 #
-# These edit VERSION, apm.yml, and CHANGELOG.md, and print nothing on success:
+# These edit VERSION, the shipped version marker, apm.yml, and CHANGELOG.md, and print nothing on success:
 #   scripts/release prepare X.Y.Z [YYYY-MM-DD]  open the X.Y.Z release
 #   scripts/release next-dev X.Y.Z              open the X.Y.Z-dev cycle
 #
@@ -50,6 +50,10 @@ fiji_rewrite() {
 fiji_set_version() {
   local version=$1
   printf '%s\n' "$version" > "$ROOT/VERSION"
+  # The shipped marker; scripts/validate fails when a repository that ships skills lacks it.
+  if [ -d "$ROOT/.apm/skills/fiji-orchestrate-development/assets" ]; then
+    printf '%s\n' "$version" > "$ROOT/.apm/skills/fiji-orchestrate-development/assets/VERSION"
+  fi
   grep -Eq '^version:' "$ROOT/apm.yml" || fiji_die "apm.yml has no version line"
   fiji_rewrite "$ROOT/apm.yml" awk -v version="$version" \
     '!done && /^version:/ { print "version: " version; done = 1; next } { print }'

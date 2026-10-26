@@ -123,6 +123,11 @@ fiji_read_version "$ROOT"
 manifest_version=$(grep -E '^version:' "$ROOT/apm.yml" | head -n 1 | sed -E 's/^version:[[:space:]]*//')
 [ "$manifest_version" = "$FIJI_VERSION" ] || \
   fiji_die "apm.yml version $manifest_version does not match VERSION $FIJI_VERSION"
+marker="$ROOT/.apm/skills/fiji-orchestrate-development/assets/VERSION"
+[ -s "$marker" ] || fiji_die "the shipped version marker $marker is missing or empty"
+IFS= read -r marker_version < "$marker"
+[ "$marker_version" = "$FIJI_VERSION" ] || \
+  fiji_die "shipped version marker $marker_version does not match VERSION $FIJI_VERSION"
 case $FIJI_VERSION in
   *-dev) ;;
   *)
@@ -460,7 +465,7 @@ grep -F -- '| `fiji-deliver-change` Base Sync | `base-synced` |' \
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| Jira context handoff Record | `hold`: Cleanup, which follows it with no checkpoint between, pushes its commit with Cleanup'"'"'s own |' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "the Jira handoff Record pushes on its own, starting a CI run for a work-item-only commit"
-grep -F -- 'push them together with the Jira handoff Record'"'"'s held commit, so the run ends with one push' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+grep -F -- 'push it together with the Jira handoff Record'"'"'s held commit, so the run ends with one push' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Cleanup does not push the held Jira handoff Record commit"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A Record whose `Jira handoff draft` is marked stale (its text begins `Stale —`) returns `handoff-drafted` with Draft'"'"'s writes and no `Approved:` entry' \
@@ -715,6 +720,13 @@ grep -F 'passing every failed check the user accepted in this session with the u
 grep -F 'A merged pull request reports its failed checks under `evidence` without blocking' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "a failed check blocks reverification of a merged pull request forever"
+grep -F 'Delete the exact work-item path in one commit (the deletion is the work item'"'"'s completion record, so no status commit precedes it)' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Cleanup makes a status commit that nothing checks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Read the installed version from `{project-root}/.agents/skills/fiji-orchestrate-development/assets/VERSION`' \
+  "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
+  fiji_die "retrospective reports the locked version instead of the installed one"
 grep -F "also read the runs of every commit from the newest commit on the tip's first-parent chain that changes more than the work-item path" \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification reads only the tip's own check runs"
