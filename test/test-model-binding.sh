@@ -69,6 +69,7 @@ expect "reconcile stays standard when a row is lower" standard sonnet/medium sha
 expect "a Skills row raises a skill with no fixed tier" standard sonnet/medium shadow --runtime claude --skill fiji-implement-work-item
 expect "finalize is light" light haiku/low shadow --runtime claude --skill fiji-finalize-work-item
 expect "procedural delivery is light" light haiku/low shadow --runtime claude --skill fiji-deliver-change
+expect "delivery measuring CI criteria is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase delivery-ci
 expect "handoff draft is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase handoff-draft
 expect "reverification is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase post-cleanup-reverification
 expect "a skill without a tier inherits" none inherit shadow --runtime claude --skill fiji-help

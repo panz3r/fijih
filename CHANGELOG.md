@@ -7,6 +7,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Changed
 
 - An approval that states its changes exactly, such as "approve, but change AC 3 to …" or "fix X, then approve", now holds once the rework is verified to have done exactly that and nothing else, so the checkpoint is not presented again. Plan asks about adjacent scope in its first result, a Plan repair asks only about what your answer left open and records other choices as defaults, and repairs run at the `standard` tier ([#81](https://github.com/panz3r/fijih/issues/81)).
+- Relaxing a `(verify: ci)` criterion that the recorded CI measurement already meets is now a narrowing scope change, with no Plan amendment. An approved Plan amendment that adds no task returns the run to where it was interrupted (the checkpoint it answered, or Delivery to measure a changed CI criterion) instead of re-entering Implementation and Local QA. A criterion that CI measures unmet because of how it is measured, such as a stale baseline, now asks you about the criterion instead of starting a `ci-fail` fix round. Before asking a question based on a phase's reading of CI logs, the orchestrator reads them itself, and Delivery runs at the `standard` tier when it measures CI criteria ([#81](https://github.com/panz3r/fijih/issues/81)).
 
 ### Fixed
 

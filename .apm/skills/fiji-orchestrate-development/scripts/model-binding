@@ -36,7 +36,7 @@ while [ "$#" -gt 0 ]; do
 done
 
 [ -n "$TARGET" ] && [ -n "$RUNTIME" ] && [ -n "$SKILL" ] || \
-  fiji_die "usage: model-binding --target <project-root> --runtime <apm-target> --skill <skill> [--subphase targeted-repair|handoff-draft|post-cleanup-reverification] [--retry]"
+  fiji_die "usage: model-binding --target <project-root> --runtime <apm-target> --skill <skill> [--subphase targeted-repair|delivery-ci|handoff-draft|post-cleanup-reverification] [--retry]"
 
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 FILE=$("$SCRIPT_DIR/find-ai-models" --target "$TARGET")
@@ -120,7 +120,7 @@ case "$SKILL" in
   fiji-finalize-work-item) fixed=light ;;
   fiji-deliver-change)
     case "$SUBPHASE" in
-      handoff-draft|post-cleanup-reverification) fixed=standard ;;
+      delivery-ci|handoff-draft|post-cleanup-reverification) fixed=standard ;;
       *) fixed=light ;;
     esac
     ;;

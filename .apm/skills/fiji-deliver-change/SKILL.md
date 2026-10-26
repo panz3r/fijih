@@ -26,11 +26,12 @@ When the invocation follows an approved checkpoint and `lifecycle.checkpoint` st
 
      | Measured state | Work-item commit | Outcome and transition | Evidence | `next_recommended_phase` |
      |---|---|---|---|---|
-     | Any criterion `ci-unmet` (takes precedence) | The record, with `lifecycle.transition: ci-unmet` | `success`, `ci-unmet` | Those criteria under `evidence.ci_unmet_criteria` | `implementation` |
+     | Any criterion `ci-unmet` that is not a measurement problem (takes precedence) | The record, with `lifecycle.transition: ci-unmet` | `success`, `ci-unmet` | Those criteria under `evidence.ci_unmet_criteria` | `implementation` |
+     | Any criterion `ci-unmet` as a measurement problem (below) | The record, with no `lifecycle.transition` | `blocked`, `null`, with a question per criterion under `risks`: relax it (stating the wording its measured value meets) or change how it is measured | Each criterion, its cause, run, and the log lines showing it under `evidence.measurement_issues` | `null` |
      | Every criterion `ci-met` | The record, with `lifecycle.transition: delivery-complete` | `success`, `delivery-complete` | `evidence.next_subphase: copilot-pass` | `automated-review` |
      | A criterion's measuring job is skipped or not triggered for the pushed head, and no run of it on a head that differs from the pushed head only in the work-item file measured it | None; the criterion stays `pending-ci` | Keep the criterion `pending-ci`, write no `lifecycle.transition`, list unpushed commits under `evidence.held_commits`, and return `blocked` naming the workflow and the trigger it needs | Workflow and trigger in `summary` and `risks` | `null` |
 
-     After the third row, the orchestrator re-runs Delivery once the user has triggered the workflow.
+     A measurement problem is a criterion measured unmet because of how it is measured, not because of the change: its baseline or comparison value is stale or read from outside this branch, or its measuring job exercises nothing the branch changes. Its line reads `AC-<n>: ci-unmet — <value> (run <run_id> on <head_sha>) — measurement: <cause>`. After the last row, the orchestrator re-runs Delivery once the user has triggered the workflow.
    - After a `user-request` rework the pull request already exists and may already be ready: push, update it in place keeping its current draft or ready state, and re-request Copilot review on the new head.
 2. **Ready-for-review** (Remote reviews and handoff stage; phase `remote-review`):
    - Runs once Copilot's findings are resolved **and** the invocation states the `ready-for-review` checkpoint was approved; until both hold, the pull request stays in draft.

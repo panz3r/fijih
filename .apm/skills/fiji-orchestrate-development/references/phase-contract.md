@@ -10,7 +10,7 @@ Every phase invocation must include:
 - When the invocation follows an approved checkpoint, or a decision Resume Routing row 7 passes on at `source-reconciliation` or `review-remediation`, the checkpoint name and the user's decision verbatim; for `source-reconciliation`, also the `evidence.source_revision` its escalating result reported.
 - For a targeted repair, the rejected checkpoint and the user's request verbatim (after a failed checkpoint verification, the contradicted evidence instead of a request), and, for a conditional approval (Checkpoint Approval in [resume.md](resume.md)), that it is one.
 - The re-entry reason (e.g. `quality-fail`) when the invocation is a backward re-entry per [lifecycle.md](lifecycle.md)'s Attempt Counter; for `user-request`, also the checkpoint, the branch tip it was presented at, and the user's decision verbatim, or, after an answer to a blocked result's question, the question, the branch tip, and the answer verbatim.
-- For a Plan amendment, an Inline scope change, or a Scope record, its inputs per [scope-change.md](scope-change.md).
+- For a Plan amendment, an Inline scope change, a Scope record, or an Amendment record, its inputs per [scope-change.md](scope-change.md).
 - Expected success and blocked transitions.
 - Applicable `AGENTS.md`/project instructions and the phase's default checkpoint.
 - Required inputs and prior evidence, including the user's words verbatim in these cases:
@@ -18,7 +18,7 @@ Every phase invocation must include:
   - For Plan after a block on a missing blocking decision (suffix, stacking, or a CI-only criterion's pull-request-triggered job or the task that adds it): the user's answer.
   - For Post-cleanup reverification after the user accepted failed checks a blocked reverification named: every check accepted so far in this session, with the user's words.
   - For Implementation after a block on a planned manual, live-app, or end-to-end check task: the user's reported result for that check, verbatim, naming the task it answers.
-  - For any phase re-invoked after a blocked result whose `risks` asked the user a question, such as a Copilot pass blocked on a `clarification-required` finding: present the question, wait for the answer, and pass it naming the question it answers. An answer that changes an acceptance criterion, or tasks when the phase that asked is neither Plan nor Implementation, goes where [scope-change.md](scope-change.md) routes it instead.
+  - For any phase re-invoked after a blocked result whose `risks` asked the user a question, such as a Copilot pass blocked on a `clarification-required` finding: present the question, wait for the answer, and pass it naming the question it answers. When the question rests on the phase's reading of CI logs, job output, or other evidence, read that evidence yourself with your read-only tools first and say in the question what you read; when it does not support the phase's reading, say so instead of asking. An answer that changes an acceptance criterion, or tasks when the phase that asked is neither Plan nor Implementation, goes where [scope-change.md](scope-change.md) routes it instead.
 - The verified Jira/GitHub/Figma tool availability produced by Preflight.
 - The model tier and binding it runs with, and the routing mode, per [model-routing.md](model-routing.md); `off` when the project has no `AI-MODELS.md`.
 - Exact mutation systems and work-item sections owned by the phase, copied from the owning skill's scope statement and Entry Gate, including its Jira writes from Jira Mutations by Phase below. Never narrow them, except through Push Rights.
@@ -54,6 +54,7 @@ Every result is a `fiji/phase-result/v1` object matching [phase-result.schema.js
 | `fiji-quality-review` | `quality-gate-recorded` (the gate itself goes under `evidence.gate`) | `Approved: implementation-approval — <decision>`, `phase: qa-review`, `checkpoint: null`, `quality.gate` |
 | `fiji-finalize-work-item` | `qa-reviewed` | `checkpoint: local-qa-review` |
 | `fiji-finalize-work-item` Scope record | `scope-recorded` | The changed criteria, `Scope change:`, and `Approved: scope change`; no `lifecycle` field |
+| `fiji-finalize-work-item` Amendment record | `amendment-recorded` | `Approved: plan-approval — <decision>`, any `pending-ci` lines, and the `lifecycle` it returns to |
 | `fiji-deliver-change` Delivery | `delivery-complete` | Written in Delivery's final commit; the earlier commit after pull-request creation writes `Approved: local-qa-review — <decision>`, `phase: automated-review`, `checkpoint: null`, `artifacts.pull_request` |
 | `fiji-address-pr-review` Copilot pass | `ready-for-review` | `checkpoint: ready-for-review` |
 | `fiji-deliver-change` Ready-for-review | `review-requested` | One commit after marking ready and requesting reviewers: `Approved: ready-for-review — <decision>`, `phase: remote-review`, `checkpoint: null` |

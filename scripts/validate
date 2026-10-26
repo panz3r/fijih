@@ -228,7 +228,7 @@ grep -F -- 'except a check the user already decided to defer or one left to CI, 
 grep -F -- 'or `automatic (no risk triggers)` when the invocation says the orchestrator approved it automatically' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "an automatic implementation-approval leaves no audit record"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '| Full | Adds or changes a `(verify: ci)` criterion; adds a kind of check Testing Strategy does not already plan (paid, live, or external runs included); changes Operational Requirements; or the user asks to see the plan | [Plan Amendment](#plan-amendment) |' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
+grep -F -- '| Full | Adds a `(verify: ci)` criterion, or changes one other than by relaxing it to wording its latest Validation Evidence line already meets; adds a kind of check Testing Strategy does not already plan (paid, live, or external runs included); changes Operational Requirements; or the user asks to see the plan | [Plan Amendment](#plan-amendment) |' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
   fiji_die "scope change has no line between an inline change and a full Plan amendment"
 grep -F -- 'When the user'"'"'s words do not determine the new wording, ask one more question that states it; that answer is the approval.' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
   fiji_die "an inline scope change may be applied from an answer that never stated the new criterion"
@@ -282,7 +282,7 @@ grep -F -- 'directly, whether or not git tracks it and whether or not any instru
 grep -F -- 'read only the sections below and ignore any other' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing may misread sections other tools add to AI-MODELS.md"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '| `fiji-deliver-change`: every other subphase (Delivery, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync, Description refresh) | `light` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+grep -F -- '| `fiji-deliver-change`: every other subphase (Delivery with no `(verify: ci)` criterion, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync, Description refresh) | `light` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing does not run procedural delivery subphases at the light tier"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| `fiji-deliver-change`: the Jira context handoff Draft, a Record whose `Jira handoff draft` is marked stale, and Post-cleanup reverification | `standard` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
@@ -330,6 +330,32 @@ grep -F -- 'Ask, under `risks`, only about what the request itself leaves undeci
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'record each other item you notice as a default under `Defaults taken at plan approval` in Engineering Context' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "a Plan repair turns non-blocking items into new questions"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| Narrowing | Only relaxes or removes criteria (`(verify: ci)` ones included)' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
+  fiji_die "relaxing a CI criterion its evidence already meets runs a full Plan amendment"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'rewrite a changed `(verify: ci)` criterion'"'"'s `ci-unmet` line to `ci-met` with the same value, run, and head' "$SKILLS_ROOT/fiji-finalize-work-item/references/scope-record.md" >/dev/null || \
+  fiji_die "a Scope record leaves a relaxed CI criterion recorded as unmet"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'when the amendment appended no task (every task in the work item is checked), run `fiji-finalize-work-item` Amendment record' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
+  fiji_die "an approved amendment that adds no task still re-enters Implementation"
+[ -f "$SKILLS_ROOT/fiji-finalize-work-item/references/amendment-record.md" ] || \
+  fiji_die "the Amendment record reference is missing"
+grep -F -- 'skills/fiji-finalize-work-item/references/amendment-record.md' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize does not route an Amendment record to its reference"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'when `artifacts.pull_request` is set and this commit writes a `pending-ci` line, `phase: automated-review`, `checkpoint: null`, and `transition: qa-reviewed`, so Delivery runs again and measures it' "$SKILLS_ROOT/fiji-finalize-work-item/references/amendment-record.md" >/dev/null || \
+  fiji_die "an Amendment record can return to a checkpoint with an unmeasured CI criterion"
+grep -F -- 'When the question rests on the phase'"'"'s reading of CI logs, job output, or other evidence, read that evidence yourself' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the orchestrator relays a phase's reading of CI logs as a question without checking it"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| Any criterion `ci-unmet` as a measurement problem (below) |' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery treats a measurement problem as a code failure"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'unless every `ci-unmet` criterion is a measurement problem' "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
+  fiji_die "the Copilot pass treats a measurement problem as a code failure"
+grep -F -- 'is not a code failure: the measuring phase returns blocked with a question on the criterion instead' "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
+  fiji_die "a measurement problem uses a ci-fail fix round"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
@@ -365,6 +391,7 @@ while IFS= read -r row; do
   case "$row" in
     *'handoff Draft'*) subphases='handoff-draft post-cleanup-reverification' ;;
     *'targeted repair'*) subphases='targeted-repair' ;;
+    *'Delivery, when'*) subphases='delivery-ci' ;;
     *) subphases='-' ;;
   esac
   for subphase in $subphases; do
@@ -1109,7 +1136,7 @@ grep -F 'Check these cases in this order and apply the first that matches' \
   "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill applies overlapping user-request cases"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F '`plan-approval` → Implementation (with reason `user-request` after a Plan amendment)' \
+grep -F '`plan-approval` → Implementation (after a Plan amendment, the Amendment record or the `user-request` re-entry, per Plan Amendment in [scope-change.md](scope-change.md))' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing runs an approved Plan amendment as ordinary Implementation"
 grep -F 'that adds or changes tasks but no criterion re-enters Implementation with reason' \
@@ -1374,7 +1401,7 @@ grep -F 'and in Stacked Pull Requests only, the fast-forward of the local new-ba
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill scope list omits the stacked base fast-forward"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F '| Any criterion `ci-unmet` (takes precedence) |' \
+grep -F '| Any criterion `ci-unmet` that is not a measurement problem (takes precedence) |' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Delivery lets a skipped job outrank a ci-unmet criterion"
 grep -F 'or a checkpoint-verification repair with the contradicted evidence, is a targeted repair of this item' \
