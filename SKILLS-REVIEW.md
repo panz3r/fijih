@@ -1,6 +1,6 @@
 # FIJIₕ Skill Review
 
-The current quality status of every skill in the bundle for the 0.4.0 release (version 0.4.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md). Skills that changed in 0.4.0 were graded again; the others keep their 0.3.0 grade, shown in the Reviewed column.
+The current quality status of every skill in the bundle for the 0.5.0 release (version 0.5.0-dev). Each skill was graded by a separate `rashomon:skill-reviewer` agent against the editing principles and the project rules in [AGENTS.md](AGENTS.md). Skills that changed in 0.5.0 were graded again; the others keep their earlier grade, shown in the Reviewed column.
 
 ## How to read the scores
 
@@ -18,14 +18,14 @@ The current quality status of every skill in the bundle for the 0.4.0 release (v
 
 | Skill | Reviewed | Grade | Principles | Open findings |
 |---|:---:|:---:|:---:|:---:|
-| `fiji-orchestrate-development` | 0.4.0 | **A** | 10/10 | 0 |
-| `fiji-draft-work-item` | 0.3.0 | **A** | 10/10 | 0 |
+| `fiji-orchestrate-development` | 0.5.0-dev | **B** | 9/10 | 4 P3, 1 other |
+| `fiji-draft-work-item` | 0.5.0-dev | **B** | 8/10 | 2 other |
 | `fiji-reconcile-source` | 0.4.0 | **B** | 9/10 | 3 P2 |
-| `fiji-implement-work-item` | 0.4.0 | **B** | 8/10 | 1 P2, 1 P3, 2 other |
-| `fiji-quality-review` | 0.4.0 | **B** | 9/10 | 2 P2, 1 P3, 1 other |
-| `fiji-finalize-work-item` | 0.4.0 | **B** | 8/10 | 3 P2, 2 P3 |
-| `fiji-deliver-change` | 0.5.0-dev | **B** | 9/10 | 1 P3, 1 other |
-| `fiji-address-pr-review` | 0.5.0-dev | **B** | 9/10 | 3 P2, 1 P3 |
+| `fiji-implement-work-item` | 0.5.0-dev | **B** | 8/10 | 0 |
+| `fiji-quality-review` | 0.5.0-dev | **B** | 8/10 | 1 P3 |
+| `fiji-finalize-work-item` | 0.5.0-dev | **A** | 10/10 | 4 P3 |
+| `fiji-deliver-change` | 0.5.0-dev | **B** | 9/10 | 1 P3 |
+| `fiji-address-pr-review` | 0.5.0-dev | **A** | 10/10 | 4 P3 |
 | `fiji-retrospective` | 0.3.0 | **A** | 10/10 | 0 |
 | `fiji-help` | 0.3.0 | **A** | 10/10 | 0 |
 | `fiji-diagnostic` | 0.3.0 | **A** | 10/10 | 0 |
@@ -34,32 +34,36 @@ The current quality status of every skill in the bundle for the 0.4.0 release (v
 
 `fiji-orchestrate-development` and `fiji-deliver-change` were graded C and repaired to A within 0.4.0. `fiji-reconcile-source`, `fiji-implement-work-item`, and `fiji-quality-review` were graded C, had their P1 findings fixed, and were graded again. Every 0.4.0 grade records the text as it ships, and the open findings are listed in each skill's section below.
 
+In the 0.5.0 cycle, the approval and re-entry simplifications (#81) touched seven skills. The first round graded five of them C, for gaps between the new rules and existing ones; the second round found no P1 left; and `fiji-orchestrate-development` was graded a third time after its P2s were fixed. Findings fixed after a skill's last grade are not listed as open.
+
 The key rules behind each grade are pinned by `grep -F` assertions in [scripts/validate](scripts/validate), so removing one fails CI.
 
 ## Per-skill results
 
-### fiji-orchestrate-development: A
+### fiji-orchestrate-development: B
 
-- **Bindings come from a script.** Before each spawn the orchestrator runs `model-binding` and passes its `model` and `effort` lines as printed, so it never works a tier out of `AI-MODELS.md` by hand.
+- **Bindings come from a script.** Before each spawn the orchestrator runs `model-binding` with that spawn's own flags and passes its `model` and `effort` lines as printed, so it never works a tier out of `AI-MODELS.md` by hand.
 - **Every Preflight probe is reported.** A tool the run did not probe reads `not probed`, and it is probed before a phase that depends on it. GitHub can be read with read-only `gh`.
-- **Implementation approval only on risk.** A clean Implementation is approved automatically and recorded as such; a non-success result, a user question, a failed or unexplained `not-run` validation, a scope change, an `AGENTS.md` override, or a resume still stops for the user.
-- **Three kinds of scope change.** A change needing new kinds of checks goes through a Plan amendment, a narrowing is recorded by Finalize, and any other settled change is applied inline by Implementation, with the user's words passed on verbatim.
-- **New issues are not lost items.** Resume step 5 tells three cases apart:
-  - A Jira issue with no work-item history is new, and routing row 3 starts Plan.
-  - A work item that branch history shows existed blocks, naming the commit to restore.
-  - When a branch or pull request exists but no work-item commit, the run blocks with that evidence, so the user decides how to continue.
-- **Explicit version check.** `schema` must be `fiji/work-item/v1` and `workflow` must match the template. Any other value is contradictory state, reported with the found and installed values.
-- **Every decision is routed.** Row 7 passes any decision at `source-reconciliation` or `review-remediation` to the owning phase, so no decision presents the checkpoint again. Row 8 defers to Checkpoint Approval for its exceptions, which are stated once.
-- **Blocked reports name the fix.** A missing convention or tool names `/fiji-setup-project`, and a gap in the Jira issue names `/fiji-prepare-jira-issue`.
-- *Optional notes (0.3.0):*
-  - lifecycle.md's subphase list leaves out Base Sync and Stacked Pull Requests.
-  - `lifecycle.checkpoint` is a free string in the frozen v1 schema.
+- **Approvals that state their changes hold.** A conditional approval ("approve, but change …", "fix X, then approve") routes as rework, then approves its checkpoint, and those the rework reaches first, only when verification shows the rework did exactly that: no new risk the user did not see, no other criterion, and never a rewritten Jira handoff draft or a Plan amendment the user did not see.
+- **Implementation approval only on risk.** A clean Implementation is approved automatically; a non-success result, a user question, a failed or unexplained `not-run` validation (one with unchanged inputs is explained, and checked with `git log`), a scope change, an `AGENTS.md` override, or a resume still stops for the user.
+- **Scope changes sized to their effect.** Only a new or changed CI-measured criterion, a new kind of check, or an Operational Requirements change runs a Plan amendment; relaxing a criterion its evidence already meets is a narrowing, and an approved amendment that adds no task returns to where it interrupted the run without an Implementation re-entry.
+- **CI claims are checked before they become questions.** The orchestrator reads the CI evidence behind a phase's question itself, and a criterion unmet because of how it is measured becomes a question, not a `ci-fail` fix round.
+- **Every decision is routed.** Row 7 passes any decision at `source-reconciliation` or `review-remediation` to the owning phase, and row 8 takes a conditional approval until its rework has run.
+- **Open findings:**
+  - P3: a rewritten Jira handoff draft is reported with the condition met even when later review remediation broke it.
+  - P3: a decision given before row 5's stacked-pull-request step is either kept or discarded, depending on which rule is read.
+  - P3: ci-evidence.md's answer routes send both branches to the measuring phase in one long sentence.
+  - P3: a conditional approval that fails on a blocked result has no stated report.
+  - Deduplication: the read-only `gh` call list and the Description refresh rule are each stated in more than one always-read file.
 
-### fiji-draft-work-item: A
+### fiji-draft-work-item: B
 
 - **Reads CI jobs itself.** The blocking-decision check accepts the repository's CI definitions as evidence for the job behind a `(verify: ci)` criterion, so the skill never asks the user for a job it can read.
-- **Media-only issues.** With no description from the user and none already quoted, Plan blocks before creating a branch and never plans with no product source.
-- **Targeted Repair section.** The repair procedure has its own section after the steps, with a one-line route at the top.
+- **Ask everything once.** The first Plan result asks about each adjacent item the change touches but the issue does not name, or records it out of scope citing its source; a targeted repair asks only about what its request leaves undecided.
+- **Repairs that keep moving.** A repair keeps the risks already presented, leaves a contradicting or outward-action change unapplied and asks about it, and records other choices within the requested criteria as `Defaults taken at plan approval`; a repair of a pending Plan amendment keeps the amendment's numbering rules.
+- **Open findings:**
+  - Explicit prerequisites: the presented risks are kept by wording, but the repair invocation does not carry them, so they are rebuilt from the work item.
+  - Grouping: the sources of repair questions are listed in more than one place.
 
 ### fiji-reconcile-source: B
 
@@ -75,60 +79,54 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 ### fiji-implement-work-item: B
 
 - **State before code.** The first commit holds only the work-item file, the Jira work-started transition follows it, and a re-entry is counted once per trigger, so a resumed run never counts it twice.
-- **Deferred is not missing.** `pending-ci` counts only on `(verify: ci)` criteria, a check the user deferred is recorded with their words, and a planned manual, live-app, or end-to-end check is never dropped silently: one that ran only in part becomes a user question, and one that could not run at all blocks.
-- **Repairs finish the work.** A Targeted repair works its new tasks, then any earlier task still unchecked.
-- **Strict CI evidence on `ci-fail`.** A run counts only on the same head or on one that differs only in the work-item file, and the newest completed run decides.
-- **Open findings:**
-  - P2: a retried Targeted repair has no check for its own earlier Change Log entry and tasks, so it can add them twice.
-  - P3: a resumed run is not told it may skip the first commit when its writes are already recorded.
-  - Grouping and ordering: the rules for a check that cannot run are spread over four places, and the numbered entry steps are not the order they run in.
+- **Deferred is not missing.** `pending-ci` counts only on `(verify: ci)` criteria, a check the user deferred is recorded with their words, and a planned manual, live-app, or end-to-end check is never dropped silently.
+- **Unchanged inputs are not re-run.** A validation none of whose inputs (the code it exercises, its tests, configuration, and lockfile) changed since it passed stays `not-run`, naming them and the evidence, and is recorded in the Implementation Record.
+- **No code task for a measurement problem.** A `ci-fail` re-entry adds tasks only for criteria the change fails, and a relaxed criterion its evidence already meets keeps its line.
 
 ### fiji-quality-review: B
 
 - **Narrow mutation boundary.** The review's only write is one work-item commit; fixes go back to Implementation through a `quality-fail` re-entry.
 - **Evidence threshold.** Only reproducible or directly evidenced issues are findings; a suspicion is residual risk that names what would confirm it, and residual risk alone never fails the gate.
-- **Deferred is not missing.** A `(verify: ci)` criterion recorded `pending-ci` and a validation the Testing Strategy or project instructions leave to CI are deferred; a check the user deferred gives `concerns`.
-- **Scoped re-review.** After user-requested rework the review is anchored on the recorded `Reviewed head`, and the gate is selected from its findings plus the earlier ones still present.
+- **Deferred and unchanged are not missing.** A `pending-ci` criterion, a validation left to CI, and one recorded `not-run` with unchanged inputs pass, unless the diff touches a file the validation reads or exercises; a check the user deferred gives `concerns`.
+- **Proportional re-review.** After user-requested rework touching only non-product files, the adversarial review covers that diff, every criterion in scope is still traced, and the review binds at `standard`.
 - **Open findings:**
-  - P2: the Quality Gate section is not required to record a required validation that has not passed, which Implementation reads to add its re-entry task.
-  - P2: on a scoped review, the criteria "the new tasks touch" have no observable test.
-  - P3: no bound on the effort, or the location of scratch code, when reproducing a suspected blocking issue.
-  - Grouping: the scoped-review rules are spread over three steps.
+  - P3: the gate in step 5 depends on the carry-forward set that step 6 builds.
 
-### fiji-finalize-work-item: B
+### fiji-finalize-work-item: A
 
 - **Precise evidence, asymmetric outcome.** A task is evidenced by an entry citing an in-range commit, or for a manual check by the user's quoted result or deferral; an unchecked task without evidence blocks, and a checked one is reported, never unchecked.
-- **Never makes up evidence.** Only records lagging behind committed evidence are updated.
-- **A Scope record only narrows.** It checks that the change relaxes or removes criteria and needs no new work, keeps the user's wording and criterion numbers, and marks a handoff draft stale in the same commit.
+- **A Scope record only narrows.** It checks that the change relaxes or removes criteria and needs no new work, rewrites a relaxed CI criterion whose measurement now meets it to `ci-met`, and clears a stale `ci-unmet` route.
+- **An Amendment record returns the run to where it was.** After an approved Plan amendment that adds no task, it records the approval and restores the interrupted checkpoint, or sends the run to Delivery to measure a changed CI criterion once Delivery has run; every state it writes routes without a loop or a skipped checkpoint.
 - **Open findings:**
-  - P2: "follow scope-record.md instead of the steps below" does not say which general rules (HEAD check, blocked result, result validation) still apply.
-  - P2: a blocked Scope record result has no stated `phase`.
-  - P2: "stale" records in step 3 have no observable test, and the Change Log is not stated to be append-only.
-  - P3: `may_push: hold` and `evidence.held_commits` are not handled; a Scope record push has no rule for an unpushed commit that changes more than the work item.
+  - P3: the Amendment record's return-to-Delivery condition reads two ways (both route validly).
+  - P3: a changed criterion whose line is already `pending-ci` keeps its old measurement text.
+  - P3: the scope line hands the Review Record to other skills, though both records may mark its handoff draft stale.
+  - P3: the description and first line cover only the Local QA trigger.
 
 ### fiji-deliver-change: B
 
-Graded again in the 0.5.0 cycle, after post-cleanup reverification moved to deciding each required check across the counted heads; the rounds before found and fixed gaps for checks from outside GitHub Actions, skipped jobs, checks that are not required, a merged pull request's mergeability, and the `isRequired` fallback. The final round's P2 (a required workflow never triggered on the branch) was fixed after the grade.
+Graded in the 0.5.0 cycle twice: after post-cleanup reverification moved to deciding each required check across the counted heads, and again after Delivery gained the measurement-problem row and the non-product Copilot rule; that round's two P2s (finish order and the mixed case) were fixed after the grade.
 
 - **Post-cleanup CI judged on every counted head.** Each required check is decided by its latest completed result where it actually ran, on the tip or on an earlier head that differs only in the work-item file, so Cleanup's push can neither hide nor fake a result. A check that is not required never blocks.
-- **One question, then stop.** A conflicting pull request, or a failed check on a branch behind its base, offers one merge; failed checks get one question that accepts them for the session or stops. Base Sync only merges, and aborts on a conflict with the exact commands to resolve it.
+- **Measurement problems ask, real failures fix.** A criterion unmet because of how it is measured waits for the others and blocks with a question; a real failure still takes precedence and re-enters Implementation. A measuring run still going after 15 minutes blocks instead of waiting forever.
 - **Approvals per reviewer.** Each human reviewer's latest review that is not `COMMENTED` counts, and only when it is `APPROVED`; author and bot reviews never count.
-- **One handoff comment, one final push.** The handoff posts exactly one comment under its marker and reads it back; Cleanup deletes the work item in one commit and pushes it with the Record's held commit.
+- **One handoff comment, one final push.** The handoff posts exactly one comment under its marker and reads it back; Cleanup deletes the work item in one commit and pushes it with the Record's held commit. Copilot review is requested again only when rework changed a product file.
 - **Open findings:**
-  - P3: when Cleanup re-runs after the work item is deleted, its handoff-decision gate does not say where to look for the decision.
-  - Deduplication: the merged-pull-request approvals exemption and the run-counting rule are each stated twice.
-### fiji-address-pr-review: B
+  - P3: whether Delivery holds or pushes its CI record commit is stated only by reference to the push rules.
 
-Graded again in the 0.5.0 cycle, after review-body findings were added; earlier rounds found and fixed three P1 gaps between them and the reply, escalation, and hold paths.
+### fiji-address-pr-review: A
 
-- **Complete review coverage.** Unresolved threads, changes-requested reviews still in effect, and each request or question in an approving or commented review's body (keyed `<review ID>#<n>`) are findings, each with its own reply route. A question already answered in a later conversation comment is `already-addressed`, and a finding already awaiting its reviewer gets no duplicate reply.
+Graded twice in the 0.5.0 cycle: after review-body findings were added (earlier rounds found and fixed three P1 gaps), and after the Copilot pass gained measurement problems, where the first round's P1 (a mixed real and measurement failure) was fixed.
+
+- **Complete review coverage.** Unresolved threads, changes-requested reviews still in effect, and each request or question in an approving or commented review's body (keyed `<review ID>#<n>`) are findings, each with its own reply route.
 - **Durable fixes only.** A fix counts only when its affected validation passes; otherwise it is reverted before the push, the thread stays open, and the reply names the failed validation.
-- **Scoped writes.** One list states everything the skill may change, and draft/ready state and Jira stay with `fiji-deliver-change`.
+- **CI outcomes in one order.** A real `ci-unmet` re-enters Implementation; measurement problems, skipped jobs, and runs still going return one blocked result naming each; only all criteria met gives `ready-for-review`.
 - **Open findings:**
-  - P2: a decision at `review-remediation` that does not answer an open `clarification-required` question has no rule for that finding.
-  - P2: in the Copilot pass, no precedence between a `ci-unmet` criterion and an open `clarification-required` finding.
-  - P2: reverting a failing fix commit that also holds another finding's working fix has no rule.
-  - P3: no stop rule when Copilot posts new findings after the last allowed round.
+  - P3: a measuring job that fails before producing a value matches no outcome.
+  - P3: a criterion that cannot be re-measured on the final head may keep a stale `ci-met` line.
+  - P3: a measurement question attached to a `ci-unmet` result has no consumer until it blocks.
+  - P3: the check for an already-answered question comes after the classification it gates.
+
 ### fiji-retrospective: A
 
 - **Classification section.** Items are classified as learnings, feedback, or both, or as product follow-ups that go to `/fiji-prepare-jira-issue follow-up from <Jira ID>`.
