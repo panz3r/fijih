@@ -43,7 +43,7 @@ Evaluate the rows top to bottom; the first row whose observed state matches deci
 | 15 | Phase `automated-review`, T `ci-unmet` | Re-enter Implementation with reason `ci-fail` ([ci-evidence.md](ci-evidence.md); blocks when the budget is spent) |
 | 16 | Phase `automated-review`, T `delivery-complete` | `fiji-address-pr-review` Copilot pass (it runs even when Copilot raised no findings) |
 | 17 | Phase `automated-review`, any other T | Re-run Delivery (it reuses the existing change intent and pull request) |
-| 18 | Phase `remote-review`, T `handoff-recorded` | Cleanup (idempotent: it skips the status commit when `status` is already `complete`) |
+| 18 | Phase `remote-review`, T `handoff-recorded` | Cleanup (idempotent: a re-run with the work-item path already deleted only pushes) |
 | 19 | Phase `remote-review`, a review T, and pending human-reviewer findings | Review remediation interrupt (it marks any handoff draft stale); submitted findings do not wait for the remaining reviewers |
 | 20 | Phase `remote-review`, a review T, and either the approval rule ([Definitions in lifecycle.md](lifecycle.md#definitions)) not yet met or a human-reviewer finding awaiting the reviewer | Report the missing approvals, pending reviewers, and unanswered questions and stop until the user resumes |
 | 21 | Phase `remote-review`, a review T, and human review clear | Jira handoff Draft: write or rewrite the draft from current evidence, then present `jira-handoff` |
