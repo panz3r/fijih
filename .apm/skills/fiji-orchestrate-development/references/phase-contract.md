@@ -16,6 +16,7 @@ Every phase invocation must include:
 - Required inputs and prior evidence, including the user's words verbatim in these cases:
   - For Plan, when the Jira description has no text (only embedded media or attachments), or the issue's media or attachments cannot be viewed and its text alone does not say which page, step, or state is affected: the user's own description of the issue, unless the work item's Product Context already quotes one; ask the user for it before dispatching Plan.
   - For Plan after a block on a missing blocking decision (suffix, stacking, or a CI-only criterion's pull-request-triggered job or the task that adds it): the user's answer.
+  - For Post-cleanup reverification after the user accepted failed checks a blocked reverification named: every check accepted so far in this session, with the user's words.
   - For Implementation after a block on a planned manual, live-app, or end-to-end check task: the user's reported result for that check, verbatim, naming the task it answers.
   - For any phase re-invoked after a blocked result whose `risks` asked the user a question, such as a Copilot pass blocked on a `clarification-required` finding: present the question, wait for the answer, and pass it naming the question it answers. An answer that changes an acceptance criterion, or tasks when the phase that asked is neither Plan nor Implementation, goes where [scope-change.md](scope-change.md) routes it instead.
 - The verified Jira/GitHub/Figma tool availability produced by Preflight.

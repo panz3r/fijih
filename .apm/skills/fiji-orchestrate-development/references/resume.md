@@ -27,7 +27,7 @@ Evaluate the rows top to bottom; the first row whose observed state matches deci
 | # | Observed state | Action |
 |---|---|---|
 | 1 | Work item absent, cleanup commit verified, and post-cleanup reverification clean in this session | Complete |
-| 2 | Work item absent and cleanup commit verified | When the pull request head lacks the branch tip (an unpushed cleanup commit or Base Sync merge), Cleanup (push only); when the user approved in this session the merge a blocked Post-cleanup reverification asked about (its `evidence.base_moved`), `fiji-deliver-change` Base Sync with that answer and that `evidence.base_moved`, then Post-cleanup reverification; otherwise Post-cleanup reverification (automatic) |
+| 2 | Work item absent and cleanup commit verified | When the pull request head lacks the branch tip (an unpushed cleanup commit or Base Sync merge), Cleanup (push only); when the user approved in this session the merge a blocked Post-cleanup reverification asked about (its `evidence.base_moved`), `fiji-deliver-change` Base Sync with that answer and that `evidence.base_moved`, then Post-cleanup reverification; otherwise Post-cleanup reverification (automatic), passing every failed check the user accepted in this session with the user's words |
 | 3 | No work item, no verified cleanup commit, step 5 found it new, and source ID supplied | Preflight, then Plan |
 | 4 | Source drift during Plan, Implementation, or a pending Plan amendment (phase `plan` or `implementation`, or C `plan-approval` with a later phase) and C is not `source-reconciliation` | Source reconciliation interrupt |
 | 5 | `artifacts.base_branch` names a sibling branch whose pull request has merged | Run `fiji-deliver-change`'s Stacked Pull Requests step (it runs the containment check first and, when that fails, changes nothing and returns blocked), then continue with the rows below |
@@ -43,7 +43,7 @@ Evaluate the rows top to bottom; the first row whose observed state matches deci
 | 15 | Phase `automated-review`, T `ci-unmet` | Re-enter Implementation with reason `ci-fail` ([ci-evidence.md](ci-evidence.md); blocks when the budget is spent) |
 | 16 | Phase `automated-review`, T `delivery-complete` | `fiji-address-pr-review` Copilot pass (it runs even when Copilot raised no findings) |
 | 17 | Phase `automated-review`, any other T | Re-run Delivery (it reuses the existing change intent and pull request) |
-| 18 | Phase `remote-review`, T `handoff-recorded` | Cleanup (idempotent: it skips the status commit when `status` is already `complete`) |
+| 18 | Phase `remote-review`, T `handoff-recorded` | Cleanup (idempotent: a re-run with the work-item path already deleted only pushes) |
 | 19 | Phase `remote-review`, a review T, and pending human-reviewer findings | Review remediation interrupt (it marks any handoff draft stale); submitted findings do not wait for the remaining reviewers |
 | 20 | Phase `remote-review`, a review T, and either the approval rule ([Definitions in lifecycle.md](lifecycle.md#definitions)) not yet met or a human-reviewer finding awaiting the reviewer | Report the missing approvals, pending reviewers, and unanswered questions and stop until the user resumes |
 | 21 | Phase `remote-review`, a review T, and human review clear | Jira handoff Draft: write or rewrite the draft from current evidence, then present `jira-handoff` |

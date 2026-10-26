@@ -24,7 +24,7 @@ The current quality status of every skill in the bundle for the 0.4.0 release (v
 | `fiji-implement-work-item` | 0.4.0 | **B** | 8/10 | 1 P2, 1 P3, 2 other |
 | `fiji-quality-review` | 0.4.0 | **B** | 9/10 | 2 P2, 1 P3, 1 other |
 | `fiji-finalize-work-item` | 0.4.0 | **B** | 8/10 | 3 P2, 2 P3 |
-| `fiji-deliver-change` | 0.4.0 | **A** | 10/10 | 0 |
+| `fiji-deliver-change` | 0.5.0-dev | **B** | 9/10 | 1 P3, 1 other |
 | `fiji-address-pr-review` | 0.5.0-dev | **B** | 9/10 | 3 P2, 1 P3 |
 | `fiji-retrospective` | 0.3.0 | **A** | 10/10 | 0 |
 | `fiji-help` | 0.3.0 | **A** | 10/10 | 0 |
@@ -106,22 +106,17 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
   - P2: "stale" records in step 3 have no observable test, and the Change Log is not stated to be append-only.
   - P3: `may_push: hold` and `evidence.held_commits` are not handled; a Scope record push has no rule for an unpushed commit that changes more than the work item.
 
-### fiji-deliver-change: A
+### fiji-deliver-change: B
 
-- **Approvals counted per reviewer.** Each human reviewer's latest review that is not `COMMENTED` counts, and only when it is `APPROVED`; author and bot reviews never count.
-- **One handoff draft.** The Review Record holds a single `Jira handoff draft` entry, replaced on rewrite and marked `Stale —` when later work supersedes it. Every statement in it comes from a source read in the same invocation.
-- **One push at the end.** The Jira handoff Record keeps its commit local, and Cleanup pushes it with its own commits.
-- **CI after Cleanup.** Post-cleanup reverification reads the runs of every commit since the last one that changed more than the work item, so a run Cleanup's push starts does not block it; a Base Sync merge still waits for CI.
-- **Exactly one handoff comment.**
-  - Before posting, the skill confirms it can edit or delete the existing marked comment.
-  - When it can do neither, or when several marked comments exist, it posts nothing and blocks with the approved text.
-- **Human-reviewer findings defined in the skill.** Both the Jira handoff gate and post-cleanup reverification count changes-requested reviews, not only threads.
-- **Base checks against a fetched base.** Post-cleanup reverification and Base Sync:
-  - fetch `origin/<base>` first and block when the fetch fails;
-  - treat every `merge-base` exit code other than 0 and 1 as an error;
-  - take the head branch from the pull request.
-- *Optional notes:* the case where the QA Engineer is the pull request author is not settled, and the description does not mention Stacked Pull Requests.
+Graded again in the 0.5.0 cycle, after post-cleanup reverification moved to deciding each required check across the counted heads; the rounds before found and fixed gaps for checks from outside GitHub Actions, skipped jobs, checks that are not required, a merged pull request's mergeability, and the `isRequired` fallback. The final round's P2 (a required workflow never triggered on the branch) was fixed after the grade.
 
+- **Post-cleanup CI judged on every counted head.** Each required check is decided by its latest completed result where it actually ran, on the tip or on an earlier head that differs only in the work-item file, so Cleanup's push can neither hide nor fake a result. A check that is not required never blocks.
+- **One question, then stop.** A conflicting pull request, or a failed check on a branch behind its base, offers one merge; failed checks get one question that accepts them for the session or stops. Base Sync only merges, and aborts on a conflict with the exact commands to resolve it.
+- **Approvals per reviewer.** Each human reviewer's latest review that is not `COMMENTED` counts, and only when it is `APPROVED`; author and bot reviews never count.
+- **One handoff comment, one final push.** The handoff posts exactly one comment under its marker and reads it back; Cleanup deletes the work item in one commit and pushes it with the Record's held commit.
+- **Open findings:**
+  - P3: when Cleanup re-runs after the work item is deleted, its handoff-decision gate does not say where to look for the decision.
+  - Deduplication: the merged-pull-request approvals exemption and the run-counting rule are each stated twice.
 ### fiji-address-pr-review: B
 
 Graded again in the 0.5.0 cycle, after review-body findings were added; earlier rounds found and fixed three P1 gaps between them and the reply, escalation, and hold paths.
