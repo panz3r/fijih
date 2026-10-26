@@ -445,7 +445,7 @@ grep -F -- 'It merges, and never rebases or force-pushes.' \
 grep -F -- 'forbid merge commits on pull request branches' \
   "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
   fiji_die "base sync ignores a project ban on merge commits"
-grep -F -- 'the branch already contains the base tip, so the failing check has another cause' \
+grep -F -- 'the branch already contains the base tip, so the failing check or conflict has another cause' \
   "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
   fiji_die "base sync merges when the base is already contained"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -692,12 +692,12 @@ grep -F -- 'a run still in progress with `"conclusion": "in_progress"`' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification has no shape for a running check"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'The completed run with the highest `run_number` among the counted heads decides its workflow'"'"'s checks' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+grep -F -- 'The latest completed result in which the check actually ran decides it' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification blocks on a run Cleanup started although a completed run already counts for the tip"
-grep -F 'Then decide each workflow, not each name in the tip'"'"'s check list: that list only maps a required check to its workflow and never decides on its own.' \
+grep -F 'Then decide each required check from its results on every counted head, not from the tip'"'"'s check list alone' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification decides CI from the tip's check list"
-grep -F -- '- GitHub reports the pull request mergeable: one it reports as conflicting (not mergeable) is a discrepancy unless it is merged' \
+grep -F -- '- unless the pull request is merged (GitHub stops computing mergeability then), GitHub reports it mergeable: one it reports as conflicting (not mergeable) is a discrepancy' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification returns ready for a conflicting pull request"
 grep -F 'or GitHub reports the pull request as conflicting, and the pull request is not merged, also test' \
@@ -720,6 +720,27 @@ grep -F 'passing every failed check the user accepted in this session with the u
 grep -F 'A merged pull request reports its failed checks under `evidence` without blocking' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "a failed check blocks reverification of a merged pull request forever"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and any other check, such as a commit status or a third-party check run, through that head'"'"'s commit statuses and check runs' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "a required check from outside GitHub Actions can never be decided"
+grep -F 'a run in which the job was skipped or not triggered, or a cancelled run, decides nothing' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "a run that skipped a required job can hide its earlier failure"
+grep -F 'A check that is not required never blocks, whether it failed or is still in progress' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "a failed check that is not required blocks reverification"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A required Actions job skipped by its `if:` condition on every counted head passes, as GitHub treats it' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "a required job skipped on every head blocks reverification forever"
+grep -F 'A required check whose workflow was not triggered on any counted head (a path, branch, or manual-only trigger) stays pending on GitHub and blocks the merge: it is a discrepancy' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "a required workflow never triggered on the branch passes reverification"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'has no surface that reads check-run `isRequired`, treat every check seen on any counted head as required' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "without isRequired, reverification treats only the tip's checks as required"
 grep -F 'Delete the exact work-item path in one commit (the deletion is the work item'"'"'s completion record, so no status commit precedes it)' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Cleanup makes a status commit that nothing checks"
