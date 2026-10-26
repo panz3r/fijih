@@ -22,7 +22,7 @@ Before any code or test change, make your first work-item commit, holding every 
 4. Unless the invocation is a Targeted repair, prioritize by the latest `Re-entry` reason, not by `attempt`:
    - `quality-fail`: in your first commit, append one task per `blocking` Quality Gate finding and per criterion or required validation the gate records as unmet, each referencing the `Re-entry` entry, and work them ahead of any other outstanding task; `minor` findings are optional follow-ups. On a resumed run where those tasks already exist, work their unchecked ones instead of appending them again.
    - `user-request`: work the requested changes per `user-request.md`.
-   - `ci-fail`: in your first commit, append one task per `ci-unmet` criterion referencing the `Re-entry` entry (same resumed-run rule), work them first, and measure them per `ci-fail.md`.
+   - `ci-fail`: in your first commit, append one task per `ci-unmet` criterion referencing the `Re-entry` entry, except a criterion whose line ends `— measurement: <cause>` (a measurement problem, which no code change fixes; same resumed-run rule), work them first, and measure them per `ci-fail.md`.
 
 ## Procedure
 
@@ -34,7 +34,7 @@ For each task in order:
 4. Make the smallest task-scoped edit.
 5. Run focused validation immediately; repair the same slice before expanding.
 6. Run broader required validation for the task.
-7. Once both pass, check the task off in the work item's Tasks and Subtasks list before starting the next task.
+7. Once both pass (or the broader one stays `not-run` because none of its inputs changed, per success item 5), check the task off in the work item's Tasks and Subtasks list before starting the next task.
 8. Update File List, Implementation Record, Validation Evidence, and Change Log.
 9. Commit the logical code/test unit with its work-item evidence.
 
@@ -45,7 +45,7 @@ This phase changes only code, tests, and the CI configuration a task names; the 
 Stop as `blocked` when:
 
 - requirements conflict, or a required dependency needs approval;
-- a required validation cannot run, other than one the user already decided to defer or one the work item's Testing Strategy or the project's instructions leave to CI (record either as `not-run` per success item 5 below);
+- a required validation cannot run, other than one the user already decided to defer, one the work item's Testing Strategy or the project's instructions leave to CI, or one none of whose inputs changed (record each as `not-run` per success item 5 below);
 - the worktree holds uncommitted changes outside this work item's open tasks (list the unexpected paths);
 - a needed change falls outside the work item's tasks, including tasks appended per Entry Gate step 3 or 4 (name the scope decision required);
 - local repair of the same failure exceeds the invocation's retry budget, or a criterion is still `ci-unmet` when that budget is spent.
@@ -58,9 +58,9 @@ On success, return `fiji/phase-result/v1` with phase `implementation`, `outcome:
 
 1. Every task and criterion is satisfied. A deferred `pending-ci` line counts, per Validation Evidence above, except for the criteria a `ci-fail` re-entry targets (see `ci-fail.md`); so does a checked-off planned check the user decided to defer, recorded as above.
 2. Your last work-item commit sets `lifecycle.checkpoint: implementation-approval` and `lifecycle.transition: implementation-complete`.
-3. `evidence.user_questions` lists everything the user must act on before Local QA review: a product decision or an assumption to confirm; a Jira work-started transition you could not make (Entry Gate step 2); and every planned check that ran only in part (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why (one that could not run at all blocks, as above), except a check the user already decided to defer or one left to CI, which item 5 records only as a `not-run` validation. Use `[]` when there is none.
+3. `evidence.user_questions` lists everything the user must act on before Local QA review: a product decision or an assumption to confirm; a Jira work-started transition you could not make (Entry Gate step 2); and every planned check that ran only in part (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why (one that could not run at all blocks, as above), except a check the user already decided to defer, one left to CI, or one whose inputs are unchanged, which item 5 records only as a `not-run` validation. Use `[]` when there is none.
 4. `risks` holds only notes that need no action from the user.
-5. A validation the user already decided to defer stays `not-run`, with their decision verbatim and the question or checkpoint where they gave it in its `details`; it is not a question again. Record that decision in the work item as for a deferred planned check: quote it in the Implementation Record, and write `AC-<n>: deferred — <decision verbatim> (<question or checkpoint>)` for each criterion that validation measures. A validation that the work item's Testing Strategy or the project's instructions leave to CI also stays `not-run`, with that entry or instruction named in its `details`, and is not a question either. So does a validation none of whose inputs changed: name its inputs (paths or globs) in its `details`, and the commit since which none of them changed: one where it passed, or the base branch.
+5. A validation the user already decided to defer stays `not-run`, with their decision verbatim and the question or checkpoint where they gave it in its `details`; it is not a question again. Record that decision in the work item as for a deferred planned check: quote it in the Implementation Record, and write `AC-<n>: deferred — <decision verbatim> (<question or checkpoint>)` for each criterion that validation measures. A validation that the work item's Testing Strategy or the project's instructions leave to CI also stays `not-run`, with that entry or instruction named in its `details`, and is not a question either. So does a validation none of whose inputs changed. Its inputs are every path it reads or exercises: the code under test and what it imports, its tests and fixtures, and the tool configuration and lockfile it depends on; when you cannot bound them, run it instead. Name them as paths or globs in its `details`, with the commit since which none of them changed: one where it passed (cite the result, Implementation Record entry, or CI run that shows it), or the base branch. Record the same in the Implementation Record as `<validation>: not-run — inputs unchanged since <commit> (<paths or globs>)`.
 
 A non-empty `evidence.user_questions` stops the run at `implementation-approval`; residual `risks` alone do not.
 
