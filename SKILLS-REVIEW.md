@@ -24,7 +24,7 @@ The current quality status of every skill in the bundle for the 0.5.0 release (v
 | `fiji-implement-work-item` | 0.5.0-dev | **B** | 8/10 | 0 |
 | `fiji-quality-review` | 0.5.0-dev | **B** | 8/10 | 1 P3 |
 | `fiji-finalize-work-item` | 0.5.0-dev | **A** | 10/10 | 4 P3 |
-| `fiji-deliver-change` | 0.5.0-dev | **B** | 8/10 | 1 P3 |
+| `fiji-deliver-change` | 0.5.0-dev | **B** | 8/10 | 0 |
 | `fiji-address-pr-review` | 0.5.0-dev | **B** | 9/10 | 0 |
 | `fiji-retrospective` | 0.3.0 | **A** | 10/10 | 0 |
 | `fiji-help` | 0.3.0 | **A** | 10/10 | 0 |
@@ -111,9 +111,8 @@ Graded in the 0.5.0 cycle twice: after post-cleanup reverification moved to deci
 - **Measurement problems ask, real failures fix.** A criterion unmet because of how it is measured waits for the others and blocks with a question; a real failure still takes precedence and re-enters Implementation. A measuring run still going after 15 minutes blocks instead of waiting forever.
 - **Approvals per reviewer.** Each human reviewer's latest review that is not `COMMENTED` counts, and only when it is `APPROVED`; author and bot reviews never count.
 - **One handoff comment, one final push.** The handoff posts exactly one comment under its marker and reads it back; Cleanup deletes the work item in one commit and pushes it with the Record's held commit. Copilot review is requested again only when rework changed a product file.
-- **One push rule.** From Delivery on, work-item-only commits stay local until a push that carries a real change or a review fix, at the latest Cleanup's; run counting compares heads locally with the orchestrator's `git log` check, because GitHub cannot see held commits (#66, re-graded after its two P2s were fixed).
-- **Open findings:**
-  - P3: the Description refresh diffs the pull request head against the base branch with two dots, so a moved base shows its own changes as the pull request's.
+- **One push rule.** From Delivery on, work-item-only commits stay local until a push that carries a real change or a review fix, at the latest Cleanup's; run counting compares heads locally with the orchestrator's `git log` check, because GitHub cannot see held commits (#66, re-graded after its two P2s were fixed). Ready-for-review and the handoff Draft say at their own step that their commit stays local; real runs showed Ready-for-review pushing it and cancelling the runs the ready event started (re-graded after that round's P2 was fixed).
+- **Open findings:** none. The Description refresh now reads the pull request's own diff (`gh pr diff` or a three-dot diff), closing the earlier P3, and the confirmation round's two principle notes (a purpose clause that fit only the default case, and the Draft hold missing its exceptions) were fixed after the grade.
 
 ### fiji-address-pr-review: B
 
@@ -121,9 +120,9 @@ Graded in the 0.5.0 cycle after review-body findings were added (earlier rounds 
 
 - **Complete review coverage.** Unresolved threads, changes-requested reviews still in effect, and each request or question in an approving or commented review's body (keyed `<review ID>#<n>`) are findings, each with its own reply route.
 - **Durable fixes only.** A fix counts only when its affected validation passes; otherwise it is reverted before the push, the thread stays open, and the reply names the failed validation.
-- **One push rule, stated once.** A pass pushes only with a fix or a change beyond the work item, never while a run it reports could be cancelled; its result commit otherwise waits, and holding it changes neither the outcome nor `risks` (#66; the first round's two P1s, an unconditional push in step 4 and a second push after fixes, were fixed and graded again).
+- **One push rule, stated once.** A pass pushes only with a fix or a change beyond the work item, never while a run it reports could be cancelled; its result commit otherwise waits, and holding it changes neither the outcome nor `risks` (#66; the first round's two P1s, an unconditional push in step 4 and a second push after fixes, were fixed and graded again). Step 6 says at its own step that the result commit stays local even right after the fix push, after a real run pushed it and cancelled the run on the fix head; that round's P1 (prohibition before the safe action) and P2 (an exception list missing the watched-run guard) were fixed and graded again, at 9/10.
 - **CI outcomes in one order.** A real `ci-unmet` re-enters Implementation; measurement problems, skipped jobs, and runs still going return one blocked result naming each; only all criteria met gives `ready-for-review`.
-- **Open findings:** none; the last round's two P3s (which run the push guard covers, and that holding commits adds no risk) were fixed after the grade.
+- **Open findings:** none; the last round's principle note (step 6 said "push" before "hold") was fixed after the grade.
 
 ### fiji-retrospective: A
 

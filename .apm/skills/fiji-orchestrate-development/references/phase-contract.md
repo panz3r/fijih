@@ -79,7 +79,7 @@ Every invocation states `may_push` for the work-item branch:
 
 - `true`: the agent may push the branch.
 - `false`: the agent's commits stay local.
-- `hold`: the agent commits locally and reports its commits under `evidence.held_commits`; a later invocation with `may_push: true` pushes them with its own work. A result blocked only because it ran under `hold` is not a failure and triggers no Risk Escalation: once no CI run on the branch is being watched, re-invoke the same skill with `may_push: true`.
+- `hold`: the agent commits locally and reports its commits under `evidence.held_commits`; the next push the rule below allows carries them. A result blocked only because it ran under `hold` is not a failure and triggers no Risk Escalation: once no CI run on the branch is being watched, re-invoke the same skill with `may_push: true`.
 
 | Phase or subphase | Default `may_push` |
 |---|---|
@@ -91,7 +91,7 @@ Every invocation states `may_push` for the work-item branch:
 
 The orchestrator may narrow a default, and widens one only for a `ci-fail` re-entry into Implementation, which gets `may_push: true` to measure on CI against the existing pull request; its remote work stays limited to pushing the branch. At most one running invocation per branch has `may_push: true`, and while any invocation is watching a CI run on the branch, every other one gets `hold`, so a push cannot cancel the watched run. Before presenting a checkpoint that compares the branch tip with the pull request head, let an invocation with `may_push: true` push every local commit the head lacks that changes more than the work-item file; work-item-only commits may stay held.
 
-**Work-item-only commits wait.** From Delivery on, an invocation with `may_push: true` pushes only when an unpushed commit changes more than the work-item file or is a review fix commit; until then its work-item-only commits stay local, listed under `evidence.held_commits`, and the next push carries them. Cleanup always pushes, as the run's final push. An invocation the user asked to push, and every invocation in a project whose `AGENTS.md` asks for each commit to be pushed at once, pushes as before. Each checkpoint presented while commits are held names them, since a run resumed in another clone cannot see them.
+**Work-item-only commits wait.** From Delivery on, an invocation with `may_push: true` pushes only when an unpushed commit changes more than the work-item file or is a review fix commit; until then its work-item-only commits stay local, listed under `evidence.held_commits`, and the next push carries them. Cleanup always pushes, as the run's final push. An invocation the user asked to push, and every invocation in a project whose `AGENTS.md` asks for each commit to be pushed at once, pushes as before, except while a push could cancel a CI run being watched or reported as still running. Each checkpoint presented while commits are held names them, since a run resumed in another clone cannot see them. `may_push: true` grants the push rule, not a push: never brief an invocation to push held commits or the commit it makes, and never call its commit pushed. The Ready-for-review, Description refresh, and Jira handoff Draft and Record commits, and a Copilot pass or Review remediation result commit made after its fixes are pushed, are work-item-only, so they wait for the next push, at the latest Cleanup's.
 
 ## CI Evidence
 

@@ -416,7 +416,7 @@ grep -F -- 'no later `Approved: plan-approval` or `Approved: scope change` entry
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '**Work-item-only commits wait.** From Delivery on, an invocation with `may_push: true` pushes only when an unpushed commit changes more than the work-item file' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "every bookkeeping commit after Delivery starts its own CI run"
-grep -F -- 'pushes as before. Each checkpoint presented while commits are held names them' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+grep -F -- 'pushes as before, except while a push could cancel a CI run being watched or reported as still running. Each checkpoint presented while commits are held names them' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "held commits are invisible at checkpoints, or a project cannot keep immediate pushes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'or differs from it only by held work-item-only commits: `git log --format=%h <tip>..<head>` prints no commit' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
@@ -438,6 +438,15 @@ grep -F -- 'Then push per the push rule above.' "$SKILLS_ROOT/fiji-address-pr-re
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'keep work-item-only commits local even then, so a push cannot cancel that run' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "a push requested by AGENTS.md can cancel the CI run Delivery is watching"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`may_push: true` grants the push rule, not a push: never brief an invocation to push held commits or the commit it makes' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the orchestrator briefs a phase to push its work-item-only commits"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '(`may_push: true` alone is not one); by default the hold lets the CI runs that marking the pull request ready started finish' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Ready-for-review pushes its work-item-only commit and cancels the ready runs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'so the push rule holds it even when step 4 has just pushed: keep it local and list it under `evidence.held_commits`' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "fiji-address-pr-review pushes its result commit right after its fixes"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
