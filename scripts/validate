@@ -472,15 +472,15 @@ grep -F -- 'no run of its workflow on a counted head is queued or in progress, r
 grep -F -- '`git rev-list`, `git merge-base` (including `--is-ancestor`), `git diff` between commits (two- or three-dot, including `--name-only` and `--stat`)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator allowlist lacks the read-only git commands its checks need"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'You never fetch or preview a merge (`git fetch`, `git merge-tree`)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- 'You never fetch, not even with `--dry-run`, or preview a merge (`git fetch`, `git merge-tree`)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may fetch or write merge objects"
 grep -F -- 'A base tip that is not local is unavailable evidence, never a missing commit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator reads an unfetched base tip as a missing commit"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Inspect files with read and search tools, never with `cat`, `sed`, `awk`, `head`, `grep`, `ls`, or another shell command that reads a file; read part of a file with the read tool'"'"'s offset and limit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- 'Inspect files with read and search tools, and list a directory with the search tool'"'"'s file-name search, never with `cat`, `sed`, `awk`, `head`, `grep`, `ls`, `find`, or another shell command that reads a working-tree file or lists a directory (the terminal commands listed below are allowed); read part of a file with the read tool'"'"'s offset and limit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may read files through shell readers"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Every command in a shell call, including each one joined with `;`, `&&`, or `|`, must be one of these filters or one of your terminal commands' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- 'Every command in a shell call, including each one joined with `;`, `&&`, or `|`, must be one of these filters, the `sed -n` fallback, or one of your terminal commands' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator allowlist does not cover commands batched into one shell call"
 for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change fiji-address-pr-review fiji-reconcile-source; do
   # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -495,6 +495,14 @@ grep -F -- 'whose latest review'"'"'s `commit_id` is the branch tip presented at
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'present each entry at the next checkpoint or report as an orchestration error, never as the phase'"'"'s risk' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase-contract does not surface requests a phase declined"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'probe GitHub with a `gh api` GET of the repository, never `gh auth status`' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator SKILL.md does not name the gh probe"
+grep -F -- 'Report the commands off that list as one problem' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "fiji-retrospective does not check the orchestrator's commands against its list"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'and so is `jq '"'"'<filter>'"'"' <file>` on a phase result file' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator SKILL.md does not allow jq on a phase result file"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
@@ -755,7 +763,7 @@ grep -F 'Before returning a failed run as a risk, observe every run already star
   fiji_die "implement skill reports a failed CI run before runs on its final head complete"
 grep -F 'Redact every draft before showing it' "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill lacks the feedback redaction rule"
-grep -F 'check each remaining specific term against the FIJIₕ bundle' "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
+grep -F 'check each remaining specific term outside the items above against the FIJIₕ bundle' "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
   fiji_die "retrospective skill lacks the redaction allowlist check"
 grep -F 'A store counts as memory only when it stays outside the repository' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective skill does not keep personal memory out of tracked files"
