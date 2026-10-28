@@ -457,6 +457,9 @@ grep -F -- '(`may_push: true` alone never pushes a work-item-only commit)' "$SKI
   fiji_die "fiji-deliver-change reads may_push true as an order to push work-item-only commits"
 grep -F -- 'read mergeability again when the watch ends and decide it from that read' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification blocks on a mergeability read made before its CI watch"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Write every commit message in that style, for example `docs: record <issue key> <what the commit records>` in a Conventional Commits project; work-item entries and field values never become a commit message' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "fiji-deliver-change lets a Change Log entry become a commit subject"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \

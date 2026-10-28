@@ -24,7 +24,7 @@ The current quality status of every skill in the bundle for the 0.5.0 release (v
 | `fiji-implement-work-item` | 0.5.0-dev | **B** | 8/10 | 0 |
 | `fiji-quality-review` | 0.5.0-dev | **B** | 8/10 | 1 P3 |
 | `fiji-finalize-work-item` | 0.5.0-dev | **A** | 10/10 | 4 P3 |
-| `fiji-deliver-change` | 0.5.0-dev | **B** | 8/10 | 0 |
+| `fiji-deliver-change` | 0.5.0-dev | **A** | 10/10 | 0 |
 | `fiji-address-pr-review` | 0.5.0-dev | **B** | 9/10 | 0 |
 | `fiji-retrospective` | 0.3.0 | **A** | 10/10 | 0 |
 | `fiji-help` | 0.3.0 | **A** | 10/10 | 0 |
@@ -103,7 +103,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
   - P3: the scope line hands the Review Record to other skills, though both records may mark its handoff draft stale.
   - P3: the description and first line cover only the Local QA trigger.
 
-### fiji-deliver-change: B
+### fiji-deliver-change: A
 
 Graded in the 0.5.0 cycle twice: after post-cleanup reverification moved to deciding each required check across the counted heads, and again after Delivery gained the measurement-problem row and the non-product Copilot rule; that round's two P2s (finish order and the mixed case) were fixed after the grade.
 
@@ -112,6 +112,7 @@ Graded in the 0.5.0 cycle twice: after post-cleanup reverification moved to deci
 - **Approvals per reviewer.** Each human reviewer's latest review that is not `COMMENTED` counts, and only when it is `APPROVED`; author and bot reviews never count.
 - **One handoff comment, one final push.** The handoff posts exactly one comment under its marker and reads it back; Cleanup deletes the work item in one commit and pushes it with the Record's held commit. Copilot review is requested again only when rework changed a product file.
 - **One push rule.** From Delivery on, work-item-only commits stay local until a push that carries a real change or a review fix, at the latest Cleanup's; run counting compares heads locally with the orchestrator's `git log` check, because GitHub cannot see held commits (#66, re-graded after its two P2s were fixed). Ready-for-review and the handoff Draft say at their own step that their commit stays local; real runs showed Ready-for-review pushing it and cancelling the runs the ready event started (re-graded after that round's P2 was fixed).
+- **Commit messages in the project's style.** Every commit follows the commit convention of `AGENTS.md` (or the repository's recent commits), and each `Approved:` string is labelled as a Change Log entry where a commit is made, after a light-tier Record used one as its commit subject in a sample run. The first round's two P2s (the label far from Record step 6, the style rule under the approval condition) were fixed, and the confirmation round graded the skill A at 10/10.
 - **Open findings:** none. The Description refresh now reads the pull request's own diff (`gh pr diff` or a three-dot diff), closing the earlier P3, and the confirmation round's two principle notes (a purpose clause that fit only the default case, and the Draft hold missing its exceptions) were fixed after the grade. Graded again after Delivery's record commit gained the same hold and post-cleanup reverification began watching a check no counted run has decided for up to 15 minutes, keeping #23's no-wait rule for decided checks: 9/10 with no P1 or P2; its P3 (a mergeability read gone stale during the watch) and principle note (the Draft hold lacked the `may_push` clarification) were fixed after the grade.
 
 ### fiji-address-pr-review: B
