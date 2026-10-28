@@ -413,6 +413,61 @@ grep -F -- 'a `user-request` re-review whose commits since the work item'"'"'s l
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'no later `Approved: plan-approval` or `Approved: scope change` entry (a pending Plan amendment)' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "a Plan repair misreads a pending amendment after source reconciliation"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '**Work-item-only commits wait.** From Delivery on, an invocation with `may_push: true` pushes only when an unpushed commit changes more than the work-item file' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "every bookkeeping commit after Delivery starts its own CI run"
+grep -F -- 'pushes as before, except while a push could cancel a CI run being watched or reported as still running. Each checkpoint presented while commits are held names them' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "held commits are invisible at checkpoints, or a project cannot keep immediate pushes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'or differs from it only by held work-item-only commits: `git log --format=%h <tip>..<head>` prints no commit' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "ready-for-review verification rejects a head behind the tip by held work-item commits"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'read locally because the tip may hold unpushed work-item-only commits' "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
+  fiji_die "the orchestrator compares runs to a tip GitHub cannot see"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'With `may_push: true`, push every unpushed commit only when one of them changes more than the work-item file or is a review fix commit, in Cleanup,' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "fiji-deliver-change pushes work-item-only commits on their own"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'With `may_push: true`, push every unpushed commit only when one of them changes more than the work-item file or is a review fix commit, when the invocation says' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "fiji-address-pr-review pushes a result commit with no fix"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Without `may_push: true`, commit the deletion, list every unpushed commit under `evidence.held_commits`, and return `outcome: blocked` as a hold-only block' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Cleanup under hold reports success with its deletion unpushed"
+grep -F -- 'Then push per the push rule above.' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "fiji-address-pr-review pushes review records with no fix"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'keep work-item-only commits local even then, so a push cannot cancel that run' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "a push requested by AGENTS.md can cancel the CI run Delivery is watching"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`may_push: true` grants the push rule, not a push: never brief an invocation to push held commits or the commit it makes' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the orchestrator briefs a phase to push its work-item-only commits"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '(`may_push: true` alone is not one); by default the hold lets the CI runs that marking the pull request ready started finish' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Ready-for-review pushes its work-item-only commit and cancels the ready runs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'so the push rule holds it even when step 4 has just pushed: keep it local and list it under `evidence.held_commits`' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "fiji-address-pr-review pushes its result commit right after its fixes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'This commit is work-item-only: keep it local under `evidence.held_commits` unless Push Rights and CI Evidence names an exception for work-item-only commits (`may_push: true` alone is not one), so the CI run on the head you just pushed is not cancelled' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery pushes its own record commit and cancels the run on the code it just pushed"
+grep -F -- 'Any other required check with no deciding result is undecided. Watch it until a run on a counted head decides it, for up to 15 minutes from your first read' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification blocks on a run that is still going, so the user has to watch CI"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '(`may_push: true` alone never pushes a work-item-only commit)' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "fiji-deliver-change reads may_push true as an order to push work-item-only commits"
+grep -F -- 'read mergeability again when the watch ends and decide it from that read' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification blocks on a mergeability read made before its CI watch"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Write every commit message in that style, for example `docs: record <issue key> <what the commit records>` in a Conventional Commits project; work-item entries and field values never become a commit message' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "fiji-deliver-change lets a Change Log entry become a commit subject"
+for skill in fiji-deliver-change fiji-address-pr-review; do
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F -- 'A run'"'"'s result is its latest attempt (`run_attempt`): a run whose latest attempt was cancelled or is still in progress decides nothing, even when an earlier attempt passed' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill decides CI from an attempt a later re-run replaced"
+done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'no run of its workflow on a counted head is queued or in progress, return `blocked` with `CI not decided: <check> (run <run_id> cancelled; needs a re-run)`' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification reports a cancelled run as still running"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
@@ -571,7 +626,7 @@ grep -F -- '| `fiji-deliver-change` Base Sync | `base-synced` |' \
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| Jira context handoff Record | `hold`: Cleanup, which follows it with no checkpoint between, pushes its commit with Cleanup'"'"'s own |' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "the Jira handoff Record pushes on its own, starting a CI run for a work-item-only commit"
-grep -F -- 'push it together with the Jira handoff Record'"'"'s held commit, so the run ends with one push' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+grep -F -- 'push it together with every held commit (the Jira handoff Record'"'"'s and any earlier work-item-only one), so the run ends with one push' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Cleanup does not push the held Jira handoff Record commit"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A Record whose `Jira handoff draft` is marked stale (its text begins `Stale —`) returns `handoff-drafted` with Draft'"'"'s writes and no `Approved:` entry' \
@@ -887,15 +942,15 @@ grep -F -- 'Count approvals per human reviewer, never per review: take each revi
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill counts approvals per review or counts a dismissed one"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
+grep -F 'or only the work-item file changed between them, checked locally because the tip may hold unpushed work-item-only commits' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "fiji-address-pr-review counts only runs on the exact tip"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
+grep -F 'or only the work-item file changed between them, checked locally because the tip may hold unpushed work-item-only commits' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "fiji-deliver-change counts only runs on the exact tip"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'or a read-only GitHub compare of its `head_sha` to the tip shows only the work-item file changed' \
+grep -F 'or only the work-item file changed between them, checked locally because the tip may hold unpushed work-item-only commits' \
   "$SKILLS_ROOT/fiji-implement-work-item/references/ci-fail.md" >/dev/null || \
   fiji_die "fiji-implement-work-item counts only runs on the exact tip"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -906,7 +961,7 @@ grep -F 'the completed run created last (highest `run_number`) decides' \
 grep -F 'the completed run created last (highest `run_number`) decides' \
   "$SKILLS_ROOT/fiji-implement-work-item/references/ci-fail.md" >/dev/null || \
   fiji_die "fiji-implement-work-item lets a superseded CI failure decide"
-grep -F 'shows that only the work-item file changed.' \
+grep -F 'or only the work-item file changed between them, read locally' \
   "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "CI Evidence rejects runs on a work-item-only earlier head"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
