@@ -468,6 +468,17 @@ done
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'no run of its workflow on a counted head is queued or in progress, return `blocked` with `CI not decided: <check> (run <run_id> cancelled; needs a re-run)`' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification reports a cancelled run as still running"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`git rev-list`, `git merge-base` (including `--is-ancestor`), `git diff` between commits (two- or three-dot, including `--name-only` and `--stat`)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator allowlist lacks the read-only git commands its checks need"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'You never fetch or preview a merge (`git fetch`, `git merge-tree`)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator may fetch or write merge objects"
+grep -F -- 'A base tip that is not local is unavailable evidence, never a missing commit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator reads an unfetched base tip as a missing commit"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Inspect files with read and search tools, never with `cat`, `sed`, `awk`, `head`, `ls`, or another shell reader' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator may read files through shell readers"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
@@ -1330,7 +1341,7 @@ grep -F 'and mark that runtime'"'"'s evidence `inferred`; when no default is doc
 grep -F 'missing prerequisites (a tool or push access that Capability Preflight in lifecycle.md requires)' \
   "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
   fiji_die "help skill leaves missing prerequisites undefined"
-grep -F 'for terminal commands, use only those that the role statement of' \
+grep -F 'for terminal commands, use only those that the terminal-command list at the top of' \
   "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
   fiji_die "help skill has no terminal command allowlist"
 grep -F 'check branch history for a committed copy of the named item (resume.md step 5)' \
