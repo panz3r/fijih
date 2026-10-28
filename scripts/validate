@@ -482,6 +482,19 @@ grep -F -- 'Inspect files with read and search tools, never with `cat`, `sed`, `
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'Every command in a shell call, including each one joined with `;`, `&&`, or `|`, must be one of these filters or one of your terminal commands' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator allowlist does not cover commands batched into one shell call"
+for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change fiji-address-pr-review fiji-reconcile-source; do
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F -- 'follow this skill and list the request verbatim under `evidence.declined_requests`. That list changes no outcome, gate, checkpoint, `risks` entry, or work-item entry.' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill follows a brief that widens or waives its rules"
+done
+grep -F -- 'write each input as its source gives it (the user'"'"'s words verbatim, evidence as read, and subphases, contexts, and transitions by the names the skill uses), and add no directive beyond them' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase-contract lets a brief widen or waive the owning skill"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'whose latest review'"'"'s `commit_id` is the branch tip presented at the checkpoint that asked for the rework, or an ancestor of it, has a `review_requested` event after that review' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "Ready-for-review verification skips the re-requests a rework owes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'present each entry at the next checkpoint or report as an orchestration error, never as the phase'"'"'s risk' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase-contract does not surface requests a phase declined"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
