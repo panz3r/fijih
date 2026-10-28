@@ -447,6 +447,16 @@ grep -F -- '(`may_push: true` alone is not one); by default the hold lets the CI
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'so the push rule holds it even when step 4 has just pushed: keep it local and list it under `evidence.held_commits`' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "fiji-address-pr-review pushes its result commit right after its fixes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'This commit is work-item-only: keep it local under `evidence.held_commits` unless Push Rights and CI Evidence names an exception for work-item-only commits (`may_push: true` alone is not one), so the CI run on the head you just pushed is not cancelled' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery pushes its own record commit and cancels the run on the code it just pushed"
+grep -F -- 'Any other required check with no deciding result is undecided. Watch it until a run on a counted head decides it, for up to 15 minutes from your first read' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification blocks on a run that is still going, so the user has to watch CI"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '(`may_push: true` alone never pushes a work-item-only commit)' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "fiji-deliver-change reads may_push true as an order to push work-item-only commits"
+grep -F -- 'read mergeability again when the watch ends and decide it from that read' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification blocks on a mergeability read made before its CI watch"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
