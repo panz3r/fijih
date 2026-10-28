@@ -460,6 +460,14 @@ grep -F -- 'read mergeability again when the watch ends and decide it from that 
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'Write every commit message in that style, for example `docs: record <issue key> <what the commit records>` in a Conventional Commits project; work-item entries and field values never become a commit message' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "fiji-deliver-change lets a Change Log entry become a commit subject"
+for skill in fiji-deliver-change fiji-address-pr-review; do
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F -- 'A run'"'"'s result is its latest attempt (`run_attempt`): a run whose latest attempt was cancelled or is still in progress decides nothing, even when an earlier attempt passed' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill decides CI from an attempt a later re-run replaced"
+done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'no run of its workflow on a counted head is queued or in progress, return `blocked` with `CI not decided: <check> (run <run_id> cancelled; needs a re-run)`' "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification reports a cancelled run as still running"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \

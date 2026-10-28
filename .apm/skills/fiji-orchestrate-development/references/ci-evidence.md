@@ -21,8 +21,8 @@ Rules:
 Every CI run a phase relies on is reported under `evidence.ci_runs` as `{ "run_id", "head_sha", "conclusion" }`.
 
 - A run, or a measurement on head H, counts for the branch tip being verified only when its `head_sha` equals that tip, or only the work-item file changed between them, read locally because the tip may hold unpushed work-item-only commits: `git log --format=%h <tip>..<head_sha>` prints no commit, and neither does `git log --format=%h <head_sha>..<tip> -- . ':(exclude)<work-item path>'`.
-- A run cancelled because a newer push superseded it has conclusion `inconclusive`: neither a pass nor a fail, and the result must be observed again on the current tip.
-- When more than one run of a workflow counts for the tip, the completed run created last (highest `run_number`) decides; an earlier failure it supersedes is reported but is not a risk or a discrepancy. A run in which the measuring job was skipped or not triggered supersedes no earlier run of that workflow.
+- A cancelled run with no earlier run of its workflow to decide has conclusion `inconclusive`: neither a pass nor a fail, and the result must be observed again on the current tip.
+- When more than one run of a workflow counts for the tip, the completed run created last (highest `run_number`) decides; an earlier failure it supersedes is reported but is not a risk or a discrepancy. A run's result is its latest attempt (`run_attempt`): a run whose latest attempt was cancelled or is still in progress decides nothing, even when an earlier attempt passed. A cancelled run, or a run in which the measuring job was skipped or not triggered, supersedes no earlier run of that workflow.
 - A skipped job, or one the workflow does not trigger for that head (for example a job that runs only on `workflow_dispatch`), is neither a pass nor a fail and is not evidence for any criterion or claim.
 
 ## Verifying at Ready-for-Review
