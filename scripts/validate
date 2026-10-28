@@ -477,8 +477,11 @@ grep -F -- 'You never fetch or preview a merge (`git fetch`, `git merge-tree`)' 
 grep -F -- 'A base tip that is not local is unavailable evidence, never a missing commit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator reads an unfetched base tip as a missing commit"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Inspect files with read and search tools, never with `cat`, `sed`, `awk`, `head`, `ls`, or another shell reader' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- 'Inspect files with read and search tools, never with `cat`, `sed`, `awk`, `head`, `grep`, `ls`, or another shell command that reads a file; read part of a file with the read tool'"'"'s offset and limit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may read files through shell readers"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Every command in a shell call, including each one joined with `;`, `&&`, or `|`, must be one of these filters or one of your terminal commands' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator allowlist does not cover commands batched into one shell call"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
@@ -587,7 +590,7 @@ grep -F 'the first row whose observed state matches decides the action' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks first-match routing precedence"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F '`git branch --list`, none with `--output` or any other option that writes a file' \
+grep -F '`git branch --list`, and `git branch --show-current`, none with `--output` or any other option that writes a file' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator lacks its read-only terminal allowlist"
 grep -F 'Offer the optional wrap-up only when the run has ended' \
