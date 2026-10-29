@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- When the base branch moved after Cleanup and the merge conflicts, you can approve Base Sync resolving the conflicts. It resolves them at the standard tier, runs the project's validations, and keeps the merge local; a new `base-merge-review` checkpoint shows every change beyond Git's own merge, the validations, and the approvals the push may dismiss, and drafts a Jira correction when the posted handoff no longer matches. The merge is pushed only on approval, followed by a Description refresh ([#87](https://github.com/panz3r/fijih/issues/87)).
+
 ### Changed
 
 - An approval that states its changes exactly, such as "approve, but change AC 3 to …" or "fix X, then approve", now holds once the rework is verified to have done exactly that and nothing else, so the checkpoint is not presented again. Plan asks about adjacent scope in its first result, a Plan repair asks only about what your answer left open and records other choices as defaults, and repairs run at the `standard` tier ([#81](https://github.com/panz3r/fijih/issues/81)).

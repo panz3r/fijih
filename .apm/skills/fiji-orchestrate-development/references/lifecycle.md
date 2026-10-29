@@ -25,6 +25,7 @@ Read each only when its case applies:
 - [scope-change.md](scope-change.md): once Plan is approved, the user's answer or decision changes an acceptance criterion, or an answer to a blocked result's question changes tasks; or the work item holds a pending Plan amendment.
 - [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion.
 - [legacy-work-items.md](legacy-work-items.md): the work item has no `lifecycle.transition`.
+- [base-merge-review.md](base-merge-review.md): a blocked Post-cleanup reverification asks to merge a moved base that will conflict, or the branch tip is an unpushed merge on top of the cleanup commit.
 - [model-routing.md](model-routing.md): Preflight's `find-ai-models` printed a path; read it then, before recording model routing, and apply it to every phase invocation.
 
 ## The Verify Rule
@@ -64,7 +65,7 @@ When none of these holds, it is approved automatically, with the decision `autom
 - Automated review pushes, opens a **draft** pull request, and requests a Copilot automated review; `fiji-address-pr-review` then fixes Copilot's findings, as a routine pass for every story, not an interrupt. The pull request stays draft, with no human reviewer requested, until the Ready-for-review checkpoint is approved. Before Ready-for-review and Jira handoff are presented, the pull request description is refreshed per their rows of Checkpoint Verification in [phase-contract.md](phase-contract.md).
 - Remote reviews and handoff starts only after that approval: `fiji-deliver-change` marks the pull request ready and requests human review, which must happen before the stage can be suspended into Review remediation. That interrupt covers human-reviewer findings only; a review with no findings never triggers it.
 - Jira context handoff starts only once human review is clear ([Definitions](#definitions)). `fiji-deliver-change` drafts a handoff comment or a no-handoff-needed rationale from final evidence, presents it at the Jira handoff checkpoint, and posts or records it only after approval.
-- Cleanup deletes the work item only after the handoff decision is recorded. Post-cleanup reverification runs automatically with no checkpoint; any discrepancy is `blocked`. Jira status is only observed there: after the work-started transition, FIJIₕ writes no status change.
+- Cleanup deletes the work item only after the handoff decision is recorded. Post-cleanup reverification runs automatically with no checkpoint; any discrepancy is `blocked`. A Base Sync that resolved conflicts adds the `base-merge-review` checkpoint before its push ([base-merge-review.md](base-merge-review.md)). Jira status is only observed there: after the work-started transition, FIJIₕ writes no status change.
 - Any missing, contradictory, or ambiguous required evidence transitions to `blocked`, not success.
 
 ## Attempt Counter
