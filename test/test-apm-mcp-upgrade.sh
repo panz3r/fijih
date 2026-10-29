@@ -51,6 +51,13 @@ do
   grep -F "$server" "$CONSUMER/apm.lock.yaml" >/dev/null || fail "upgraded lockfile lacks MCP: $server"
 done
 
+cp "$ROOT/test/fixtures/apm-upgrade/v3.apm.yml" "$PACKAGE/apm.yml"
+(cd "$CONSUMER" && apm_ci install "$PACKAGE" --target vscode)
+grep -F '"figma"' "$CONSUMER/.vscode/mcp.json" >/dev/null || fail "renamed config lacks the figma MCP"
+if grep -F 'com.figma.mcp/mcp' "$CONSUMER/.vscode/mcp.json" >/dev/null; then
+  fail "renamed config kept the registry-named Figma MCP"
+fi
+
 (cd "$CONSUMER" && apm_ci uninstall "$PACKAGE")
 after_copilot=$(copilot_checksum)
 [ "$before_copilot" = "$after_copilot" ] || fail "MCP upgrade changed user-level Copilot configuration"
