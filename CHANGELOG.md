@@ -17,6 +17,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- The orchestrator's shell calls may print a literal separator or label with `echo`, and never wrap a command in a `$(…)` substitution (it passes values such as a commit SHA as the literal an earlier call printed), so runtimes that check each command no longer prompt on them; `fiji-retrospective` reports a substitution as off the list ([#118](https://github.com/panz3r/fijih/issues/118)).
 - `verify-git-evidence` reports a base that is not a local commit as `expect_base unknown` with exit 1 instead of `missing` with exit 2, so a base tip never fetched no longer reads as a contradicted claim; the orchestrator settles containment another way or blocks naming the commit ([#100](https://github.com/panz3r/fijih/issues/100)).
 - The orchestrator's `git status` and the clean-worktree check in `verify-git-evidence` no longer rewrite `.git/index`, so they can no longer break a phase's commit in the same repository with an `index.lock` error ([#99](https://github.com/panz3r/fijih/issues/99)).
 - Each phase spawn now sets both the model and the effort that `model-binding` prints, using the spawning tool's short model name where it takes only those; a tool that cannot take the effort still gets the model, and checkpoints report what each spawn actually passed rather than the binding, so a dropped effort is visible ([#97](https://github.com/panz3r/fijih/issues/97)).
