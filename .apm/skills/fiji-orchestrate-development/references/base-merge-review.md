@@ -15,7 +15,7 @@ Take every commit the pull request head lacks (`git rev-list <head>..<tip>`). Th
 The work item is deleted, so this checkpoint is recorded nowhere: the unpushed resolved merge is its state, and a run in another session presents it again. Verify it per Checkpoint Verification in [phase-contract.md](phase-contract.md), then present:
 
 - the merge commit and its remerge diff per file, with each `resolved_conflicts` and `other_changes` entry a Base Sync result from this session reports for this merge commit;
-- each validation that result reports and its outcome; when one failed (a blocked Resolve Conflicts result), present the failure and the command that drops the merge, and take no approval to push; when the merge came from another session or was amended since that result, say that its validations are unknown and that CI after the push is the only check;
+- each validation that result reports and its outcome, decided by its last `(run <n>)` entry, so one that passed only on a re-run counts as passed for Checkpoint Verification and is presented with every failed run and its errors as a possible flaky test; when one failed (a blocked Resolve Conflicts result), present the failure and the command that drops the merge, and take no approval to push; when the merge came from another session or was amended since that result, say that its validations are unknown and that CI after the push is the only check;
 - the approvals the pull request shows: they predate the merge, and the push may dismiss them under branch protection;
 - when a Jira handoff comment was posted, each name, path, or behaviour it states that the merge changed, with a short correction comment drafted for the Jira issue, or that it states none.
 
