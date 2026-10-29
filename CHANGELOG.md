@@ -6,6 +6,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- The `plan-approval` checkpoint lists each planned manual, live-app, or end-to-end check with what runs it and whether the tool it needs is present, and asks whether to defer it now, so Implementation no longer blocks on it only after every other task is done; a check you defer there is not run ([#105](https://github.com/panz3r/fijih/issues/105)).
 - Finalize no longer reports a checks-only task, or a planned live check whose partial evidence you accepted, as an Implementation Record discrepancy: Implementation records where a checks-only task ran as `(checked at <hash>)`, and Finalize quotes your decision on a live check into its entry when the Change Log records it ([#109](https://github.com/panz3r/fijih/issues/109)).
 - The orchestrator runs `model-binding` for a spawn after both the user's latest answer and the previous spawn, so the first spawn after you answer no longer reuses the previous turn's binding ([#112](https://github.com/panz3r/fijih/issues/112)).
 - The orchestrator's shell-call rules have their own list, which says the tool reports the exit status of a call's last command: it runs a command alone or last in the call to check it, instead of appending `echo "exit: $?"` ([#118](https://github.com/panz3r/fijih/issues/118)).

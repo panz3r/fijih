@@ -868,7 +868,7 @@ grep -F 'ask the user for it before dispatching Plan' \
 grep -F 'a check that only CI can run instead measures a `(verify: ci)` criterion' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill turns CI-only checks into tasks"
-grep -F 'planned manual, live-app, or end-to-end check task that cannot run keeps its task unchecked while you complete every other task you can' \
+grep -F 'One that cannot run keeps its task unchecked while you complete every other task you can' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill may drop a planned check"
 grep -F 'A task that is a planned manual, live-app, or end-to-end check with no evidence leaves its criteria unmet' \
@@ -1676,13 +1676,43 @@ grep -F 'For a planned manual, live-app, or end-to-end check, the task'"'"'s evi
 grep -F 'A `(checked at <short hash>)` line below an entry'"'"'s first line is a commit citation like any other: the entry counts when that hash is in that range' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill reports a checks-only task as a discrepancy"
-grep -F 'A decision counts only when its words identify that check (by name, task, or the result it accepts); an automatic approval or a decision that does not identify the check is not evidence for it' \
+grep -F 'A decision counts only when its words, or the question it records answering, identify that check (by name, task, or the result it accepts); an automatic approval or a decision that does not identify the check is not evidence for it' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill may count an approval that never named the check as its evidence"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'A task that changes no file outside the work item, such as one that only runs checks, has no commit `fiji-finalize-work-item` can match: add `(checked at <short hash>)` below the entry'"'"'s first line' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation does not record where a checks-only task ran"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or an `Approved: plan-approval — <decision>` or `Approved: implementation-approval — <decision>` entry' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation blocks on a check the user deferred at plan approval"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or an `Approved: plan-approval — <decision>` or `Approved: implementation-approval — <decision>` entry' \
+  "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize skill ignores a check deferral given at plan approval"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'followed by ` (answering: <question>)` for each planned-check question the invocation says it answers' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation records a plan-approval deferral without the check it answers"
+grep -F 'A planned manual, live-app, or end-to-end check task the user decided to defer (below) is not run' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation runs a check the user deferred"
+grep -F 'and the task names what runs it: the user, or the tool a phase agent needs for it' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "draft skill plans a check task without saying what runs it"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Never call the tool to probe it: whether a phase agent may use it is settled only when that agent calls it. It never blocks; the `plan-approval` presentation reports it' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "capability preflight does not record the tool a planned check needs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'At `plan-approval`, also list each planned manual, live-app, or end-to-end check task with what runs it' \
+  "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator does not ask about planned checks at plan approval"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'At `plan-approval`, an answer to the planned-check question (Output in [SKILL.md](../SKILL.md)) changes no task' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a plan-approval check deferral is routed as a request for more work"
 grep -F 'from the Quality Gate section'"'"'s findings and residual risks' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill loses the residual risks quality review recorded"
