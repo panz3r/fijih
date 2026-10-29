@@ -1173,7 +1173,7 @@ grep -F 'and every approval it states matches the pull request'"'"'s counted app
   "$SKILLS_ROOT/fiji-orchestrate-development/references/phase-contract.md" >/dev/null || \
   fiji_die "Jira handoff verification does not check the approvals the draft states"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Run it again for every spawn, with that spawn'"'"'s own flags, including a targeted repair of any phase and a follow-on subphase of the skill just spawned; never reuse another spawn'"'"'s output, even for the same skill and tier' \
+grep -F -- 'after both the user'"'"'s latest answer or message and the previous spawn, so the first spawn after the user answers, a targeted repair of any phase, and a follow-on subphase of the skill just spawned each get their own run; never reuse an earlier run'"'"'s output, even for the same skill and tier' \
   "$SKILLS_ROOT/fiji-orchestrate-development/SKILL.md" >/dev/null || \
   fiji_die "orchestrator reuses one spawn's model binding for another"
 grep -F 'when the draft held a comment, the rationale is the user'"'"'s decision verbatim' \
