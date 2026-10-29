@@ -106,6 +106,16 @@ expect_field expect_base missing "base missing"
 run_verify --target "$REPO" --expect-head 0000000000000000000000000000000000000000
 expect_exit 2 "unknown expected head"
 
+# A base that is not a local commit (a remote tip never fetched) is unavailable evidence, not false evidence.
+run_verify --target "$REPO" --branch stacked --expect-base 0000000000000000000000000000000000000000
+expect_exit 1 "unknown base"
+expect_field expect_base unknown "unknown base"
+expect_field head "$STACKED" "unknown base still reports evidence"
+
+run_verify --target "$REPO" --branch stacked --expect-head "$MAIN" --expect-base 0000000000000000000000000000000000000000
+expect_exit 2 "unknown base with a head mismatch"
+expect_field expect_base unknown "unknown base with a head mismatch"
+
 run_verify --target "$REPO" --branch missing-branch
 expect_exit 1 "unknown branch"
 run_verify --target "$REPO" --branch
