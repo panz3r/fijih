@@ -498,8 +498,11 @@ grep -F -- 'A base tip that is not local is unavailable evidence, never a missin
 grep -F -- 'Inspect files with read and search tools, and list a directory with the search tool'"'"'s file-name search, never with `cat`, `sed`, `awk`, `head`, `grep`, `ls`, `find`, or another shell command that reads a working-tree file or lists a directory (the terminal commands listed below are allowed); read part of a file with the read tool'"'"'s offset and limit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may read files through shell readers"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Every command in a shell call, including each one joined with `;`, `&&`, or `|`, must be one of these filters, the `sed -n` fallback, an `echo` of literal text that only prints a separator or label (to see a command'"'"'s exit status, run it alone or last in the call), or one of your terminal commands' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- '- Each command, including each one joined with `;`, `&&`, or `|`, is one of those output filters or that `jq` read of a phase result file, the `sed -n` fallback, an `echo` of literal text that only prints a separator or label, or one of your terminal commands below.' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator allowlist does not cover commands batched into one shell call"
+# shellcheck disable=SC2016 # literal backticks and $? are part of the searched text
+grep -F -- 'To check a command'"'"'s status, such as `validate-phase-result`, run it alone or last in the call with nothing piped after it; never append an `echo` to print it' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator may append echo to print an exit status"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'never through a command substitution (`$(…)` or backticks), even of a listed command' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may wrap commands in a command substitution"

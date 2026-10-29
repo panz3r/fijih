@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- The orchestrator's shell-call rules have their own list, which says the tool reports the exit status of a call's last command: it runs a command alone or last in the call to check it, instead of appending `echo "exit: $?"` ([#118](https://github.com/panz3r/fijih/issues/118)).
+
 ## [0.5.1] - 2026-10-29
 
 ### Changed
