@@ -1,3 +1,4 @@
+$schema: https://microsoft.github.io/apm/specs/schemas/manifest-v0.1.48.schema.json
 name: fiji
 version: 0.5.0-dev
 description: Checkpoint-gated harness orchestrating Jira work items through implementation, review, and PR delivery.
@@ -9,7 +10,10 @@ includes:
 dependencies:
   mcp:
     - com.atlassian/atlassian-mcp-server
-    - com.figma.mcp/mcp
+    - name: figma
+      registry: false
+      transport: http
+      url: https://mcp.figma.com/mcp
     - name: io.github.github/github-mcp-server
       transport: http
 scripts:

@@ -52,7 +52,7 @@ grep -F 'apm_modules/' "$CONSUMER/.gitignore" >/dev/null || fail "APM cache igno
 for server in \
   io.github.github/github-mcp-server \
   com.atlassian/atlassian-mcp-server \
-  com.figma.mcp/mcp
+  figma
 do
   grep -F "\"$server\"" "$CONSUMER/.vscode/mcp.json" >/dev/null || fail "missing MCP server: $server"
 done

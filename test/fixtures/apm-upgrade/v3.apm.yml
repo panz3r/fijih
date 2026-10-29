@@ -1,0 +1,19 @@
+name: fiji-upgrade-fixture
+version: 0.3.0
+description: FIJIₕ MCP upgrade fixture with Figma under its declared name.
+author: FIJIₕ contributors
+license: MIT
+targets:
+  - copilot
+type: hybrid
+includes:
+  - .apm/skills/
+dependencies:
+  mcp:
+    - com.atlassian/atlassian-mcp-server
+    - name: figma
+      registry: false
+      transport: http
+      url: https://mcp.figma.com/mcp
+    - name: io.github.github/github-mcp-server
+      transport: http
