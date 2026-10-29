@@ -483,6 +483,9 @@ grep -F -- 'git -C "$1" --no-optional-locks status --porcelain' "$CONTRACT_ROOT/
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'You never fetch, not even with `--dry-run`, or preview a merge (`git fetch`, `git merge-tree`)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may fetch or write merge objects"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'for a fix commit that a result from this session claims, that is false evidence; otherwise, decide containment as [SKILL.md](../SKILL.md) says for a base tip that is not local, and when that gives no answer the check is unavailable and the transition blocks' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract does not say how to act on an expect_base of unknown"
 grep -F -- 'A base tip that is not local is unavailable evidence, never a missing commit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator reads an unfetched base tip as a missing commit"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text

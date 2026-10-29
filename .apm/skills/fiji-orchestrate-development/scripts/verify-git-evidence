@@ -95,6 +95,7 @@ printf 'upstream_ahead\t%s\n' "$ahead"
 printf 'upstream_behind\t%s\n' "$behind"
 
 unmet=0
+unknown=0
 if [ -n "$EXPECT_HEAD" ]; then
   expected=$(git -C "$TARGET" rev-parse --verify --quiet "$EXPECT_HEAD^{commit}" 2>/dev/null || printf 'UNKNOWN')
   if [ "$expected" = "$head" ]; then
@@ -105,7 +106,11 @@ if [ -n "$EXPECT_HEAD" ]; then
   fi
 fi
 if [ -n "$EXPECT_BASE" ]; then
-  if [ "$head" != UNBORN ] && git -C "$TARGET" merge-base --is-ancestor "$EXPECT_BASE" "$head" 2>/dev/null; then
+  # A base that is not in this repository (never fetched, or misspelt) cannot be checked: unavailable, not false.
+  if ! base=$(git -C "$TARGET" rev-parse --verify --quiet "$EXPECT_BASE^{commit}" 2>/dev/null); then
+    printf 'expect_base\tunknown\n'
+    unknown=1
+  elif [ "$head" != UNBORN ] && git -C "$TARGET" merge-base --is-ancestor "$base" "$head" 2>/dev/null; then
     printf 'expect_base\tcontained\n'
   else
     printf 'expect_base\tmissing\n'
@@ -113,5 +118,6 @@ if [ -n "$EXPECT_BASE" ]; then
   fi
 fi
 
-# Exit 2 separates false evidence from usage or environment errors (exit 1).
+# Exit 2 separates false evidence from usage or environment errors (exit 1), and wins when both occur.
 [ "$unmet" -eq 0 ] || exit 2
+[ "$unknown" -eq 0 ] || fiji_die "expected base is not a commit in this repository: $EXPECT_BASE"
