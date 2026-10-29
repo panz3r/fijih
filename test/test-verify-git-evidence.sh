@@ -115,4 +115,14 @@ expect_exit 1 "expect-base without value"
 run_verify --target "$REPO" --bogus
 expect_exit 1 "unknown argument"
 
+# A tracked file with stale stat data makes a plain `git status` rewrite the index; the check must not.
+printf 'tracked\n' > "$REPO/tracked.txt"
+git -C "$REPO" add tracked.txt
+git -C "$REPO" commit -q -m tracked
+touch -t 202001010000 "$REPO/tracked.txt"
+INDEX_BEFORE=$(cksum < "$REPO/.git/index")
+run_verify --target "$REPO"
+expect_field worktree_clean true "stale stat data"
+[ "$(cksum < "$REPO/.git/index")" = "$INDEX_BEFORE" ] || fail "stale stat data: the clean check rewrote the index"
+
 printf 'PASS: verify-git-evidence default mode, named branches, and expectations\n'
