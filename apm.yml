@@ -1,5 +1,5 @@
 name: fiji
-version: 0.6.0-dev
+version: 0.5.1
 description: Checkpoint-gated harness orchestrating Jira work items through implementation, review, and PR delivery.
 author: FIJIₕ contributors
 license: MIT
