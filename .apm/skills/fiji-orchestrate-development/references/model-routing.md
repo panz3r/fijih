@@ -54,15 +54,13 @@ A skill's tier is the higher of its fixed tier and its row in Skills. A skill wi
 
 ## Binding
 
-Before each phase spawn, unless Preflight recorded `model_routing` as `unavailable`, run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/model-binding` with the flags step 5 of Execution in [SKILL.md](../SKILL.md) gives. It applies this section and Tier per Skill to `AI-MODELS.md` and prints the `tier`, the `binding`, its `model` and `effort` split out, and its `source`. Pass the `model` and `effort` lines to the spawning tool exactly as printed, both of them (`-` means none; `inherit` means no model choice; on a runtime whose cells name agents, `model` is the agent to spawn); never work the binding out from the file by hand. The rules below say what the script computes.
+Before each phase spawn, unless Preflight recorded `model_routing` as `unavailable`, run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/model-binding` with the flags step 5 of Execution in [SKILL.md](../SKILL.md) gives. It applies this section and Tier per Skill to `AI-MODELS.md` and prints the `tier`, the `binding`, its `model` and `effort` split out, and its `source`. Set the spawning tool's model and effort from the `model` and `effort` lines, both of them, as step 5 of Execution in [SKILL.md](../SKILL.md) says, which also covers a binding the tool rejects (on a runtime whose cells name agents, `model` is the agent to spawn); never work the binding out from the file by hand. The rules below say what the script computes.
 
-Use the Tiers column of the runtime this session runs in; when that column is missing, or its cell for the tier is `-` or empty, use the `default` column. Spawn the phase subagent with that cell's model and effort through the runtime's own mechanism: the model and effort choices of the subagent-spawning tool, or the project-owned agent the cell names. The binding is the cell's value, or `inherit` when:
+Use the Tiers column of the runtime this session runs in; when that column is missing, or its cell for the tier is `-` or empty, use the `default` column. The binding is the cell's value, or `inherit` when:
 
 - the skill has no tier;
 - neither column has a model for its tier;
 - Preflight recorded `model_routing` as `unavailable`.
-
-A binding the runtime rejects at spawn is spawned again with `inherit`, per step 5 of Execution in [SKILL.md](../SKILL.md); report the rejected binding at the next checkpoint, per Routing Status below.
 
 The one retry of a failed invocation runs one tier higher than the failed one, up to `deep`. A retry of an `inherit` invocation stays `inherit`. A format-only re-emit goes back to the same agent, so its model does not change.
 
@@ -72,4 +70,4 @@ Capability Preflight in [lifecycle.md](lifecycle.md) records `evidence.tool_avai
 
 ## Routing Status
 
-The first checkpoint or blocked report states the routing status in its Preflight line, per Capability Preflight in [lifecycle.md](lifecycle.md). While routing is `available`, every report of a phase dispatch names that spawn's binding, for example `Running <phase> on <model>/<effort> (<tier>)` or `on the session's model (inherit)`, so a spawn without its binding is visible. Later checkpoints mention routing only for a binding the runtime rejected or a retry that ran one tier higher.
+The first checkpoint or blocked report states the routing status in its Preflight line, per Capability Preflight in [lifecycle.md](lifecycle.md). While routing is `available`, every report that names a phase's model, a dispatch report or a checkpoint, names the model and effort that spawn actually passed, not the binding, for example `Running <phase> with model <model>, effort <effort> (<tier>)` or `on the session's model (inherit)`, so a spawn that dropped either is visible. Later checkpoints mention routing only for a rejected binding, naming the binding and what ran instead, or a retry that ran one tier higher; a spawning tool with no effort parameter is noted once, at the first checkpoint after the first spawn, not at each one.
