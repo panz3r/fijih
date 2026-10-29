@@ -486,6 +486,12 @@ grep -F -- 'You never fetch, not even with `--dry-run`, or preview a merge (`git
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'for a fix commit that a result from this session claims, that is false evidence; otherwise, decide containment as [SKILL.md](../SKILL.md) says for a base tip that is not local, and when that gives no answer the check is unavailable and the transition blocks' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not say how to act on an expect_base of unknown"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'at `jira-handoff`, put the drafted comment or the no-handoff-needed rationale verbatim, as it will be posted or recorded, before those decisions' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "jira-handoff may show a summary instead of the comment to be posted"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Read the whole `Jira handoff draft` entry first, continuing with offset and limit to its end, never from a search excerpt' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "jira-handoff verification may check a partly read draft"
 grep -F -- 'A base tip that is not local is unavailable evidence, never a missing commit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator reads an unfetched base tip as a missing commit"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
