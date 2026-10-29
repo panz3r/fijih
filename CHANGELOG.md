@@ -6,7 +6,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Added
 
-- When the base branch moved after Cleanup and the merge conflicts, you can approve Base Sync resolving the conflicts. It resolves them at the standard tier, runs the project's validations, and keeps the merge local; a new `base-merge-review` checkpoint shows every change beyond Git's own merge, the validations, and the approvals the push may dismiss, and drafts a Jira correction when the posted handoff no longer matches. The merge is pushed only on approval, followed by a Description refresh ([#87](https://github.com/panz3r/fijih/issues/87)).
+- When the base branch moved after Cleanup and the merge conflicts, you can approve Base Sync resolving the conflicts. It resolves them at the standard tier, runs the project's validations (one that fails and then passes on a re-run is shown at the checkpoint as a possible flaky test; one that fails on its last run still blocks), and keeps the merge local; a new `base-merge-review` checkpoint shows every change beyond Git's own merge, the validations, and the approvals the push may dismiss, and drafts a Jira correction when the posted handoff no longer matches. The merge is pushed only on approval, followed by a Description refresh ([#87](https://github.com/panz3r/fijih/issues/87), [#117](https://github.com/panz3r/fijih/issues/117)).
 
 ### Changed
 

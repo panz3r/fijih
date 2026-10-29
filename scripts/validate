@@ -666,6 +666,14 @@ grep -F 'Keep the merge local: it is pushed only through Push a Reviewed Merge, 
   "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
   fiji_die "base sync may push a resolved merge before review"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A validation that failed and then passed on a re-run is not a clean pass: report every run under `validations`, and put the failed run'"'"'s tests and errors under `risks`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync may report a validation that failed once as passed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When a validation fails on its last run, return `outcome: blocked` instead' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync may return success for a merge whose validation fails on its last run"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'A resolved merge is pushed only with the user'"'"'s approval at `base-merge-review`, given in this session after it was presented' \
   "$CONTRACT_ROOT/references/base-merge-review.md" >/dev/null || \
   fiji_die "orchestrator may push a resolved merge the user has not reviewed"
