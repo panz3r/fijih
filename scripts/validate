@@ -300,14 +300,17 @@ grep -F -- 'Before dispatching a phase that depends on a tool the line shows as 
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'the orchestrator itself reads GitHub with read-only `gh` calls only' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "the orchestrator cannot read GitHub in a project whose only GitHub surface is gh"
-grep -F -- 'every report of a phase dispatch names that spawn'"'"'s binding' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
-  fiji_die "a phase spawn without its model binding goes unnoticed"
+grep -F -- 'every report that names a phase'"'"'s model, a dispatch report or a checkpoint, names the model and effort that spawn actually passed, not the binding' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "a phase spawn that dropped its model or effort goes unnoticed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'When the spawning tool has no effort parameter or rejects the `effort` value, spawn with the model alone' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "a spawning tool that cannot take the effort sends the whole spawn back to the session's model"
 [ -x "$CONTRACT_ROOT/scripts/find-ai-models" ] || \
   fiji_die "find-ai-models script is missing or not executable"
 [ -x "$CONTRACT_ROOT/scripts/model-binding" ] || \
   fiji_die "model-binding script is missing or not executable"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'first run the bundled `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/model-binding` for that spawn, with the flags below, and pass its `model` and `effort` lines to the spawn exactly as printed; never work a tier out from `AI-MODELS.md` yourself.' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- 'first run the bundled `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/model-binding` for that spawn, with the flags below, and set the spawning tool'"'"'s model to its `model` line and the tool'"'"'s effort to its `effort` line, both of them on every spawn' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the always-read spawn step does not run model-binding, so an orchestrator that skips model-routing.md binds no model"
 
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -569,7 +572,7 @@ printf '| critic | C |\n' >> "$TIER_CHECK_ROOT/AI-MODELS.md"
   fiji_die "model-binding ignores a critic row for fiji-quality-review"
 rm -rf "$TIER_CHECK_ROOT"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Pass the `model` and `effort` lines to the spawning tool exactly as printed, both of them' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+grep -F -- 'Set the spawning tool'"'"'s model and effort from the `model` and `effort` lines, both of them' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "the orchestrator may work out a model binding by hand instead of with model-binding"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '- Model routing: run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/find-ai-models --target {project-root}`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
