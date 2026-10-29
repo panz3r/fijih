@@ -1669,9 +1669,20 @@ for skill in fiji-draft-work-item fiji-reconcile-source fiji-implement-work-item
     fiji_die "phase skill states the blocked-transition rule only as a prohibition: $skill"
   fi
 done
-grep -F 'step 3 cites it. For a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result, or the user'"'"'s decision to defer it, quoted in the task'"'"'s Implementation Record entry' \
+grep -F 'For a planned manual, live-app, or end-to-end check, the task'"'"'s evidence is the user'"'"'s reported passing result, or the user'"'"'s decision to defer it or to accept partial evidence for it, quoted in the task'"'"'s Implementation Record entry' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported or user-deferred check as a task discrepancy"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A `(checked at <short hash>)` line below an entry'"'"'s first line is a commit citation like any other: the entry counts when that hash is in that range' \
+  "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize skill reports a checks-only task as a discrepancy"
+grep -F 'A decision counts only when its words identify that check (by name, task, or the result it accepts); an automatic approval or a decision that does not identify the check is not evidence for it' \
+  "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize skill may count an approval that never named the check as its evidence"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A task that changes no file outside the work item, such as one that only runs checks, has no commit `fiji-finalize-work-item` can match: add `(checked at <short hash>)` below the entry'"'"'s first line' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation does not record where a checks-only task ran"
 grep -F 'from the Quality Gate section'"'"'s findings and residual risks' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill loses the residual risks quality review recorded"
