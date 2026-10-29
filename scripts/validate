@@ -1456,6 +1456,12 @@ grep -F 'Change only what the user approves, exactly as approved' \
 grep -F 'An answer that changes the text is a new proposal: present it again before writing' \
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
   fiji_die "prepare-jira-issue skill writes changed text without presenting it again"
+grep -F 'by stating a decision or a value: the answer is the approval, so write it without asking again' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill asks again for an answer that only settles an open question"
+grep -F 'An answer that adds scope, changes a criterion beyond the question it settles or a field other than the description, opens a readiness gap, or needs interpreting stays a new proposal' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
+  fiji_die "prepare-jira-issue skill may write a scope change without approval"
 grep -F 'Read the 10 most recently created issues of the same type in the project' \
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
   fiji_die "prepare-jira-issue skill does not learn the format from the most recent sibling issues"
