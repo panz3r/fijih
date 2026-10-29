@@ -282,11 +282,11 @@ grep -F -- 'directly, whether or not git tracks it and whether or not any instru
 grep -F -- 'read only the sections below and ignore any other' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing may misread sections other tools add to AI-MODELS.md"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '| `fiji-deliver-change`: every other subphase (Delivery with no `(verify: ci)` criterion, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync, Description refresh) | `light` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+grep -F -- '| `fiji-deliver-change`: every other subphase (Delivery with no `(verify: ci)` criterion, Ready-for-review, posting an approved Jira handoff, Cleanup, Base Sync without that approval, including the push of a reviewed merge, Description refresh) | `light` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing does not run procedural delivery subphases at the light tier"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '| `fiji-deliver-change`: the Jira context handoff Draft, a Record whose `Jira handoff draft` is marked stale, and Post-cleanup reverification | `standard` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
-  fiji_die "model routing runs the Jira handoff draft or post-cleanup reverification below the standard tier"
+grep -F -- '| `fiji-deliver-change`: the Jira context handoff Draft, a Record whose `Jira handoff draft` is marked stale, Post-cleanup reverification, and Base Sync with the user'"'"'s approval to resolve conflicts | `standard` |' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "model routing runs the Jira handoff draft, post-cleanup reverification, or a conflict-resolving Base Sync below the standard tier"
 grep -F -- 'The one retry of a failed invocation runs one tier higher than the failed one' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "model routing retries a failed invocation on the same model"
 grep -F -- 'The first checkpoint or blocked report this run presents opens with one Preflight line' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
@@ -553,7 +553,7 @@ while IFS= read -r row; do
   TABLE_SKILLS="$TABLE_SKILLS $skill"
   TABLE_ROWS=$((TABLE_ROWS + 1))
   case "$row" in
-    *'handoff Draft'*) subphases='handoff-draft post-cleanup-reverification' ;;
+    *'handoff Draft'*) subphases='handoff-draft post-cleanup-reverification base-sync-resolve' ;;
     *'targeted repair'*) subphases='targeted-repair' ;;
     *'Delivery, when'*) subphases='delivery-ci' ;;
     *'non-product'*) subphases='scoped-review' ;;
@@ -641,13 +641,51 @@ grep -F 'route to post-cleanup reverification and leave the work item deleted' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol restores a work item that cleanup deleted"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F '`fiji-deliver-change` Base Sync with that answer and that `evidence.base_moved`, then Post-cleanup reverification' \
+grep -F '`fiji-deliver-change` Base Sync with that answer and that `evidence.base_moved`; after `base-synced`, Post-cleanup reverification; after `base-merge-resolved`, present `base-merge-review`' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol has no route to merge a base branch that moved after cleanup"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'On any conflict, run `git merge --abort` and return `blocked`' \
+grep -F 'On any other conflict, run `git merge --abort` and return `blocked`' \
   "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
   fiji_die "base sync does not block on merge conflicts"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'On a conflict, when the invocation passes the user'"'"'s approval to resolve conflicts, follow Resolve Conflicts below' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync may resolve conflicts without the user's approval"
+grep -F 'never drop a side the approval does not direct you to drop' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync may drop a change to end a conflict"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Keep the merge local: it is pushed only through Push a Reviewed Merge, after the user approves it at `base-merge-review`' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/base-sync.md" >/dev/null || \
+  fiji_die "base sync may push a resolved merge before review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A resolved merge is pushed only with the user'"'"'s approval at `base-merge-review`, given in this session after it was presented' \
+  "$CONTRACT_ROOT/references/base-merge-review.md" >/dev/null || \
+  fiji_die "orchestrator may push a resolved merge the user has not reviewed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'other than `base-merge-review` (its merge is pushed only on its approval)' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "push rights may push a resolved merge before its review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'only when every commit the pull request head lacks is the cleanup commit, a held work-item-only commit, or a merge for which `git show --remerge-diff --format= <merge>` exits 0 and prints nothing' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "cleanup may push a resolved merge before its review"
+grep -F 'when one failed (a blocked Resolve Conflicts result), present the failure and the command that drops the merge, and take no approval to push' \
+  "$CONTRACT_ROOT/references/base-merge-review.md" >/dev/null || \
+  fiji_die "a resolved merge whose validations failed may be pushed"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'The branch holds an unpushed resolved merge when any of them is a merge for which `git show --remerge-diff --format= <merge>` prints anything or exits non-zero' \
+  "$CONTRACT_ROOT/references/base-merge-review.md" >/dev/null || \
+  fiji_die "orchestrator cannot tell a resolved merge from a clean one"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'when any commit it lacks is a resolved merge ([base-merge-review.md](base-merge-review.md)), `fiji-deliver-change` Base Sync push when the user approved it at `base-merge-review` in this session, and otherwise present that checkpoint' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume routing may push an unreviewed resolved merge"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| `fiji-deliver-change` Base Sync push of a reviewed merge | One correction comment, exactly as approved at `base-merge-review` |' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract does not pass the approved handoff correction comment"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the base moved after delivery: record `evidence.base_moved`' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
@@ -675,6 +713,10 @@ grep -F -- 'A merged pull request passes the open and not-draft checks here and 
 grep -F -- '| `fiji-deliver-change` Base Sync | `base-synced` |' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not define the base-synced transition"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '| `fiji-deliver-change` Base Sync Resolve Conflicts | `base-merge-resolved` (checkpoint `base-merge-review`) |' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract does not define the base-merge-resolved transition"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| Jira context handoff Record | `hold`: Cleanup, which follows it with no checkpoint between, pushes its commit with Cleanup'"'"'s own |' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "the Jira handoff Record pushes on its own, starting a CI run for a work-item-only commit"

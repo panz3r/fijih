@@ -18,6 +18,6 @@ Follow [resume.md]({project-root}/.agents/skills/fiji-orchestrate-development/re
 ## Output
 
 - **Work item**: its path and `source.key`, or none plus the cleanup-evidence and committed-copy findings.
-- **Stage**: the locked FIJIₕ version, `lifecycle.phase`, `lifecycle.transition`, and the pending checkpoint (`lifecycle.checkpoint`) or the active interrupt.
+- **Stage**: the locked FIJIₕ version, `lifecycle.phase`, `lifecycle.transition`, and the pending checkpoint (`lifecycle.checkpoint`, or `base-merge-review` when Resume Routing row 2 in resume.md finds an unpushed resolved merge) or the active interrupt.
 - **Problems**: each with its evidence, marked observed, or unknown when it cannot be verified read only, naming what would confirm it.
 - **Recommendation**: the single next action and the command that performs it; when routing blocks or waits (Block, pending human reviewers), name the evidence or user action that unblocks it, then the command to run afterwards.

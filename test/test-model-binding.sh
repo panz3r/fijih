@@ -72,6 +72,7 @@ expect "procedural delivery is light" light haiku/low shadow --runtime claude --
 expect "delivery measuring CI criteria is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase delivery-ci
 expect "handoff draft is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase handoff-draft
 expect "reverification is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase post-cleanup-reverification
+expect "base sync resolving conflicts is standard" standard sonnet/medium shadow --runtime claude --skill fiji-deliver-change --subphase base-sync-resolve
 expect "a skill without a tier inherits" none inherit shadow --runtime claude --skill fiji-help
 expect "quality review without a critic row inherits" none inherit shadow --runtime claude --skill fiji-quality-review
 expect "a scoped re-review is standard" standard sonnet/medium shadow --runtime claude --skill fiji-quality-review --subphase scoped-review
