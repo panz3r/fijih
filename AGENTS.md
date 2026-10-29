@@ -26,7 +26,7 @@ shellcheck scripts/validate scripts/release .apm/skills/fiji-orchestrate-develop
 
 APM comes from [.tool-versions](.tool-versions) (`asdf install`); `jq` must be on `PATH`.
 
-End-to-end runs against a live Jira and GitHub use the sample consumer project [panz3r/fijih-sample](https://github.com/panz3r/fijih-sample): install the local checkout there with `apm install /path/to/fijih --target claude,agent-skills` and follow its `scenarios/README.md`.
+End-to-end runs against a live Jira and GitHub use the sample consumer project [panz3r/fijih-sample](https://github.com/panz3r/fijih-sample): install the local checkout there with `apm install /path/to/fijih --target claude,agent-skills` and follow its `scenarios/README.md`. To take a fix through skill review, a draft pull request, and such a run before merging, follow the [fijih-iteration](.claude/skills/fijih-iteration/SKILL.md) skill.
 
 ## Conventions
 
