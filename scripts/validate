@@ -492,8 +492,14 @@ grep -F -- 'A base tip that is not local is unavailable evidence, never a missin
 grep -F -- 'Inspect files with read and search tools, and list a directory with the search tool'"'"'s file-name search, never with `cat`, `sed`, `awk`, `head`, `grep`, `ls`, `find`, or another shell command that reads a working-tree file or lists a directory (the terminal commands listed below are allowed); read part of a file with the read tool'"'"'s offset and limit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may read files through shell readers"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Every command in a shell call, including each one joined with `;`, `&&`, or `|`, must be one of these filters, the `sed -n` fallback, or one of your terminal commands' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- 'Every command in a shell call, including each one joined with `;`, `&&`, or `|`, must be one of these filters, the `sed -n` fallback, an `echo` of literal text that only prints a separator or label (to see a command'"'"'s exit status, run it alone or last in the call), or one of your terminal commands' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator allowlist does not cover commands batched into one shell call"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'never through a command substitution (`$(…)` or backticks), even of a listed command' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator may wrap commands in a command substitution"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'a command substitution is off the list even when its command is listed, and is named as `$(…)` with its command name' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective misses command substitutions in the orchestrator's shell calls"
 for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change fiji-address-pr-review fiji-reconcile-source; do
   # shellcheck disable=SC2016 # literal backticks are part of the searched text
   grep -F -- 'follow this skill and list the request verbatim under `evidence.declined_requests`. That list changes no outcome, gate, checkpoint, `risks` entry, or work-item entry.' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
