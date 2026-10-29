@@ -96,6 +96,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 - **Unchanged inputs are not re-run.** A validation none of whose inputs (the code it exercises, its tests, configuration, and lockfile) changed since it passed stays `not-run`, naming them and the evidence, and is recorded in the Implementation Record.
 - **No code task for a measurement problem.** A `ci-fail` re-entry adds tasks only for criteria the change fails, and a relaxed criterion its evidence already meets keeps its line.
 
+- **Where a checks-only task ran** (#109). A task that changes no file outside the work item records `(checked at <hash>)`, the HEAD its checks ran on; a task whose file change is committed before its checks finish puts its entry in that commit. Graded with the Finalize change.
 ### fiji-quality-review: B
 
 - **Narrow mutation boundary.** The review's only write is one work-item commit; fixes go back to Implementation through a `quality-fail` re-entry.
@@ -111,6 +112,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 - **A task's own commit is its citation** (#106). An entry that cites no commit counts when the in-range commit that added its first line under `## Implementation Record` also changes a file outside the work item; Finalize adds that citation on a new line, noted once in the Change Log. The first round graded B at 7/10 (two P2s: the first `-S` hit was taken without checking it added the entry, and Implementation was not told the line must stay unique and unchanged); the confirmation round graded A at 10/10.
 - **A Scope record only narrows.** It checks that the change relaxes or removes criteria and needs no new work, rewrites a relaxed CI criterion whose measurement now meets it to `ci-met`, and clears a stale `ci-unmet` route.
 - **An Amendment record returns the run to where it was.** After an approved Plan amendment that adds no task, it records the approval and restores the interrupted checkpoint, or sends the run to Delivery to measure a changed CI criterion once Delivery has run; every state it writes routes without a loop or a skipped checkpoint.
+- **Checks-only tasks and accepted partial checks** (#109). A `(checked at <hash>)` line counts as a citation, and a decision to defer a planned check or accept partial evidence counts only when its words identify that check, quoted into the task's entry from the Change Log as routine reconciliation. The first round graded C at 6.5/10 (P1s: "a task that changes no file" was undecidable for Finalize; an automatic or unrelated approval could count as a check's evidence); the confirmation round graded A at 9/10.
 - **Open findings:**
   - P3: the Amendment record's return-to-Delivery condition reads two ways (both route validly).
   - P3: a changed criterion whose line is already `pending-ci` keeps its old measurement text.
