@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- `fiji-prepare-jira-issue` writes an answer that settles an open question in text you approved (a decision or a value) without asking again, then shows the diff and the updated readiness; an answer that adds scope, changes another criterion or field, opens a readiness gap, or needs interpreting is still presented first ([#120](https://github.com/panz3r/fijih/issues/120)).
+
 ## [0.5.0] - 2026-10-29
 
 ### Added
