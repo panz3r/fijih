@@ -475,6 +475,12 @@ grep -F -- 'no run of its workflow on a counted head is queued or in progress, r
 grep -F -- '`git rev-list`, `git merge-base` (including `--is-ancestor`), `git diff` between commits (two- or three-dot, including `--name-only` and `--stat`)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator allowlist lacks the read-only git commands its checks need"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`git --no-optional-locks status` (plain `git status` can rewrite the index)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator allowlist grants a git status that can rewrite the index"
+# shellcheck disable=SC2016 # the literal $1 is part of the searched text
+grep -F -- 'git -C "$1" --no-optional-locks status --porcelain' "$CONTRACT_ROOT/scripts/verify-git-evidence" >/dev/null || \
+  fiji_die "verify-git-evidence clean check can rewrite the index"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'You never fetch, not even with `--dry-run`, or preview a merge (`git fetch`, `git merge-tree`)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may fetch or write merge objects"
 grep -F -- 'A base tip that is not local is unavailable evidence, never a missing commit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
