@@ -81,6 +81,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 
 ### fiji-implement-work-item: B
 
+- **Entries name their task in a fixed first line** (#106). Each Implementation Record entry starts with a line naming the task that appears nowhere else and stays as written, so `fiji-finalize-work-item` can find and cite the commit that carried it; graded with the finalize change (A at 10/10 on confirmation).
 - **State before code.** The first commit holds only the work-item file, the Jira work-started transition follows it, and a re-entry is counted once per trigger, so a resumed run never counts it twice.
 - **Deferred is not missing.** `pending-ci` counts only on `(verify: ci)` criteria, a check the user deferred is recorded with their words, and a planned manual, live-app, or end-to-end check is never dropped silently.
 - **Unchanged inputs are not re-run.** A validation none of whose inputs (the code it exercises, its tests, configuration, and lockfile) changed since it passed stays `not-run`, naming them and the evidence, and is recorded in the Implementation Record.
@@ -98,6 +99,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 ### fiji-finalize-work-item: A
 
 - **Precise evidence, asymmetric outcome.** A task is evidenced by an entry citing an in-range commit, or for a manual check by the user's quoted result or deferral; an unchecked task without evidence blocks, and a checked one is reported, never unchecked.
+- **A task's own commit is its citation** (#106). An entry that cites no commit counts when the in-range commit that added its first line under `## Implementation Record` also changes a file outside the work item; Finalize adds that citation on a new line, noted once in the Change Log. The first round graded B at 7/10 (two P2s: the first `-S` hit was taken without checking it added the entry, and Implementation was not told the line must stay unique and unchanged); the confirmation round graded A at 10/10.
 - **A Scope record only narrows.** It checks that the change relaxes or removes criteria and needs no new work, rewrites a relaxed CI criterion whose measurement now meets it to `ci-met`, and clears a stale `ci-unmet` route.
 - **An Amendment record returns the run to where it was.** After an approved Plan amendment that adds no task, it records the approval and restores the interrupted checkpoint, or sends the run to Delivery to measure a changed CI criterion once Delivery has run; every state it writes routes without a loop or a skipped checkpoint.
 - **Open findings:**

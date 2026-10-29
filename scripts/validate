@@ -503,6 +503,11 @@ grep -F -- 'Report the commands off that list as one problem' "$SKILLS_ROOT/fiji
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'and so is `jq '"'"'<filter>'"'"' <file>` on a phase result file' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator SKILL.md does not allow jq on a phase result file"
+grep -F -- 'or an entry that cites none but was added by the task'"'"'s own commit' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "fiji-finalize-work-item does not find a task's own commit for an uncited entry"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Start its Implementation Record entry with a line naming the task that appears nowhere else in the work item' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "fiji-implement-work-item does not leave the commit citation to finalize"
 # Tier per Skill in model-routing.md and the tiers model-binding computes must agree.
 TIER_CHECK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/fiji-tier-check.XXXXXX")
 printf '# AI models\n\n## Tiers\n\n| Tier | claude |\n|---|---|\n| light | L |\n| standard | S |\n| deep | D |\n' \
@@ -1581,7 +1586,7 @@ for skill in fiji-draft-work-item fiji-reconcile-source fiji-implement-work-item
     fiji_die "phase skill states the blocked-transition rule only as a prohibition: $skill"
   fi
 done
-grep -F 'A task'"'"'s evidence is an Implementation Record entry naming it and citing at least one commit in that range; for a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result, or the user'"'"'s decision to defer it, quoted in the task'"'"'s Implementation Record entry' \
+grep -F 'step 3 cites it. For a planned manual, live-app, or end-to-end check, it is the user'"'"'s reported passing result, or the user'"'"'s decision to defer it, quoted in the task'"'"'s Implementation Record entry' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill lists a user-reported or user-deferred check as a task discrepancy"
 grep -F 'from the Quality Gate section'"'"'s findings and residual risks' \
@@ -1796,7 +1801,7 @@ grep -F 'point the user to `/fiji-prepare-jira-issue follow-up from <Jira ID>`' 
 grep -F 'The problem is feedback only when diagnostic reports every check `pass`.' \
   "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective leaves the diagnostic pass condition undefined"
-grep -F 'A task'"'"'s missing Implementation Record entry, an entry'"'"'s missing in-range commit citation, or a criterion'"'"'s missing Validation Evidence line stays missing' \
+grep -F 'A task'"'"'s missing Implementation Record entry, an entry'"'"'s missing in-range commit citation that step 2 found no such commit for, or a criterion'"'"'s missing Validation Evidence line stays missing' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize writes the evidence it is meant to check"
 grep -F 'Replace the Quality Gate section'"'"'s previous contents with this review' \

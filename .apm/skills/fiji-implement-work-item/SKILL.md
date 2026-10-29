@@ -38,7 +38,7 @@ For each task in order:
 6. Run broader required validation for the task.
 7. Once both pass (or the broader one stays `not-run` because none of its inputs changed, per success item 5), check the task off in the work item's Tasks and Subtasks list before starting the next task.
 8. Update File List, Implementation Record, Validation Evidence, and Change Log.
-9. Commit the logical code/test unit with its work-item evidence.
+9. Commit the logical code/test unit with its work-item evidence. Start its Implementation Record entry with a line naming the task that appears nowhere else in the work item, such as `Task <n> — <what changed>`, and leave that line as written afterwards (add later notes below it). The entry cannot cite this commit's hash, and need not: `fiji-finalize-work-item` finds the commit that added that line and cites it.
 
 Validation Evidence holds one line per acceptance criterion; a new measurement replaces the previous line. A criterion tagged `(verify: ci)` that you cannot measure locally is recorded in Validation Evidence as `AC-<n>: pending-ci — <what will be measured> (<workflow/job>)`. That is deferred evidence and does not block completion; the same wording on an untagged criterion is missing evidence.
 
