@@ -6,6 +6,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- A review finding you leave for a follow-up is recorded as `deferred`, with the follow-up's key when you give it, replied to and resolved without a fix, including a Copilot finding that repeats a Quality Gate finding you kept as a follow-up; the Jira handoff and the wrap-up read the source issue's links, so they no longer call a filed follow-up unfiled or suggest filing it again ([#96](https://github.com/panz3r/fijih/issues/96)).
 - The `plan-approval` checkpoint lists each planned manual, live-app, or end-to-end check with what runs it and whether the tool it needs is present, and asks whether to defer it now, so Implementation no longer blocks on it only after every other task is done; a check you defer there is not run ([#105](https://github.com/panz3r/fijih/issues/105)).
 - Finalize no longer reports a checks-only task, or a planned live check whose partial evidence you accepted, as an Implementation Record discrepancy: Implementation records where a checks-only task ran as `(checked at <hash>)`, and Finalize quotes your decision on a live check into its entry when the Change Log records it ([#109](https://github.com/panz3r/fijih/issues/109)).
 - The orchestrator runs `model-binding` for a spawn after both the user's latest answer and the previous spawn, so the first spawn after you answer no longer reuses the previous turn's binding ([#112](https://github.com/panz3r/fijih/issues/112)).
