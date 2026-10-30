@@ -103,6 +103,8 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 
 - **Where a checks-only task ran** (#109). A task that changes no file outside the work item records `(checked at <hash>)`, the HEAD its checks ran on; a task whose file change is committed before its checks finish puts its entry in that commit. Graded with the Finalize change.
 - **Deferral at plan approval (#105):** a check the user deferred at `plan-approval` is not run and is recorded as deferred; the `Approved: plan-approval` entry carries the question it answers. Reviewed with the orchestrator change: C, then A (9.5/10).
+- **Checked environment causes (#91):** before a validation counts as unable to run for a stopped local service, Implementation starts it when the project documents how (and stops it before returning); an environment cause it names for a failed or skipped validation is checked with a probe, cited with secrets redacted, dropped when ruled out, or called unconfirmed with the check that would confirm it. Review: B (7.5/10: probe output could leak credentials; no rule for a service with no documented start; a ruled-out cause was not dropped), then A (9/10); applied its wording P3.
+
 ### fiji-quality-review: B
 
 - **Narrow mutation boundary.** The review's only write is one work-item commit; fixes go back to Implementation through a `quality-fail` re-entry.

@@ -1736,6 +1736,13 @@ grep -F 'followed by ` (answering: <question>)` for each planned-check question 
 grep -F 'A planned manual, live-app, or end-to-end check task the user decided to defer (below) is not run' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation runs a check the user deferred"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and the project'"'"'s `AGENTS.md` or instructions document how to start that service, start it that way and run the validation' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation returns not-run without starting a documented local service"
+grep -F 'Drop a cause its probe rules out; without a probe, call the cause unconfirmed and name the check that would confirm it' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation names an unchecked environment cause as fact"
 grep -F 'and the task names what runs it: the user, or the tool a phase agent needs for it' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill plans a check task without saying what runs it"
