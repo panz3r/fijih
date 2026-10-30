@@ -6,6 +6,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- A required validation that fails only with failures the base branch already has, in files the branch does not change, is recorded as a pre-existing failure with its base commit: Implementation leaves it unrepaired, it no longer makes `implementation-approval` required, and the Quality gate does not fail on it ([#93](https://github.com/panz3r/fijih/issues/93)).
 - Implementation starts a local service a validation needs when the project documents how, before reporting the validation as unable to run, and checks an environment cause it names for a failed or skipped validation with a probe, or calls it unconfirmed and names what would confirm it ([#91](https://github.com/panz3r/fijih/issues/91)).
 - Plan approval no longer reports the base as unknown when the base branch was fetched but never checked out: `verify-git-evidence` resolves a base branch name to its remote-tracking branch when every remote that has one points at the same commit ([#115](https://github.com/panz3r/fijih/issues/115)).
 - The orchestrator runs `model-binding` in its own shell call as the last command before each spawn, so a full re-review after a re-entry no longer reuses the first review's binding ([#134](https://github.com/panz3r/fijih/issues/134)).
