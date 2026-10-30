@@ -259,7 +259,8 @@ if [ "$(grep -cF -- 'A `fiji-deliver-change` Description refresh has run since t
 fi
 grep -F -- 'a decision that asks only to update the pull request description is neither an approval nor more work' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "a description-only request re-enters Implementation"
-grep -F -- '- [scope-change.md](scope-change.md): once Plan is approved, the user'"'"'s answer or decision changes an acceptance criterion, or an answer to a blocked result'"'"'s question changes tasks; or the work item holds a pending Plan amendment.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [scope-change.md](scope-change.md): once Plan is approved, the user'"'"'s answer or decision changes an acceptance criterion, or an answer to a blocked result'"'"'s question changes tasks; or the work item holds a pending Plan amendment or an open `Plan amendment pending:` entry (Resume Routing row 6a in [resume.md](resume.md)).' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle does not list the scope change reference with its trigger"
 [ -s "$CONTRACT_ROOT/references/ci-evidence.md" ] || fiji_die "orchestrator CI evidence reference is missing"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -1433,7 +1434,7 @@ grep -F 'since the previous `Reviewed head` (the whole branch diff when there is
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review has no baseline for rework before its first review"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'A pending Plan amendment, a `Scope change:` Change Log entry with no later `Approved: plan-approval` or `Approved: scope change` entry, counts as `plan`' \
+grep -F 'A pending Plan amendment, a `Scope change:` Change Log entry with no later `Approved: plan-approval` or `Approved: scope change` entry, or an open `Plan amendment pending:` entry: one with no later Change Log entry whose `; makes:` list quotes its summary exactly, and no later `Plan amendment withdrawn: <summary>` entry, counts as `plan`' \
   "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
   fiji_die "reconcile skill cannot resume a pending Plan amendment after source drift"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -1780,6 +1781,26 @@ grep -F 'before each such write, read the target'"'"'s current state' \
 grep -F 'The Change Log is append-only: add entries, never rewrite or remove one.' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize may rewrite Change Log entries"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the same commit adds one `Plan amendment pending: <summary>' \
+  "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconcile adopts a difference it cannot fully write, with no route to Plan"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '| 6a | C not `source-reconciliation`, and an open `Plan amendment pending:` entry (one with no later Change Log entry whose `; makes:` list quotes its summary exactly' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "an open Plan amendment pending entry has no resume route"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and the entry ends `; makes: "<summary>", "<summary>"`, quoting each pending entry'"'"'s summary exactly' \
+  "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "a Plan amendment leaves its pending entries open"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When the invocation passes `Plan amendment pending:` Change Log entries with an `Approved: source-reconciliation` decision' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "plan has no entry route for pending amendments from source reconciliation"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'After a Plan invocation that was passed `Plan amendment pending:` entries, none of them is still open' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "plan approval does not check that pending amendment entries were closed"
 grep -F 'bind only you and stay out of every brief' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "the orchestrator passes its own read-only limits into phase briefs"

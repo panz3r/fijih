@@ -22,7 +22,7 @@ Subphases keep their stage's `lifecycle.phase`: Delivery and the Copilot pass st
 
 Read each only when its case applies:
 
-- [scope-change.md](scope-change.md): once Plan is approved, the user's answer or decision changes an acceptance criterion, or an answer to a blocked result's question changes tasks; or the work item holds a pending Plan amendment.
+- [scope-change.md](scope-change.md): once Plan is approved, the user's answer or decision changes an acceptance criterion, or an answer to a blocked result's question changes tasks; or the work item holds a pending Plan amendment or an open `Plan amendment pending:` entry (Resume Routing row 6a in [resume.md](resume.md)).
 - [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion, or offer, accept, or verify a check left to CI.
 - [legacy-work-items.md](legacy-work-items.md): the work item has no `lifecycle.transition`.
 - [worktrees.md](worktrees.md): the project's `AGENTS.md` sets work-item worktrees, the user asks to run the work item in a separate worktree, or `git worktree list --porcelain` (run once at Activation) lists a linked worktree; read it before Preflight.
@@ -35,7 +35,7 @@ The orchestrator verifies immediately before each presentation of a checkpoint w
 
 ## Risk Escalation
 
-An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcome` is not `success` (other than a result blocked only by `hold`, per Push Rights in [phase-contract.md](phase-contract.md)), its `risks` array is non-empty, Source reconciliation reports a `conflicting` or `scope-removing` difference, or Review remediation leaves a `clarification-required` finding. The project's `AGENTS.md` may add triggers. Otherwise the interrupt resumes the suspended stage automatically.
+An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcome` is not `success` (other than a result blocked only by `hold`, per Push Rights in [phase-contract.md](phase-contract.md)), its `risks` array is non-empty, Source reconciliation reports a `conflicting` or `scope-removing` difference, or Review remediation leaves a `clarification-required` finding. The project's `AGENTS.md` may add triggers. Otherwise the interrupt resumes the suspended stage automatically, routed by Resume Routing in [resume.md](resume.md) (row 6a sends an open `Plan amendment pending:` entry to Plan first).
 
 `implementation-approval` is the one stage checkpoint that is `on-risk`. Right after validating an Implementation result in this session, verify it per the Verify Rule. It becomes `required`, and is presented as usual, when any of these holds:
 
