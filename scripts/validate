@@ -1763,6 +1763,18 @@ grep -F 'A refusal of a write that a task needs changes that task' \
 grep -F 'before each such write, read the target'"'"'s current state' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation repeats an outside write on resume"
+grep -F 'Re-run the failed jobs of its deciding run only when the pull request is not merged, that run is still the check'"'"'s deciding run' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
+  fiji_die "post-cleanup reverification offers no re-run for a flaky failed check"
+grep -F 'and in Post-cleanup reverification only, re-running the failed jobs of a run the user chose to re-run' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "deliver-change does not own re-running failed jobs"
+grep -F 'The re-run is the phase'"'"'s, never yours.' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the orchestrator may re-run failed jobs itself"
+grep -F 'or re-running a CI job other than the failed jobs Post-cleanup reverification re-runs on the user'"'"'s choice' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the orchestrator reports a chosen re-run as the user's own step"
 grep -F 'grants or refuses a write a task names' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "a mid-run grant for an outside write is never recorded"
