@@ -6,6 +6,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- Implementation starts a local service a validation needs when the project documents how, before reporting the validation as unable to run, and checks an environment cause it names for a failed or skipped validation with a probe, or calls it unconfirmed and names what would confirm it ([#91](https://github.com/panz3r/fijih/issues/91)).
 - Plan approval no longer reports the base as unknown when the base branch was fetched but never checked out: `verify-git-evidence` resolves a base branch name to its remote-tracking branch when every remote that has one points at the same commit ([#115](https://github.com/panz3r/fijih/issues/115)).
 - The orchestrator runs `model-binding` in its own shell call as the last command before each spawn, so a full re-review after a re-entry no longer reuses the first review's binding ([#134](https://github.com/panz3r/fijih/issues/134)).
 - A review finding you leave for a follow-up is recorded as `deferred`, with the follow-up's key when you give it, replied to and resolved without a fix, including a Copilot finding that repeats a Quality Gate finding you kept as a follow-up; the Jira handoff and the wrap-up read the source issue's links, so they no longer call a filed follow-up unfiled or suggest filing it again ([#96](https://github.com/panz3r/fijih/issues/96)).
