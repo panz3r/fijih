@@ -1411,7 +1411,7 @@ grep -F '`plan-approval` → Implementation (after a Plan amendment, the Amendme
 grep -F 'that adds or changes tasks but no criterion re-enters Implementation with reason' \
   "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
   fiji_die "lifecycle has no route for an answer that changes only tasks"
-grep -F 'or the user'"'"'s answer to this phase'"'"'s own blocked question that changes tasks or, as an approved scope change, acceptance criteria, and no re-entry reason) is not a re-entry' \
+grep -F 'or the user'"'"'s answer to this phase'"'"'s own blocked question that changes tasks, grants or refuses a write a task names, or, as an approved scope change, changes acceptance criteria, and no re-entry reason) is not a re-entry' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill counts its own answered question as a re-entry"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -1731,7 +1731,7 @@ grep -F 'or an `Approved: plan-approval — <decision>` or `Approved: implementa
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize skill ignores a check deferral given at plan approval"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'followed by ` (answering: <question>)` for each planned-check question the invocation says it answers' \
+grep -F 'followed by ` (answering: <question>)` for each planned-check or outside-write question the invocation says it answers' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation records a plan-approval deferral without the check it answers"
 grep -F 'A planned manual, live-app, or end-to-end check task the user decided to defer (below) is not run' \
@@ -1744,6 +1744,28 @@ grep -F 'and the project'"'"'s `AGENTS.md` or instructions document how to start
 grep -F 'Drop a cause its probe rules out; without a probe, call the cause unconfirmed and name the check that would confirm it' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation names an unchecked environment cause as fact"
+grep -F 'made exactly as named once a recorded user decision grants it' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation asks again for an outside write the plan approval granted"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Ask under `risks` for permission to make each write as named' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "plan leaves permission for outside writes to implementation"
+grep -F 'Also list each write to a system outside the repository that a task names' \
+  "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "plan-approval does not ask about outside writes"
+grep -F 'An approval that leaves one unanswered grants no write: before passing it on, ask only that question.' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a bare plan approval is taken as a grant for outside writes"
+grep -F 'A refusal of a write that a task needs changes that task' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a refused outside write is routed to implementation instead of a plan repair"
+grep -F 'before each such write, read the target'"'"'s current state' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation repeats an outside write on resume"
+grep -F 'grants or refuses a write a task names' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a mid-run grant for an outside write is never recorded"
 grep -F 'A required validation is a pre-existing failure when every failure it gives is in a file the branch does not change and also appears, with the same file and message' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation repairs or escalates a failure the base branch already has"
