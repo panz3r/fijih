@@ -15,7 +15,7 @@ The invocation never widens this skill. User words a step here acts on (a reques
 
 ## Procedure
 
-Commit only on `artifacts.branch`: the branch the existing work item names, or for a new item the one step 3 creates. Before any write, confirm the worktree is clean; otherwise return the blocked result naming the changed paths. When the branch you must check out is checked out in another worktree, return the blocked result naming that worktree.
+Commit only on `artifacts.branch`: the branch the existing work item names, or for a new item the one step 3 creates. Before any write, confirm the worktree is clean; otherwise return the blocked result naming the changed paths. When the branch you must check out is checked out in another worktree that the invocation does not pass as the work item's (Worktree below), return the blocked result naming that worktree.
 
 When the invocation carries a `plan-approval` request for changes, or a checkpoint-verification repair with the contradicted evidence, follow Targeted Repair below instead of the steps.
 
@@ -33,6 +33,10 @@ When the invocation carries a scope change (the user's words verbatim, the quest
 10. Set `lifecycle.checkpoint: plan-approval` and `lifecycle.transition: plan-complete`, and commit the draft work item.
 
 Change only the work-item file and its commit, the work-item branch, and the Jira issue's assignee; source code belongs to `fiji-implement-work-item`. Keep commits local unless the invocation grants `may_push: true`.
+
+## Worktree
+
+When the invocation passes a worktree path, it is the work item's: in step 3, add the worktree instead of checking the branch out here (`git worktree add -b <artifacts.branch> <path> <base>`, or `git worktree add <path> <artifacts.branch>` when the branch exists); a path that exists but is not a worktree of this repository, or holds another branch, returns the blocked result before any write. When the worktree holds no work item yet, run the setup command the invocation passes in it; a non-zero exit returns the blocked result quoting its output. The clean-worktree check, steps 4–10, and a Targeted Repair run in that worktree; the current checkout's state does not matter. When the invocation passes a worktree path, it is your `{project-root}`: run every shell command there (`git -C <path>` or `cd <path> &&` in each call) and read and write every project path under it; when it also passes a skills root, read each `{project-root}/.agents/skills/` path in this skill under that root.
 
 ## Targeted Repair
 

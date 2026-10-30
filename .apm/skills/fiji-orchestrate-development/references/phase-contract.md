@@ -5,7 +5,7 @@
 Every phase invocation must include:
 
 - The phase's owning skill, given to the spawned subagent as its complete instructions.
-- Work-item path and source identity.
+- Work-item path and source identity; when the work item runs in a linked worktree ([worktrees.md](worktrees.md)), that worktree's path as the phase's `{project-root}`, the skills root when it is not `{project-root}/.agents/skills`, and for Plan the setup command, if any.
 - Current lifecycle state and accepted `from` states.
 - When the invocation follows an approved checkpoint, or a decision Resume Routing row 7 passes on at `source-reconciliation` or `review-remediation`, the checkpoint name and the user's decision verbatim; for `plan-approval`, also each planned-check question and each outside-write question the decision answers, verbatim; for `source-reconciliation`, also the `evidence.source_revision` its escalating result reported.
 - For a targeted repair, the rejected checkpoint and the user's request verbatim (after a failed checkpoint verification, the contradicted evidence instead of a request), and, for a conditional approval (Checkpoint Approval in [resume.md](resume.md)), that it is one.

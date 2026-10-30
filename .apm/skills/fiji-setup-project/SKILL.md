@@ -44,6 +44,7 @@ FIJIₕ reads conventions only from the project's `AGENTS.md` and any file it li
 | Pull request title rule | `fiji-deliver-change` | Titles of recent merged pull requests; without GitHub access, squash-merge subjects ending in `(#N)` on the default branch | `[<KEY>] <Jira issue summary>` |
 | Copilot re-review wait | `fiji-address-pr-review` (Copilot pass) | Stated only | 15 minutes |
 | Jira status for work started | Implementation | Stated only | The available status that best matches work starting |
+| Work-item worktrees: a path pattern such as `../<repo>-<KEY>`, and an optional setup command for a new worktree | Orchestrator | Stated only | Off: work items run in the current checkout |
 | `gh` CLI allowed | Plan, the delivery and review stages | Stated only: allowing a tool is the team's decision | GitHub MCP tools only |
 | Model routing (`AI-MODELS.md`) | Orchestrator | The models this session's runtime lets a subagent run on, per `{project-root}/.agents/skills/fiji-setup-project/references/model-routing.md` | Off: every phase runs on the session's model |
 

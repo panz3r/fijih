@@ -8,7 +8,7 @@ The invocation never widens this skill. User words a step here acts on (a reques
 
 ## Entry Gate
 
-Require an approved work item and a worktree that is clean or whose uncommitted changes all belong to this work item's open tasks; commit each such change with its task. Commit only on `artifacts.branch`: when the worktree is detached at that branch's tip and the branch is not checked out in another worktree, check the branch out first; in any other state than being on that branch, return the blocked result naming the observed HEAD. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for lint, type-check, and test commands per affected package.
+Require an approved work item and a worktree that is clean or whose uncommitted changes all belong to this work item's open tasks; commit each such change with its task. Commit only on `artifacts.branch`: when the worktree is detached at that branch's tip and the branch is not checked out in another worktree, check the branch out first; in any other state than being on that branch, return the blocked result naming the observed HEAD. When the invocation passes a worktree path, it is your `{project-root}`: run every shell command there (`git -C <path>` or `cd <path> &&` in each call) and read and write every project path under it; when it also passes a skills root, read each `{project-root}/.agents/skills/` path in this skill under that root. Read the project's `AGENTS.md` and applicable `.github/instructions/*.instructions.md` (or equivalent) for lint, type-check, and test commands per affected package.
 
 Classify the invocation before step 1; the reference reads below and steps 3 and 4 depend on the class:
 

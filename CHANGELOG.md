@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Work items can run in their own linked worktree, opt-in through an `AGENTS.md` convention (a path pattern and an optional setup command), the user's request, or a branch already checked out in one: Plan creates the worktree and runs the setup command, every phase runs there with the main checkout's FIJIₕ build, resume finds the work item in any worktree, and the completion report names the worktree and how to remove it ([#61](https://github.com/panz3r/fijih/issues/61)).
+
 ### Fixed
 
 - Implementation sweeps the repository after its last task for documentation, agent instructions, code comments, and test descriptions the change makes untrue and corrects them in one commit, recording the terms searched; the Quality gate reports any it still finds as one finding listing every location, so one re-entry fixes them all ([#92](https://github.com/panz3r/fijih/issues/92)).

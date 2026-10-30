@@ -1,6 +1,6 @@
 # Resume Protocol
 
-1. Search `_plans/fiji-work-items/` for the explicit path, source key, or work-item ID.
+1. Search `_plans/fiji-work-items/` for the explicit path, source key, or work-item ID, and in each linked worktree `git worktree list --porcelain` lists (Resume in [worktrees.md](worktrees.md)).
 2. When exactly one active item matches, read it completely.
 3. When multiple items match or no identifier was supplied, ask the user to select one. Several items matching one source key is expected when a Jira issue has sibling work items (`<KEY>` and `<KEY>-<suffix>`, same `source.key`).
 4. When the item is absent, first test for verified cleanup evidence: a cleanup commit that deletes the exact work-item path, final context-handoff evidence when applicable, and a branch tip containing that cleanup commit. If verified, route to post-cleanup reverification and leave the work item deleted.

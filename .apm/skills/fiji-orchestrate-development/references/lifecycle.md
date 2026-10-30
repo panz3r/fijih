@@ -25,6 +25,7 @@ Read each only when its case applies:
 - [scope-change.md](scope-change.md): once Plan is approved, the user's answer or decision changes an acceptance criterion, or an answer to a blocked result's question changes tasks; or the work item holds a pending Plan amendment.
 - [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion, or offer, accept, or verify a check left to CI.
 - [legacy-work-items.md](legacy-work-items.md): the work item has no `lifecycle.transition`.
+- [worktrees.md](worktrees.md): the project's `AGENTS.md` sets work-item worktrees, the user asks to run the work item in a separate worktree, or `git worktree list --porcelain` (run once at Activation) lists a linked worktree; read it before Preflight.
 - [base-merge-review.md](base-merge-review.md): a blocked Post-cleanup reverification asks to merge a moved base that will conflict, or the branch tip is an unpushed merge on top of the cleanup commit.
 - [model-routing.md](model-routing.md): Preflight's `find-ai-models` printed a path; read it then, before recording model routing, and apply it to every phase invocation.
 

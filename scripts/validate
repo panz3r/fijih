@@ -649,7 +649,7 @@ grep -F 'the first row whose observed state matches decides the action' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume protocol lacks first-match routing precedence"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F '`git branch --list`, and `git branch --show-current`, none with `--output` or any other option that writes a file' \
+grep -F '`git branch --list`, `git branch --show-current`, and `git worktree list --porcelain`, each optionally with `-C <work-item worktree path>`, none with `--output` or any other option that writes a file' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator lacks its read-only terminal allowlist"
 grep -F 'Offer the optional wrap-up only when the run has ended' \
@@ -1763,6 +1763,34 @@ grep -F 'A refusal of a write that a task needs changes that task' \
 grep -F 'before each such write, read the target'"'"'s current state' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation repeats an outside write on resume"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'The skills root is the `.agents/skills/` your own Preflight scripts ran from' \
+  "$CONTRACT_ROOT/references/worktrees.md" >/dev/null || \
+  fiji_die "a linked worktree has no rule for where FIJIh skills resolve"
+grep -F 'removing it is the user'"'"'s step, since another tool may track or lock it' \
+  "$CONTRACT_ROOT/references/worktrees.md" >/dev/null || \
+  fiji_die "a work-item worktree may be removed silently"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [worktrees.md](worktrees.md): the project'"'"'s `AGENTS.md` sets work-item worktrees, the user asks to run the work item in a separate worktree, or `git worktree list --porcelain` (run once at Activation) lists a linked worktree' \
+  "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle does not list the worktrees reference with its trigger"
+grep -F 'in step 3, add the worktree instead of checking the branch out here' \
+  "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "plan does not create the work-item worktree"
+for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change fiji-address-pr-review fiji-reconcile-source; do
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F 'When the invocation passes a worktree path, it is your `{project-root}`: run every shell command there' \
+    "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill does not run in the work-item worktree it is passed"
+done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and `git worktree list --porcelain`, each optionally with `-C <work-item worktree path>`' \
+  "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the orchestrator cannot list worktrees"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Before each phase'"'"'s `model-binding` run, Read that file again' \
+  "$CONTRACT_ROOT/references/worktrees.md" >/dev/null || \
+  fiji_die "a worktree run may switch FIJIh builds mid-run unnoticed"
 grep -F 'After the last task, sweep for statements the branch makes untrue.' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation leaves statements the change makes untrue"
