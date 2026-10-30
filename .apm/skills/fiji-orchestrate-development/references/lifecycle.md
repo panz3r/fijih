@@ -23,7 +23,7 @@ Subphases keep their stage's `lifecycle.phase`: Delivery and the Copilot pass st
 Read each only when its case applies:
 
 - [scope-change.md](scope-change.md): once Plan is approved, the user's answer or decision changes an acceptance criterion, or an answer to a blocked result's question changes tasks; or the work item holds a pending Plan amendment.
-- [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion.
+- [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion, or offer, accept, or verify a check left to CI.
 - [legacy-work-items.md](legacy-work-items.md): the work item has no `lifecycle.transition`.
 - [base-merge-review.md](base-merge-review.md): a blocked Post-cleanup reverification asks to merge a moved base that will conflict, or the branch tip is an unpushed merge on top of the cleanup commit.
 - [model-routing.md](model-routing.md): Preflight's `find-ai-models` printed a path; read it then, before recording model routing, and apply it to every phase invocation.
@@ -40,7 +40,7 @@ An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcom
 
 - the result's `outcome` is not `success`;
 - its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;
-- any of its `validations` is `failed`, unless its `details` name the base commit, each of its failures, and the evidence that the base commit gives each one too (a pre-existing failure, per `fiji-implement-work-item`), or `not-run` unless its `details` quote the user's decision to defer it, name the Testing Strategy entry or project instruction that leaves it to CI, or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;
+- any of its `validations` is `failed`, unless its `details` name the base commit, each of its failures, and the evidence that the base commit gives each one too (a pre-existing failure, per `fiji-implement-work-item`), or `not-run` unless its `details`: quote the user's decision to defer it; or name the Testing Strategy entry or project instruction that leaves it to CI and the workflow job that runs it on the pull request (A Check Left to CI in [ci-evidence.md](ci-evidence.md)); or name its inputs (paths or globs) and the commit since which none of them changed (one where it passed, or the base branch);
 - the result's commits add a `Scope change:` Change Log entry;
 - the project's `AGENTS.md` keeps `implementation-approval` required, or adds a trigger that holds.
 

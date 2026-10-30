@@ -193,7 +193,7 @@ grep -F -- '- the result'"'"'s commits add a `Scope change:` Change Log entry;' 
 grep -F -- '- its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "implementation-approval may be skipped while Implementation has a question for the user"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '- any of its `validations` is `failed`, unless its `details` name the base commit, each of its failures, and the evidence that the base commit gives each one too (a pre-existing failure, per `fiji-implement-work-item`), or `not-run` unless its `details` quote the user'"'"'s decision to defer it, name the Testing Strategy entry or project instruction that leaves it to CI, or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F -- '- any of its `validations` is `failed`, unless its `details` name the base commit, each of its failures, and the evidence that the base commit gives each one too (a pre-existing failure, per `fiji-implement-work-item`), or `not-run` unless its `details`: quote the user'"'"'s decision to defer it; or name the Testing Strategy entry or project instruction that leaves it to CI and the workflow job that runs it on the pull request (A Check Left to CI in [ci-evidence.md](ci-evidence.md)); or name its inputs (paths or globs) and the commit since which none of them changed (one where it passed, or the base branch);' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "a deferred or CI-only validation stops implementation-approval again"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI also stays `not-run`, with that entry or instruction named in its `details`' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
@@ -205,7 +205,7 @@ grep -F -- 'A validation the user already decided to defer stays `not-run`, with
 grep -F -- 'and every planned check that ran only in part (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why (one that could not run at all blocks, as above)' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement may hide a planned check that did not run among residual risks"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI is deferred the same way, not missing.' \
+grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI is deferred the same way, not missing, when its record names the workflow job that runs it on the pull request' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review fails a validation the project leaves to CI"
 grep -F 'both in your first commit; work those tasks, then any earlier task still unchecked.' \
@@ -219,7 +219,8 @@ grep -F -- 'A difference a recorded decision already settled is not a difference
 grep -F -- 'then one `Rejected: <summary> — Jira <field>: "<text>"` entry per pending difference the decision rejects or leaves unapproved' \
   "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
   fiji_die "reconciliation forgets which differences the user rejected"
-grep -F -- 'a required validation cannot run, other than one the user already decided to defer, one the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI, or one none of whose inputs changed' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'a required validation cannot run, other than one the user already decided to defer, one the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI and a CI job runs on the pull request (success item 5; when none does, list it under `evidence.user_questions` instead of blocking), or one none of whose inputs changed' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement blocks on a validation the user deferred or the plan leaves to CI"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'except a check the user already decided to defer, one left to CI, or one whose inputs are unchanged, which item 5 records only as a `not-run` validation' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
@@ -262,7 +263,7 @@ grep -F -- '- [scope-change.md](scope-change.md): once Plan is approved, the use
   fiji_die "lifecycle does not list the scope change reference with its trigger"
 [ -s "$CONTRACT_ROOT/references/ci-evidence.md" ] || fiji_die "orchestrator CI evidence reference is missing"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '- [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F -- '- [ci-evidence.md](ci-evidence.md): you route on, verify, or pass on a CI run or a `(verify: ci)` criterion, or offer, accept, or verify a check left to CI.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle does not list the CI evidence reference with its trigger"
 [ -s "$CONTRACT_ROOT/references/legacy-work-items.md" ] || fiji_die "orchestrator legacy work item reference is missing"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -360,7 +361,7 @@ grep -F -- '1. Any `ci-unmet` criterion that is not a measurement problem takes 
 grep -F -- 'is not a code failure: the measuring phase returns blocked with a question on the criterion instead' "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "a measurement problem uses a ci-fail fix round"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F -- 'or name its inputs (paths or globs) and the commit since which none of them changed (one where it passed, or the base branch);' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "a validation with no changed inputs stops implementation-approval"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A `not-run` validation whose `details` name its unchanged inputs: `git log --format=%h <commit>..<tip> -- <inputs>` prints no commit' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
@@ -403,7 +404,7 @@ grep -F -- 'For each `(verify: ci)` criterion the amendment changed whose latest
 grep -F -- 'when `lifecycle.transition` is `ci-unmet` and this commit leaves no `ci-unmet` line without a `— measurement:` note, set `lifecycle.transition: qa-reviewed`' "$SKILLS_ROOT/fiji-finalize-work-item/references/scope-record.md" >/dev/null || \
   fiji_die "a Scope record that clears the last unmet criterion still routes a ci-fail re-entry"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '(a validation left to CI, recorded `not-run` because none of its inputs changed, or recorded `failed` as pre-existing, as `pass` describes,' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+grep -F -- '(a validation left to CI by the Testing Strategy, the project'"'"'s instructions, or the user'"'"'s decision; one recorded `not-run` because none of its inputs changed; or one recorded `failed` as pre-existing, as `pass` describes;' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review fails the gate on a validation skipped for unchanged inputs"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'At `jira-handoff` it approves only a Jira handoff draft unchanged from the one the user saw' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
@@ -1754,6 +1755,24 @@ grep -F 'A validation recorded `failed` as pre-existing on the base commit has n
 grep -F 'A `failed` validation whose `details` say `pre-existing on <commit>`: `git merge-base <base> <tip>`' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "implementation approval skips on an unverified pre-existing failure"
+grep -F 'A check is covered by CI only when a GitHub Actions job that runs it is triggered for this pull request'"'"'s commits.' \
+  "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
+  fiji_die "a check left to CI is accepted without a job that runs it on the pull request"
+grep -F 'When none exists, say in the option that no CI job runs the check on the pull request' \
+  "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
+  fiji_die "the orchestrator offers CI as the judge of a check no CI job runs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When no such job runs it, as when its only job runs on `workflow_dispatch` or `schedule`, it is not left to CI' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation leaves a check to CI that no pull-request job runs"
+grep -F 'A validation a user'"'"'s decision leaves to CI' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review has no rule for a check the user left to CI"
+for skill in fiji-deliver-change fiji-address-pr-review; do
+  grep -F 'Say a test runs, or will run, in CI on this pull request only after reading, at the head, the workflow that runs it' \
+    "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill may claim a test runs in CI without reading its workflow"
+done
 grep -F 'and the task names what runs it: the user, or the tool a phase agent needs for it' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill plans a check task without saying what runs it"
