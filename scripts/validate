@@ -1791,6 +1791,12 @@ grep -F 'and `git worktree list --porcelain`, each optionally with `-C <work-ite
 grep -F 'Before each phase'"'"'s `model-binding` run, Read that file again' \
   "$CONTRACT_ROOT/references/worktrees.md" >/dev/null || \
   fiji_die "a worktree run may switch FIJIh builds mid-run unnoticed"
+grep -F 'After the last task, sweep for statements the branch makes untrue.' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation leaves statements the change makes untrue"
+grep -F 'as one finding listing each location'"'"'s file and line, with the highest severity any of them warrants, so a single re-entry fixes them all' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review reports stale statements one re-entry at a time"
 grep -F 'Re-run the failed jobs of its deciding run only when the pull request is not merged, that run is still the check'"'"'s deciding run' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification offers no re-run for a flaky failed check"
