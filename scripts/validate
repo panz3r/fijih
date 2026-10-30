@@ -1308,6 +1308,36 @@ grep -F 'apply none of it and make no commit' \
 grep -F 'read `{project-root}/.agents/skills/fiji-address-pr-review/references/after-a-decision.md` before step 1 and before any commit' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill reads its decision rules after its first commit"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'for a repeat of an earlier review finding, in that finding'"'"'s `deferred` disposition and reply in the Review Record' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill fixes a finding the user deferred to a follow-up"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A finding the user has not deferred whose fix would change an acceptance criterion or needs work outside the work item'"'"'s scope is `clarification-required`' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "address skill asks again about a finding the user deferred"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A decision to leave a finding for a follow-up is neither a scope change nor more work: classify the finding `deferred`' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/after-a-decision.md" >/dev/null || \
+  fiji_die "address skill routes a deferral to a follow-up as a scope change"
+grep -F 'never say a follow-up has no ticket when either names one' \
+  "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
+  fiji_die "Jira handoff calls a filed follow-up unfiled"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When the work item'"'"'s `lifecycle.checkpoint` is `jira-handoff`, its handoff draft is already written and will not see the new link' \
+  "$SKILLS_ROOT/fiji-prepare-jira-issue/references/follow-up-from-run.md" >/dev/null || \
+  fiji_die "a follow-up filed at the Jira handoff checkpoint misses the posted comment"
+grep -F 'unless a follow-up for it is already filed' \
+  "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "wrap-up suggests filing a follow-up that already exists"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'At `jira-handoff`, a decision that approves and asks only for edits to the drafted comment'"'"'s text, such as adding a filed follow-up'"'"'s key, is an approval, not more work' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "an approval that edits the Jira handoff draft re-enters Implementation"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'a decision that leaves a finding for a follow-up is not, even when it also asks for the follow-up to be filed: row 7 passes it to `fiji-address-pr-review`' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "orchestrator routes a deferral to a follow-up as more work"
 grep -F 'after an answer to a blocked result'"'"'s question, the question, the branch tip, and the answer verbatim' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "orchestrator drops the provenance of a re-entry after a blocked answer"
