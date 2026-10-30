@@ -1766,6 +1766,15 @@ grep -F 'before each such write, read the target'"'"'s current state' \
 grep -F 'The Change Log is append-only: add entries, never rewrite or remove one.' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize may rewrite Change Log entries"
+grep -F 'bind only you and stay out of every brief' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the orchestrator passes its own read-only limits into phase briefs"
+grep -F 'Read the pull request head'"'"'s checks once, without waiting, with a read-only call on the GitHub surface Preflight recorded' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "ready-for-review shows no required-check status"
+grep -F 'rejected because of the phase'"'"'s own output' \
+  "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "the wrap-up ignores results the orchestrator rejected"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'When the Change Log already holds that entry and `lifecycle.checkpoint` is no longer `implementation-approval`' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
