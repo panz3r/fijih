@@ -10,7 +10,7 @@ Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instruct
 
 - Git: commits and pushes on `artifacts.branch` (Push Rights and CI Evidence), and in Stacked Pull Requests only, the fast-forward of the local new-base branch (including `git merge --ff-only` in the worktree that has it checked out), and in Base Sync only, a merge of the base branch into `artifacts.branch`, with the conflict resolutions and other changes its Resolve Conflicts section allows in that merge commit.
 - The project's change-intent file.
-- GitHub: the pull request (create, metadata, description refresh, draft-to-ready, Copilot and human review requests; base retarget only in Stacked Pull Requests).
+- GitHub: the pull request (create, metadata, description refresh, draft-to-ready, Copilot and human review requests; base retarget only in Stacked Pull Requests), and in Post-cleanup reverification only, re-running the failed jobs of a run the user chose to re-run.
 - Jira: the one marked handoff comment, and after a reviewed Base Sync merge the approved correction comment (Jira Mutation Allowlist).
 - Work item: Validation Evidence `(verify: ci)` lines, the Review Record `Jira handoff draft` entry, Change Log entries, `lifecycle.phase`, `lifecycle.checkpoint`, `lifecycle.transition`, `artifacts.pull_request`, `artifacts.jira_context_comment_id`, `artifacts.base_branch`, and the file's deletion in Cleanup.
 
