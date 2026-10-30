@@ -116,6 +116,39 @@ run_verify --target "$REPO" --branch stacked --expect-head "$MAIN" --expect-base
 expect_exit 2 "unknown base with a head mismatch"
 expect_field expect_base unknown "unknown base with a head mismatch"
 
+# A base branch fetched but never checked out resolves to its remote-tracking branch.
+git -C "$REPO" remote add origin "$TEMPORARY_ROOT/origin.git"
+git -C "$REPO" update-ref refs/remotes/origin/feat "$BASE"
+run_verify --target "$REPO" --branch stacked --expect-base feat
+expect_exit 0 "remote-tracking base"
+expect_field expect_base contained "remote-tracking base"
+git -C "$REPO" update-ref refs/remotes/origin/feat "$STACKED"
+run_verify --target "$REPO" --branch scratch --expect-base feat
+expect_exit 2 "remote-tracking base missing"
+expect_field expect_base missing "remote-tracking base missing"
+# Remotes that disagree on the branch leave the base unknown rather than picking one.
+git -C "$REPO" remote add upstream "$TEMPORARY_ROOT/upstream.git"
+git -C "$REPO" update-ref refs/remotes/upstream/feat "$BASE"
+run_verify --target "$REPO" --branch stacked --expect-base feat
+expect_exit 1 "remote-tracking base ambiguous"
+expect_field expect_base unknown "remote-tracking base ambiguous"
+git -C "$REPO" update-ref refs/remotes/upstream/feat "$STACKED"
+run_verify --target "$REPO" --branch stacked --expect-base feat
+expect_exit 0 "remote-tracking base agreed"
+expect_field expect_base contained "remote-tracking base agreed"
+# A local branch wins over a remote-tracking branch that disagrees.
+git -C "$REPO" branch feat "$BASE"
+git -C "$REPO" update-ref refs/remotes/origin/feat "$MAIN"
+git -C "$REPO" update-ref refs/remotes/upstream/feat "$MAIN"
+run_verify --target "$REPO" --branch stacked --expect-base feat
+expect_exit 0 "local base wins"
+expect_field expect_base contained "local base wins"
+git -C "$REPO" branch -q -D feat
+# A commit that is not local stays unknown with remotes configured (fix-commit checks).
+run_verify --target "$REPO" --branch stacked --expect-base 0000000000000000000000000000000000000000
+expect_exit 1 "unknown base with remotes"
+expect_field expect_base unknown "unknown base with remotes"
+
 run_verify --target "$REPO" --branch missing-branch
 expect_exit 1 "unknown branch"
 run_verify --target "$REPO" --branch

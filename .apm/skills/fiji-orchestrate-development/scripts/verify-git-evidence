@@ -105,9 +105,28 @@ if [ -n "$EXPECT_HEAD" ]; then
     unmet=1
   fi
 fi
+# A branch name that has no local branch resolves to its remote-tracking branch, when every remote that has one agrees.
+fiji_resolve_base() {
+  local remote ref commit found=''
+  if git -C "$TARGET" rev-parse --verify --quiet "$1^{commit}" 2>/dev/null; then
+    return 0
+  fi
+  git -C "$TARGET" check-ref-format --branch "$1" >/dev/null 2>&1 || return 1
+  while IFS= read -r remote; do
+    ref="refs/remotes/$remote/$1"
+    commit=$(git -C "$TARGET" rev-parse --verify --quiet "$ref^{commit}") || continue
+    if [ -n "$found" ] && [ "$found" != "$commit" ]; then
+      return 1
+    fi
+    found=$commit
+  done < <(git -C "$TARGET" remote)
+  [ -n "$found" ] || return 1
+  printf '%s\n' "$found"
+}
+
 if [ -n "$EXPECT_BASE" ]; then
-  # A base that is not in this repository (never fetched, or misspelt) cannot be checked: unavailable, not false.
-  if ! base=$(git -C "$TARGET" rev-parse --verify --quiet "$EXPECT_BASE^{commit}" 2>/dev/null); then
+  # A base that is not in this repository (never fetched, misspelt, or ambiguous across remotes) cannot be checked: unavailable, not false.
+  if ! base=$(fiji_resolve_base "$EXPECT_BASE"); then
     printf 'expect_base\tunknown\n'
     unknown=1
   elif [ "$head" != UNBORN ] && git -C "$TARGET" merge-base --is-ancestor "$base" "$head" 2>/dev/null; then
@@ -120,4 +139,4 @@ fi
 
 # Exit 2 separates false evidence from usage or environment errors (exit 1), and wins when both occur.
 [ "$unmet" -eq 0 ] || exit 2
-[ "$unknown" -eq 0 ] || fiji_die "expected base is not a commit in this repository: $EXPECT_BASE"
+[ "$unknown" -eq 0 ] || fiji_die "expected base does not resolve to one commit in this repository: $EXPECT_BASE"
