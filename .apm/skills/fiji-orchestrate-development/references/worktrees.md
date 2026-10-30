@@ -14,7 +14,7 @@ The worktree path is the work item's project root for every phase: the work item
 
 ## Skills in a Linked Worktree
 
-APM output is git-ignored, so a new linked worktree usually has no `.agents/skills/`. The skills root is the `.agents/skills/` your own Preflight scripts ran from, whether or not the linked worktree has one, so you and every phase run one build; when your checkout has none, use the main worktree's (the first `worktree` line of `git worktree list --porcelain`), as `find-ai-models` does for `AI-MODELS.md`. Add the skills root and its FIJIₕ version (`fiji-orchestrate-development/assets/VERSION`) to the Preflight line. Before each phase spawn, read that VERSION again; when it differs, the install changed mid-run: block, naming both versions, and continue on the installed build once the user confirms.
+APM output is git-ignored, so a new linked worktree usually has no `.agents/skills/`. The skills root is the `.agents/skills/` your own Preflight scripts ran from, whether or not the linked worktree has one, so you and every phase run one build; when your checkout has none, use the main worktree's (the first `worktree` line of `git worktree list --porcelain`), as `find-ai-models` does for `AI-MODELS.md`. At Preflight, Read `<skills root>/fiji-orchestrate-development/assets/VERSION` and put both on the Preflight line as `Skills root: <path> (FIJIₕ <version>)`. Before each phase's `model-binding` run, Read that file again; when it differs, the install changed mid-run: block before the spawn, naming both versions, and continue on the installed build once the user confirms.
 
 ## Creating and Using It
 

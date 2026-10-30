@@ -1787,7 +1787,8 @@ done
 grep -F 'and `git worktree list --porcelain`, each optionally with `-C <work-item worktree path>`' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the orchestrator cannot list worktrees"
-grep -F 'Before each phase spawn, read that VERSION again' \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Before each phase'"'"'s `model-binding` run, Read that file again' \
   "$CONTRACT_ROOT/references/worktrees.md" >/dev/null || \
   fiji_die "a worktree run may switch FIJIh builds mid-run unnoticed"
 grep -F 'Re-run the failed jobs of its deciding run only when the pull request is not merged, that run is still the check'"'"'s deciding run' \
