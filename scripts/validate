@@ -1205,9 +1205,23 @@ grep -F 'A finding the invocation'"'"'s user answer or decision names is active 
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "Review remediation drops the user's answer to a finding it already replied to"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'revert that fix commit before pushing, keep the finding `valid` without a durable fix' \
+grep -F '`git revert` it before pushing and record the revert in the Implementation Record, keep each finding it fixes `valid` without a durable fix' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "Review remediation pushes a fix whose validation fails"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Commit each finding'"'"'s fix in its own commit, sharing one only between findings a single change fixes' \
+  "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "a reverted fix commit can undo another finding's fix"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'While a `clarification-required` finding is still open, return SKILL.md'"'"'s blocked result instead' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
+  fiji_die "a ci-fail re-entry runs before an open clarification question"
+grep -F 'ran on the pushed head but failed before producing its value' \
+  "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "delivery has no outcome for a measuring job that failed before measuring"
+grep -F 'ran on your final head but failed before producing its value' \
+  "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
+  fiji_die "the Copilot pass has no outcome for a measuring job that failed before measuring"
 grep -F 'reply on the review, in a pull request conversation comment that names it, so that reply is its latest comment' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "Review remediation leaves a changes-requested review with no reply"
