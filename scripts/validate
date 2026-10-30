@@ -1763,6 +1763,12 @@ grep -F 'A refusal of a write that a task needs changes that task' \
 grep -F 'before each such write, read the target'"'"'s current state' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation repeats an outside write on resume"
+grep -F 'After the last task, sweep for statements the branch makes untrue.' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation leaves statements the change makes untrue"
+grep -F 'as one finding listing each location'"'"'s file and line, with the highest severity any of them warrants, so a single re-entry fixes them all' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review reports stale statements one re-entry at a time"
 grep -F 'Re-run the failed jobs of its deciding run only when the pull request is not merged, that run is still the check'"'"'s deciding run' \
   "$SKILLS_ROOT/fiji-deliver-change/references/post-cleanup-reverification.md" >/dev/null || \
   fiji_die "post-cleanup reverification offers no re-run for a flaky failed check"
