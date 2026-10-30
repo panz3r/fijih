@@ -486,6 +486,11 @@ grep -F -- 'You never fetch, not even with `--dry-run`, or preview a merge (`git
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'for a fix commit that a result from this session claims, that is false evidence; otherwise, decide containment as [SKILL.md](../SKILL.md) says for a base tip that is not local, and when that gives no answer the check is unavailable and the transition blocks' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract does not say how to act on an expect_base of unknown"
+grep -F -- 'a branch name there resolves to the local branch, else to its remote-tracking branch when every remote that has one points at the same commit' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "phase contract does not say how a base branch name resolves"
+# shellcheck disable=SC2016 # the literal $remote and $1 are part of the searched text
+grep -F -- 'ref="refs/remotes/$remote/$1"' "$CONTRACT_ROOT/scripts/verify-git-evidence" >/dev/null || \
+  fiji_die "verify-git-evidence does not resolve a base that exists only as a remote-tracking branch"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'at `jira-handoff`, put the drafted comment or the no-handoff-needed rationale verbatim, as it will be posted or recorded, before those decisions' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "jira-handoff may show a summary instead of the comment to be posted"
