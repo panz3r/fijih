@@ -1173,9 +1173,12 @@ grep -F 'and every approval it states matches the pull request'"'"'s counted app
   "$SKILLS_ROOT/fiji-orchestrate-development/references/phase-contract.md" >/dev/null || \
   fiji_die "Jira handoff verification does not check the approvals the draft states"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'after both the user'"'"'s latest answer or message and the previous spawn, so the first spawn after the user answers, a targeted repair of any phase, and a follow-on subphase of the skill just spawned each get their own run; never reuse an earlier run'"'"'s output, even for the same skill and tier' \
+grep -F -- 'after both the user'"'"'s latest answer or message and the previous spawn, so the first spawn after the user answers, a targeted repair of any phase, and a follow-on subphase of the skill just spawned each get their own run; never reuse an earlier run'"'"'s output, even for the same skill, flags, and tier, such as a full re-review after a `quality-fail` re-entry' \
   "$SKILLS_ROOT/fiji-orchestrate-development/SKILL.md" >/dev/null || \
   fiji_die "orchestrator reuses one spawn's model binding for another"
+grep -F 'Make that run, in its own shell call, the last command before its spawn, after any validation or verification of the previous result and any command that decides its flags, so no other command runs between a spawn and its own run' \
+  "$SKILLS_ROOT/fiji-orchestrate-development/SKILL.md" >/dev/null || \
+  fiji_die "orchestrator spawns without running model-binding right before it"
 grep -F 'when the draft held a comment, the rationale is the user'"'"'s decision verbatim' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "a no-handoff decision over a drafted comment records no rationale"
