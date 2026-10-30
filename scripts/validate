@@ -332,7 +332,7 @@ grep -F -- 'Ask everything in this first result: for each adjacent item that ste
 grep -F -- 'Ask, under `risks`, only about what the request or contradicted evidence leaves undecided' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "a Plan repair can ask new questions the request did not raise"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Keep under `risks`, unchanged, each risk the checkpoint already presented that the repair does not resolve' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+grep -F -- 'Keep under `risks`, unchanged, each risk the invocation passes (Inputs) that the repair does not resolve' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "a Plan repair turns non-blocking items into new questions"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| Narrowing | Only relaxes or removes criteria (`(verify: ci)` ones included)' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
@@ -1780,6 +1780,13 @@ grep -F 'before each such write, read the target'"'"'s current state' \
 grep -F 'The Change Log is append-only: add entries, never rewrite or remove one.' \
   "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "finalize may rewrite Change Log entries"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When the Change Log already holds that entry and `lifecycle.checkpoint` is no longer `implementation-approval`' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a retried targeted repair adds its entry and tasks twice"
+grep -F 'is made in that same commit with no task' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a records-only repair becomes a task finalize flags"
 for ref in scope-record amendment-record; do
   # shellcheck disable=SC2016 # literal backticks are part of the searched text
   grep -F 'Leave it unpushed; when `artifacts.pull_request` is set, list it under `evidence.held_commits`' \
