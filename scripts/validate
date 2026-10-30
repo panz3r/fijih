@@ -1762,6 +1762,10 @@ grep -F 'When none exists, say in the option that no CI job runs the check on th
   "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "the orchestrator offers CI as the judge of a check no CI job runs"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'First, a decision that leaves a check to CI, at any checkpoint or as the answer to a blocked result'"'"'s question, goes through A Check Left to CI in [ci-evidence.md](ci-evidence.md); classify and route it by the bullets below only once that section lets it stand.' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a decision that leaves a check to CI is routed before its CI job is checked"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'When no such job runs it, as when its only job runs on `workflow_dispatch` or `schedule`, it is not left to CI' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation leaves a check to CI that no pull-request job runs"
