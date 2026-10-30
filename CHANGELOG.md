@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Work items can run in their own linked worktree, opt-in through an `AGENTS.md` convention (a path pattern and an optional setup command), the user's request, or a branch already checked out in one: Plan creates the worktree and runs the setup command, every phase runs there with the main checkout's FIJIₕ build, resume finds the work item in any worktree, and the completion report names the worktree and how to remove it ([#61](https://github.com/panz3r/fijih/issues/61)).
+
 ### Fixed
 
 - Post-cleanup reverification offers to re-run the failed jobs of a failed required check and reverify, besides accepting it or stopping: the question names the failing job, test, and error and whether the branch touches them, and the reverification phase makes the re-run, never the orchestrator ([#94](https://github.com/panz3r/fijih/issues/94)).
