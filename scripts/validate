@@ -1763,6 +1763,19 @@ grep -F 'A refusal of a write that a task needs changes that task' \
 grep -F 'before each such write, read the target'"'"'s current state' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation repeats an outside write on resume"
+grep -F 'The Change Log is append-only: add entries, never rewrite or remove one.' \
+  "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize may rewrite Change Log entries"
+for ref in scope-record amendment-record; do
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F 'Leave it unpushed; when `artifacts.pull_request` is set, list it under `evidence.held_commits`' \
+    "$SKILLS_ROOT/fiji-finalize-work-item/references/$ref.md" >/dev/null || \
+    fiji_die "finalize $ref pushes a work-item-only commit on its own"
+done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'each required validation that makes the gate `fail`, recorded as unmet with its name and outcome' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "the Quality Gate section omits a failed required validation"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'The skills root is the `.agents/skills/` your own Preflight scripts ran from' \
   "$CONTRACT_ROOT/references/worktrees.md" >/dev/null || \
