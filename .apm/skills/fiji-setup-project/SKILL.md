@@ -66,7 +66,7 @@ Placement:
 ## Output
 
 - **Install**: FIJIₕ version before and after (`unchanged` when current, `preview, nothing installed` for an upgrade preview, and `latest visible, unconfirmed` on a target upgrade.md could not confirm), the commands run, the files they changed, the `apm audit --ci` result, and a cache whose `apm_modules/panz3r/fijih/.apm-pin` differs from the lock's `resolved_commit`; a failure that `apm install --frozen` does not clear goes to `/fiji-diagnostic`.
-- **Environment**: each check as `pass`, `missing`, `restart needed`, or `conditional` (with its condition), with what closes it.
+- **Environment**: each check as `pass`, `missing`, `restart needed`, or `conditional` (with its condition), and model routing as `available` or `unavailable` (model-routing.md), with what closes it.
 - **Conventions**: a table of convention, status (stated, inferred, default, or gap), value, and source.
 - **Upgrade review** (upgrade, downgrade, upgrade preview, and post-bump only): each changelog entry with project-side impact and its proposal or note, then one line for the entries without impact.
 - **Questions**: blocking gaps and conflicts only, or `none`.

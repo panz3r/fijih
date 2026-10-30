@@ -1,6 +1,6 @@
 # Model Routing Setup
 
-Model routing is configured in `AI-MODELS.md` at the project root, not in `AGENTS.md`. Its format, its tiers, and which phase runs at which tier are in AI-MODELS.md and Tier per Skill of `{project-root}/.agents/skills/fiji-orchestrate-development/references/model-routing.md` (in an upgrade preview, the target version's copy: propose the file only when that version has it). Read it before proposing anything.
+Model routing is configured in `AI-MODELS.md` at the project root, not in `AGENTS.md`. Its format, its tiers, and which phase runs at which tier are in AI-MODELS.md and Tier per Skill of `{project-root}/.agents/skills/fiji-orchestrate-development/references/model-routing.md`. Read it before proposing anything. In an upgrade preview, read the target version's copy instead, and while FIJIₕ is not installed, the copy an install would take: `.apm/skills/fiji-orchestrate-development/references/model-routing.md` at that ref, through a remote route Changelog Delta in upgrade.md lists (GitHub MCP, `gh api … contents/<path>?ref=<ref>`, or raw.githubusercontent.com). Propose the file only when that version has it; when no route reads it, report model routing as `using default: off` with the reason and propose nothing.
 
 ## Finding What Each Runtime Offers
 
@@ -22,4 +22,4 @@ For an agent-file runtime, report model routing under Environment as `unavailabl
 
 ## Report
 
-Under Conventions, report model routing as stated when `AI-MODELS.md` exists, inferred when you propose it, and `using default: off` only when the runtime cannot route or you propose nothing. Under Environment, report it as `available`, `unavailable` with the reason, or `off`. Under Changes, list `AI-MODELS.md` and any agent files created, marked as project-owned.
+Under Conventions, report model routing as stated when `AI-MODELS.md` exists, with the value `off` and the reason when its Tiers name no model for this runtime or `default` (Capability Preflight in `{project-root}/.agents/skills/fiji-orchestrate-development/references/lifecycle.md`); inferred when you propose it; and `using default: off` only when the runtime cannot route or you propose nothing. Under Environment, report what this runtime offers per Finding What Each Runtime Offers: `available`, or `unavailable` with the reason. Routing is on only when both are, and the Conventions value is not `off`. Under Changes, list `AI-MODELS.md` and any agent files created, marked as project-owned.
