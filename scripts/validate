@@ -193,7 +193,7 @@ grep -F -- '- the result'"'"'s commits add a `Scope change:` Change Log entry;' 
 grep -F -- '- its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "implementation-approval may be skipped while Implementation has a question for the user"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '- any of its `validations` is `failed`, or `not-run` unless its `details` quote the user'"'"'s decision to defer it, name the Testing Strategy entry or project instruction that leaves it to CI, or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F -- '- any of its `validations` is `failed`, unless its `details` name the base commit, each of its failures, and the evidence that the base commit gives each one too (a pre-existing failure, per `fiji-implement-work-item`), or `not-run` unless its `details` quote the user'"'"'s decision to defer it, name the Testing Strategy entry or project instruction that leaves it to CI, or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "a deferred or CI-only validation stops implementation-approval again"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI also stays `not-run`, with that entry or instruction named in its `details`' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
@@ -403,7 +403,7 @@ grep -F -- 'For each `(verify: ci)` criterion the amendment changed whose latest
 grep -F -- 'when `lifecycle.transition` is `ci-unmet` and this commit leaves no `ci-unmet` line without a `— measurement:` note, set `lifecycle.transition: qa-reviewed`' "$SKILLS_ROOT/fiji-finalize-work-item/references/scope-record.md" >/dev/null || \
   fiji_die "a Scope record that clears the last unmet criterion still routes a ci-fail re-entry"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '(a validation left to CI or recorded `not-run` because none of its inputs changed, as `pass` describes,' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+grep -F -- '(a validation left to CI, recorded `not-run` because none of its inputs changed, or recorded `failed` as pre-existing, as `pass` describes,' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review fails the gate on a validation skipped for unchanged inputs"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'At `jira-handoff` it approves only a Jira handoff draft unchanged from the one the user saw' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
@@ -1743,6 +1743,17 @@ grep -F 'and the project'"'"'s `AGENTS.md` or instructions document how to start
 grep -F 'Drop a cause its probe rules out; without a probe, call the cause unconfirmed and name the check that would confirm it' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation names an unchecked environment cause as fact"
+grep -F 'A required validation is a pre-existing failure when every failure it gives is in a file the branch does not change and also appears, with the same file and message' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation repairs or escalates a failure the base branch already has"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A validation recorded `failed` as pre-existing on the base commit has not failed for this change' \
+  "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review fails the gate on a failure the base branch already has"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A `failed` validation whose `details` say `pre-existing on <commit>`: `git merge-base <base> <tip>`' \
+  "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "implementation approval skips on an unverified pre-existing failure"
 grep -F 'and the task names what runs it: the user, or the tool a phase agent needs for it' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill plans a check task without saying what runs it"

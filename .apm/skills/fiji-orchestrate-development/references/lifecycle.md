@@ -40,13 +40,13 @@ An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcom
 
 - the result's `outcome` is not `success`;
 - its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;
-- any of its `validations` is `failed`, or `not-run` unless its `details` quote the user's decision to defer it, name the Testing Strategy entry or project instruction that leaves it to CI, or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;
+- any of its `validations` is `failed`, unless its `details` name the base commit, each of its failures, and the evidence that the base commit gives each one too (a pre-existing failure, per `fiji-implement-work-item`), or `not-run` unless its `details` quote the user's decision to defer it, name the Testing Strategy entry or project instruction that leaves it to CI, or name its inputs (paths or globs) and the commit since which none of them changed: one where it passed, or the base branch;
 - the result's commits add a `Scope change:` Change Log entry;
 - the project's `AGENTS.md` keeps `implementation-approval` required, or adds a trigger that holds.
 
 A discrepancy that verification finds is not one of these triggers: Checkpoint Verification in [phase-contract.md](phase-contract.md) rejects the result, which blocks or returns to `fiji-implement-work-item` for a targeted repair.
 
-When none of these holds, it is approved automatically, with the decision `automatic (no risk triggers)`, and Local QA review starts without presenting it. The `local-qa-review` presentation that follows also shows what `implementation-approval` would have: the tasks completed, the commits, the validations, and the result's residual `risks`, which alone never make the checkpoint `required`. A pending `implementation-approval` with no Implementation result validated in this session, such as on resume, is always presented.
+When none of these holds, it is approved automatically, with the decision `automatic (no risk triggers)`, and Local QA review starts without presenting it. The `local-qa-review` presentation that follows also shows what `implementation-approval` would have: the tasks completed, the commits, the validations (a pre-existing failure labelled as such, with its base commit), and the result's residual `risks`, which alone never make the checkpoint `required`. A pending `implementation-approval` with no Implementation result validated in this session, such as on resume, is always presented.
 
 ## Definitions
 
