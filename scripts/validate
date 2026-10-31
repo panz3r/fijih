@@ -493,6 +493,18 @@ grep -F -- 'a branch name there resolves to the local branch, else to its remote
 # shellcheck disable=SC2016 # the literal $remote and $1 are part of the searched text
 grep -F -- 'ref="refs/remotes/$remote/$1"' "$CONTRACT_ROOT/scripts/verify-git-evidence" >/dev/null || \
   fiji_die "verify-git-evidence does not resolve a base that exists only as a remote-tracking branch"
+grep -F -- "printf 'work_item_keys\\trepeated\\n'" "$CONTRACT_ROOT/scripts/verify-git-evidence" >/dev/null || \
+  fiji_die "verify-git-evidence does not report repeated work-item frontmatter keys"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'also run `verify-git-evidence --target {project-root} --branch <branch> --work-item <work-item path>` (Checkpoint Verification) before accepting or routing it. A repeated key is contradictory state' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "Result Validation does not check the work item for repeated frontmatter keys"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'run `verify-git-evidence --target {project-root} --branch <branch> --work-item <path>` (Checkpoint Verification in [phase-contract.md](phase-contract.md)); a repeated key, or `unavailable`, is contradictory or unverifiable state (row 22)' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume does not check the work item for repeated frontmatter keys"
+for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change fiji-address-pr-review fiji-reconcile-source; do
+  grep -F -- 'Change a frontmatter field by replacing its existing line, never by adding a second line for the same key.' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill may add a second frontmatter line for a key it changes"
+done
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'at `jira-handoff`, put the drafted comment or the no-handoff-needed rationale verbatim, as it will be posted or recorded, before those decisions' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "jira-handoff may show a summary instead of the comment to be posted"

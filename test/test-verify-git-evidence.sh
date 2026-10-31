@@ -168,4 +168,71 @@ run_verify --target "$REPO"
 expect_field worktree_clean true "stale stat data"
 [ "$(cksum < "$REPO/.git/index")" = "$INDEX_BEFORE" ] || fail "stale stat data: the clean check rewrote the index"
 
-printf 'PASS: verify-git-evidence default mode, named branches, and expectations\n'
+# --work-item reads the work item committed at the branch tip and reports frontmatter keys repeated under one parent.
+mkdir -p "$REPO/items"
+cat > "$REPO/items/unique.md" <<'EOF'
+---
+schema: fiji/work-item/v1
+lifecycle:
+  status: active
+  checkpoint: null
+notes: |
+  checkpoint: block scalar text, not a key
+items:
+  - name: a
+    status: x
+  - name: b
+    status: y
+quality:
+  gate: pass
+---
+checkpoint: body text
+checkpoint: body text
+EOF
+sed 's/^  checkpoint: null$/&\
+  checkpoint: local-qa-review/' "$REPO/items/unique.md" > "$REPO/items/repeated.md"
+printf 'no frontmatter\n' > "$REPO/items/plain.md"
+printf -- '---\nschema: fiji/work-item/v1\n' > "$REPO/items/unclosed.md"
+printf -- '---\nitems:\n  - name: a\n    status: x\n    name: b\n---\n' > "$REPO/items/in-item.md"
+printf -- '---\nlifecycle:\n  status: active\nlifecycle:\n  phase: plan\n---\n' > "$REPO/items/block.md"
+printf -- '---\r\nschema: fiji/work-item/v1\r\nlifecycle:\r\n  status: active\r\n---\r\n' > "$REPO/items/crlf.md"
+git -C "$REPO" add items
+git -C "$REPO" commit -q -m items
+printf 'uncommitted\n' > "$REPO/items/uncommitted.md"
+run_verify --target "$REPO" --work-item items/unique.md
+expect_exit 0 "unique work-item keys"
+expect_field work_item_keys unique "unique work-item keys"
+run_verify --target "$REPO" --work-item items/repeated.md
+expect_exit 2 "repeated work-item key"
+expect_field work_item_keys repeated "repeated work-item key"
+expect_field repeated_key "lifecycle.checkpoint	5	6" "repeated work-item key"
+run_verify --target "$REPO" --branch scratch --work-item items/unique.md
+expect_exit 1 "work item absent from the named branch tip"
+run_verify --target "$REPO" --work-item items/uncommitted.md
+expect_exit 1 "uncommitted work item"
+run_verify --target "$REPO" --work-item items/plain.md
+expect_exit 1 "work item without frontmatter"
+expect_field work_item_keys unavailable "work item without frontmatter"
+run_verify --target "$REPO" --work-item items/unclosed.md
+expect_exit 1 "unclosed frontmatter"
+run_verify --target "$REPO" --work-item items/in-item.md
+expect_exit 2 "repeat inside one sequence item"
+expect_field repeated_key "items[1].name	3	5" "repeat inside one sequence item"
+run_verify --target "$REPO" --work-item items/block.md
+expect_exit 2 "repeated top-level block"
+expect_field repeated_key "lifecycle	2	4" "repeated top-level block"
+run_verify --target "$REPO" --work-item items/crlf.md
+expect_exit 0 "CRLF work item"
+expect_field work_item_keys unique "CRLF work item"
+run_verify --target "$REPO" --work-item "$REPO/items/repeated.md"
+expect_exit 2 "absolute work-item path"
+ln -s "$REPO" "$TEMPORARY_ROOT/linked"
+run_verify --target "$REPO" --work-item "$TEMPORARY_ROOT/linked/items/../items/repeated.md"
+expect_exit 2 "absolute work-item path through a symlink"
+# A false expectation still wins over a work item that cannot be read.
+run_verify --target "$REPO" --expect-head "$BASE" --work-item items/missing.md
+expect_exit 2 "head mismatch with an unreadable work item"
+expect_field work_item_keys unavailable "head mismatch with an unreadable work item"
+rm "$REPO/items/uncommitted.md"
+
+printf 'PASS: verify-git-evidence default mode, named branches, expectations, and work-item keys\n'
