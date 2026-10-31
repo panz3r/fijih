@@ -14,9 +14,10 @@ TARGET=''
 BRANCH=''
 EXPECT_HEAD=''
 EXPECT_BASE=''
+WORK_ITEM=''
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --target|--branch|--expect-head|--expect-base)
+    --target|--branch|--expect-head|--expect-base|--work-item)
       if [ "$#" -lt 2 ] || [ -z "$2" ]; then
         fiji_die "$1 requires a value"
       fi
@@ -25,6 +26,7 @@ while [ "$#" -gt 0 ]; do
         --branch) BRANCH=$2 ;;
         --expect-head) EXPECT_HEAD=$2 ;;
         --expect-base) EXPECT_BASE=$2 ;;
+        --work-item) WORK_ITEM=$2 ;;
       esac
       shift 2
       ;;
@@ -32,7 +34,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-[ -n "$TARGET" ] || fiji_die "usage: verify-git-evidence --target <project-root> [--branch <name>] [--expect-head <commit>] [--expect-base <commit>]"
+[ -n "$TARGET" ] || fiji_die "usage: verify-git-evidence --target <project-root> [--branch <name>] [--expect-head <commit>] [--expect-base <commit>] [--work-item <path>]"
 [ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
 TARGET=$(CDPATH='' cd -- "$TARGET" && pwd)
 
@@ -137,6 +139,95 @@ if [ -n "$EXPECT_BASE" ]; then
   fi
 fi
 
+# Prints each frontmatter key that repeats a key under the same parent: its dotted path, the line it first
+# appears on, and the repeat's line. Returns 1 when the input has no closed frontmatter block.
+fiji_repeated_keys() {
+  local line rest key value full first n=1 indent scalar_indent=-1 item=0 seen=$'\n'
+  local -a indents=() paths=()
+  local key_pattern='^([^-:#"'"'"'[{ ][^:]*|"[^"]*"|'"'"'[^'"'"']*'"'"'):( |$)'
+  IFS= read -r line && [ "${line%$'\r'}" = '---' ] || return 1
+  while IFS= read -r line; do
+    line=${line%$'\r'}
+    n=$((n + 1))
+    [ "$line" != '---' ] || return 0
+    rest=${line#"${line%%[! ]*}"}
+    indent=$((${#line} - ${#rest}))
+    case "$rest" in ''|'#'*) continue ;; esac
+    # Lines indented under a block scalar (`key: |` or `key: >`) are its text.
+    if [ "$scalar_indent" -ge 0 ] && [ "$indent" -gt "$scalar_indent" ]; then
+      continue
+    fi
+    scalar_indent=-1
+    # Each sequence item opens a fresh scope, so keys repeated across items are not repeats.
+    while [ "$rest" = '-' ] || [ "${rest#- }" != "$rest" ]; do
+      while [ "${#indents[@]}" -gt 0 ] && [ "${indents[${#indents[@]}-1]}" -ge "$indent" ]; do
+        unset "indents[${#indents[@]}-1]" "paths[${#paths[@]}-1]"
+      done
+      item=$((item + 1))
+      full=''
+      [ "${#paths[@]}" -eq 0 ] || full=${paths[${#paths[@]}-1]}
+      full="${full}[$item]"
+      indents+=("$indent")
+      paths+=("$full")
+      [ "$rest" != '-' ] || continue 2
+      value=${rest#- }
+      rest=${value#"${value%%[! ]*}"}
+      indent=$((indent + 2 + ${#value} - ${#rest}))
+    done
+    [[ $rest =~ $key_pattern ]] || continue
+    key=${BASH_REMATCH[1]}
+    key=${key%"${key##*[! ]}"}
+    value=${rest#*:}
+    value=${value#"${value%%[! ]*}"}
+    while [ "${#indents[@]}" -gt 0 ] && [ "${indents[${#indents[@]}-1]}" -ge "$indent" ]; do
+      unset "indents[${#indents[@]}-1]" "paths[${#paths[@]}-1]"
+    done
+    full=''
+    [ "${#paths[@]}" -eq 0 ] || full=${paths[${#paths[@]}-1]}
+    full="${full:+$full.}$key"
+    case "$seen" in
+      *$'\n'"$full"$'\t'*)
+        first=${seen#*$'\n'"$full"$'\t'}
+        printf '%s\t%s\t%s\n' "$full" "${first%%$'\n'*}" "$n"
+        ;;
+      *) seen="$seen$full"$'\t'"$n"$'\n' ;;
+    esac
+    case "$value" in
+      '') indents+=("$indent"); paths+=("$full") ;;
+      '|'*|'>'*) scalar_indent=$indent ;;
+    esac
+  done
+  return 1
+}
+
+unreadable=''
+if [ -n "$WORK_ITEM" ]; then
+  # A path found in a linked worktree is read relative to that worktree's root.
+  case "$WORK_ITEM" in
+    /*)
+      dir=$(CDPATH='' cd -P -- "$(dirname -- "$WORK_ITEM")" 2>/dev/null && pwd) && WORK_ITEM="$dir/${WORK_ITEM##*/}"
+      top=$(git -C "$(dirname -- "$WORK_ITEM")" rev-parse --show-toplevel 2>/dev/null) && WORK_ITEM=${WORK_ITEM#"$top"/}
+      ;;
+  esac
+  if [ "$head" = UNBORN ]; then
+    unreadable="branch has no commit to read the work item from: $WORK_ITEM"
+  elif ! work_item=$(git -C "$TARGET" show "$head:$WORK_ITEM" 2>/dev/null); then
+    unreadable="work item is not in the branch tip: $WORK_ITEM"
+  elif ! repeated=$(fiji_repeated_keys <<< "$work_item"); then
+    unreadable="work item has no closed frontmatter block: $WORK_ITEM"
+  elif [ -z "$repeated" ]; then
+    printf 'work_item_keys\tunique\n'
+  else
+    printf 'work_item_keys\trepeated\n'
+    while IFS=$'\t' read -r key first n; do
+      printf 'repeated_key\t%s\t%s\t%s\n' "$key" "$first" "$n"
+    done <<< "$repeated"
+    unmet=1
+  fi
+  [ -z "$unreadable" ] || printf 'work_item_keys\tunavailable\n'
+fi
+
 # Exit 2 separates false evidence from usage or environment errors (exit 1), and wins when both occur.
 [ "$unmet" -eq 0 ] || exit 2
+[ -z "$unreadable" ] || fiji_die "$unreadable"
 [ "$unknown" -eq 0 ] || fiji_die "expected base does not resolve to one commit in this repository: $EXPECT_BASE"

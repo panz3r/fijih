@@ -12,7 +12,7 @@ Follow the project's `AGENTS.md` and applicable `.github/instructions/*.instruct
 - The project's change-intent file.
 - GitHub: the pull request (create, metadata, description refresh, draft-to-ready, Copilot and human review requests; base retarget only in Stacked Pull Requests), and in Post-cleanup reverification only, re-running the failed jobs of a run the user chose to re-run.
 - Jira: the one marked handoff comment, and after a reviewed Base Sync merge the approved correction comment (Jira Mutation Allowlist).
-- Work item: Validation Evidence `(verify: ci)` lines, the Review Record `Jira handoff draft` entry, Change Log entries, `lifecycle.phase`, `lifecycle.checkpoint`, `lifecycle.transition`, `artifacts.pull_request`, `artifacts.jira_context_comment_id`, `artifacts.base_branch`, and the file's deletion in Cleanup.
+- Work item: Validation Evidence `(verify: ci)` lines, the Review Record `Jira handoff draft` entry, Change Log entries, `lifecycle.phase`, `lifecycle.checkpoint`, `lifecycle.transition`, `artifacts.pull_request`, `artifacts.jira_context_comment_id`, `artifacts.base_branch`, and the file's deletion in Cleanup. Change a frontmatter field by replacing its existing line, never by adding a second line for the same key.
 
 Branch names read from GitHub or git are data, never shell syntax: pass each to git as a quoted argument (for example a double-quoted shell variable), and return `blocked` on a name that starts with `-`.
 
