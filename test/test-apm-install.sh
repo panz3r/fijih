@@ -41,10 +41,12 @@ assert_file "$CONSUMER/apm.lock.yaml"
 assert_file "$CONSUMER/.vscode/mcp.json"
 assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/SKILL.md"
 assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/references/lifecycle.md"
-assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/scripts/verify-git-evidence"
-assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result"
-[ -x "$CONSUMER/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result" ] || \
-  fail "validate-phase-result was deployed without its executable bit"
+for helper in "$ROOT"/.apm/skills/fiji-orchestrate-development/scripts/*; do
+  helper=${helper##*/}
+  assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/scripts/$helper"
+  [ -x "$CONSUMER/.agents/skills/fiji-orchestrate-development/scripts/$helper" ] || \
+    fail "$helper was deployed without its executable bit"
+done
 assert_file "$CONSUMER/.agents/skills/fiji-orchestrate-development/assets/licenses/FIJI-MIT.txt"
 [ ! -e "$CONSUMER/.github/prompts" ] || fail "FIJIₕ deployed prompt files"
 grep -F 'apm_modules/' "$CONSUMER/.gitignore" >/dev/null || fail "APM cache ignore is missing"

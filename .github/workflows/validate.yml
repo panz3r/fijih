@@ -25,8 +25,7 @@ jobs:
           shellcheck \
             scripts/validate \
             scripts/release \
-            .apm/skills/fiji-orchestrate-development/scripts/verify-git-evidence \
-            .apm/skills/fiji-orchestrate-development/scripts/validate-phase-result \
+            .apm/skills/fiji-orchestrate-development/scripts/* \
             test/*.sh
 
   validate:

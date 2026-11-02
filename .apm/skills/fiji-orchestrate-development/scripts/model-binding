@@ -35,8 +35,9 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-[ -n "$TARGET" ] && [ -n "$RUNTIME" ] && [ -n "$SKILL" ] || \
+if [ -z "$TARGET" ] || [ -z "$RUNTIME" ] || [ -z "$SKILL" ]; then
   fiji_die "usage: model-binding --target <project-root> --runtime <apm-target> --skill <skill> [--subphase targeted-repair|scoped-review|delivery-ci|handoff-draft|post-cleanup-reverification|base-sync-resolve] [--retry]"
+fi
 
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 FILE=$("$SCRIPT_DIR/find-ai-models" --target "$TARGET")
