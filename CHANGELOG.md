@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- The README opens with a quick start (install, `/fiji-setup-project`, restart when setup asks, first run), pins the install example to the latest release, which each release now moves and `scripts/validate` checks, and states correctly when a conditional approval also approves later checkpoints in the same session ([#156](https://github.com/panz3r/fijih/issues/156)).
+
 ### Fixed
 
 - `verify-git-evidence` fails with an error when it cannot read a worktree's status (for example, a corrupt index), instead of reporting the worktree as clean ([#164](https://github.com/panz3r/fijih/issues/164)).

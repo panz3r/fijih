@@ -6,6 +6,14 @@
 > [APM](https://microsoft.github.io/apm/) 0.28.0 or later is the sole installer.
 > FIJIₕ ships no custom installation scripts, so any APM-supported target can install it directly.
 
+## Quick Start
+
+1. Install [APM](https://microsoft.github.io/apm/) 0.28.0 or later and [`jq`](https://jqlang.org/).
+2. In your project, run `apm install panz3r/fijih#v0.6.0` (add `--target <target>` to pick a runtime; see [Install Into A Project](#install-into-a-project)).
+3. In your agent, run `/fiji-setup-project`: it checks Jira, GitHub, and the other things a run needs, and writes the project conventions FIJIₕ reads into `AGENTS.md` once you approve them.
+4. If setup reports `restart needed` for an MCP server it configured, restart your agent so its tools load.
+5. Run `/fiji-orchestrate-development PROJ-123` with a Jira issue key, and answer each checkpoint.
+
 ## How It Works
 
 FIJIₕ runs the story lifecycle as five sequential stages, each ending at one checkpoint, plus two on-risk interrupts that can suspend the current stage without becoming stages of their own:
@@ -31,7 +39,7 @@ flowchart LR
 
 The orchestrator itself verifies claimed evidence directly before presenting a checkpoint, rather than delegating verification to a separate subagent. Local QA review is the one checkpoint it does not verify, because the quality review is already an independent check. Verification runs again whenever the branch tip or the presented result has changed. When Implementation finishes with every validation passed, no question for you (a planned check it could not run counts as one), no scope change, and nothing failing verification, FIJIₕ approves the Implementation checkpoint itself and goes straight to Local QA review, whose checkpoint then also shows the implementation summary; set `implementation-approval` as required in `AGENTS.md` to keep the stop.
 
-Every phase records its result in the work item under `_plans/fiji-work-items/`: the current phase, the last transition it completed, and the checkpoint waiting for you. You can stop at any point and run the same command again. The orchestrator resumes from that recorded state, not from the chat history. An approval counts only for the checkpoint you gave it to, so a later checkpoint always asks again.
+Every phase records its result in the work item under `_plans/fiji-work-items/`: the current phase, the last transition it completed, and the checkpoint waiting for you. You can stop at any point and run the same command again. The orchestrator resumes from that recorded state, not from the chat history. An approval answers the checkpoint you gave it at, so a later checkpoint asks again. The exception is a conditional approval that names exactly what to do first ("fix X, then approve"): once the rework does exactly that and nothing else, it also approves, in the same session, the checkpoints that rework reaches before returning to the one you approved. A new session always asks again.
 
 See [`references/lifecycle.md`](.apm/skills/fiji-orchestrate-development/references/lifecycle.md) for the full stage-by-stage contract.
 
@@ -41,7 +49,7 @@ FIJIₕ phase agents validate their results with [`jq`](https://jqlang.org/), so
 
 ```sh
 cd /path/to/project
-apm install panz3r/fijih#v0.1.0
+apm install panz3r/fijih#v0.6.0
 ```
 
 APM deploys to the targets your `apm.yml` lists under `targets:`, or to the ones it detects in the project. Pass `--target <target>` to choose one, for example `claude`, `copilot`, or `codex`. Pick a target that configures MCP servers: a skills-only target such as `agent-skills` deploys the skills but no MCP configuration, so you would set up the servers below in your runtime yourself.

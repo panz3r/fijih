@@ -136,6 +136,16 @@ case $FIJI_VERSION in
     ;;
 esac
 
+latest_release=$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' "$ROOT/CHANGELOG.md" | head -n 1)
+if [ -n "$latest_release" ]; then
+  stale_pins=$(grep -noE 'apm install [^ #]+#v[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/README.md" | grep -vE "#v$latest_release\$" || true)
+  [ -z "$stale_pins" ] || \
+    fiji_die "README.md install pins do not match the latest release v$latest_release: $stale_pins"
+fi
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'The exception is a conditional approval that names exactly what to do first ("fix X, then approve"): once the rework does exactly that and nothing else, it also approves, in the same session, the checkpoints that rework reaches before returning to the one you approved. A new session always asks again.' "$ROOT/README.md" >/dev/null || \
+  fiji_die "README.md misstates when an approval carries to a later checkpoint"
+
 [ -s "$ROOT/LICENSE" ] || fiji_die "FIJIₕ LICENSE is missing or empty"
 grep -F 'MIT License' "$ROOT/LICENSE" >/dev/null || fiji_die "FIJIₕ LICENSE is not MIT"
 
