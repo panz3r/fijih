@@ -8,6 +8,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 - `verify-git-evidence` fails with an error when it cannot read a worktree's status (for example, a corrupt index), instead of reporting the worktree as clean ([#164](https://github.com/panz3r/fijih/issues/164)).
 - Model routing reads an empty cell in an `AI-MODELS.md` tier row as that column's own empty value, so the runtimes after it no longer shift one column left and pick another runtime's model ([#163](https://github.com/panz3r/fijih/issues/163)).
+- Retargeting a stacked pull request after its parent merged now requires the child branch to contain the parent's landing commit, or, for a merge commit, to fork from a commit that merge brought in; a child whose parent was rebased after it was cut blocks with a history rewrite that drops the old parent commits, instead of being retargeted with them still in its diff ([#165](https://github.com/panz3r/fijih/issues/165)).
 
 ## [0.6.0] - 2026-10-31
 

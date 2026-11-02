@@ -247,4 +247,64 @@ for args in "--target $REPO" "--target $REPO --branch main" "--target $REPO --br
 done
 [ "$(cksum < "$REPO/.git/index")" = "$index_before" ] || fail "unreadable worktree status: the real index changed"
 
-printf 'PASS: verify-git-evidence default mode, named branches, expectations, work-item keys, and unreadable status\n'
+# Stacked retargeting (fiji-deliver-change references/stacked-pull-requests.md, step 1): only a child that
+# contains the parent's landing commit counts as already rebased, never a merge base the branches share.
+STACK="$TEMPORARY_ROOT/stack"
+git init -q "$STACK"
+git -C "$STACK" symbolic-ref HEAD refs/heads/main
+git -C "$STACK" config user.name 'FIJI Test'
+git -C "$STACK" config user.email 'fiji-test@example.invalid'
+git -C "$STACK" config commit.gpgsign false
+commit_file() { printf '%s\n' "$2" > "$STACK/$2"; git -C "$STACK" add "$2"; git -C "$STACK" commit -q -m "$2"; }
+commit_file main a
+git -C "$STACK" checkout -q -b parent; commit_file parent p
+git -C "$STACK" checkout -q -b child; commit_file child c
+git -C "$STACK" checkout -q main; commit_file main b
+NEW_BASE_BEFORE=$(git -C "$STACK" rev-parse HEAD)
+# The parent is rebased onto the new base, then squash-merged; the child is not rebased.
+git -C "$STACK" checkout -q -b parent-new main
+git -C "$STACK" cherry-pick parent >/dev/null
+PARENT_NEW=$(git -C "$STACK" rev-parse HEAD)
+git -C "$STACK" checkout -q main
+git -C "$STACK" merge -q --squash parent-new >/dev/null
+git -C "$STACK" commit -q -m 'squash parent'
+LANDING=$(git -C "$STACK" rev-parse HEAD)
+run_verify --target "$STACK" --branch main --expect-base "$PARENT_NEW"
+expect_exit 2 "stale child: the new base lacks the squashed parent's head"
+run_verify --target "$STACK" --branch main --expect-base "$(git -C "$STACK" merge-base child "$PARENT_NEW")"
+expect_exit 0 "stale child: the shared merge base is contained, which is not evidence"
+run_verify --target "$STACK" --branch child --expect-base "$LANDING"
+expect_exit 2 "stale child: the child lacks the landing commit"
+run_verify --target "$STACK" --branch child --expect-base "$PARENT_NEW"
+expect_exit 2 "stale child: the child lacks the rewritten parent's tip, so the rewrite names the old parent commit"
+# The repair's newest parent commit comes from the local parent branch, which may hold commits never pushed.
+git -C "$STACK" checkout -q parent; commit_file parent unpushed; git -C "$STACK" checkout -q child
+git -C "$STACK" reset -q --hard parent; commit_file child c
+[ "$(git -C "$STACK" merge-base child parent)" = "$(git -C "$STACK" rev-parse parent)" ] || \
+  fail "stale child: the merge base with the local parent branch should be the newest parent commit"
+[ "$(git -C "$STACK" cherry "$PARENT_NEW" child | head -2 | cut -c1)" = "$(printf -- '-\n+')" ] || \
+  fail "stale child: git cherry should mark the pushed parent commit - and the unpushed one +"
+# A parent branch rebased in place gives a merge base the new base already has, so the repair falls back to the list.
+git -C "$STACK" merge-base --is-ancestor "$(git -C "$STACK" merge-base child parent-new)" main || \
+  fail "stale child: the merge base with a rebased parent branch should be in the new base"
+# Control: the child rebased onto the new base contains the landing commit.
+git -C "$STACK" checkout -q -b child-rebased child
+git -C "$STACK" rebase -q --onto main parent child-rebased
+run_verify --target "$STACK" --branch child-rebased --expect-base "$LANDING"
+expect_exit 0 "rebased child contains the landing commit"
+# Control: a merge commit puts the parent's head in the new base.
+git -C "$STACK" checkout -q -b base-merged "$NEW_BASE_BEFORE"
+git -C "$STACK" merge -q --no-ff -m 'merge parent' parent-new
+run_verify --target "$STACK" --branch base-merged --expect-base "$PARENT_NEW"
+expect_exit 0 "merge commit: the new base contains the parent's head"
+# ...but the parent was rewritten after the child was cut, so the child's fork point predates the merge.
+git -C "$STACK" merge-base --is-ancestor "$(git -C "$STACK" merge-base child "$PARENT_NEW")" base-merged^1 || \
+  fail "merge commit of a rewritten parent: the child's fork point should be in the base before the merge"
+# Control: a merge commit of the parent the child was cut from; the fork point arrived with the merge.
+git -C "$STACK" checkout -q -b base-merged-original "$NEW_BASE_BEFORE"
+git -C "$STACK" merge -q --no-ff -m 'merge original parent' parent
+if git -C "$STACK" merge-base --is-ancestor "$(git -C "$STACK" merge-base child parent)" base-merged-original^1; then
+  fail "merge commit of the original parent: the child's fork point should arrive with the merge"
+fi
+
+printf 'PASS: verify-git-evidence default mode, named branches, expectations, work-item keys, unreadable status, and stacked retarget evidence\n'
