@@ -110,4 +110,35 @@ expect "a critic row picks the quality review model" critic opus/max active --ru
 expect "a scoped re-review ignores the critic row" standard inherit active --runtime claude --skill fiji-quality-review --subphase scoped-review
 expect "a tier with no row inherits" deep inherit active --runtime claude --skill fiji-draft-work-item
 
+# Runs the script and checks the model, effort, and source column it reports.
+expect_source() {
+  local label=$1 model=$2 effort=$3 source=$4 output
+  shift 4
+  output=$("$SCRIPT" --target "$PROJECT" "$@")
+  printf '%s\n' "$output" | grep -qx "model	$model" || fail "$label: expected model $model, got: $output"
+  printf '%s\n' "$output" | grep -qx "effort	$effort" || fail "$label: expected effort $effort, got: $output"
+  printf '%s\n' "$output" | grep -qx "source	$source" || fail "$label: expected source $source, got: $output"
+}
+
+# Empty cells keep their column: leading, middle, consecutive, and trailing.
+cat > "$PROJECT/AI-MODELS.md" <<'EOF'
+# AI models
+
+## Tiers
+
+| Tier | claude | copilot | codex | default |
+|---|---|---|---|---|
+| light | | model-A/low | | model-B/high |
+| standard | std-claude/medium | | | std-default |
+| deep | deep-claude/high | deep-copilot | deep-codex/max | |
+EOF
+
+expect_source "a leading empty cell keeps the next column" model-A low "copilot column" --runtime copilot --skill fiji-finalize-work-item
+expect_source "a leading empty cell falls back to default" model-B high "default column" --runtime claude --skill fiji-finalize-work-item
+expect_source "a middle empty cell falls back to default" model-B high "default column" --runtime codex --skill fiji-finalize-work-item
+expect_source "consecutive empty cells fall back to default" std-default - "default column" --runtime copilot --skill fiji-reconcile-source
+expect_source "a cell before a trailing empty cell is read" deep-codex max "codex column" --runtime codex --skill fiji-draft-work-item
+expect_source "a missing runtime column uses default" model-B high "default column" --runtime other --skill fiji-finalize-work-item
+expect_source "a trailing empty default inherits" inherit - "no model for deep in the other or default column" --runtime other --skill fiji-draft-work-item
+
 printf 'model-binding tests passed\n'

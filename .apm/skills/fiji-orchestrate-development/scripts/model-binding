@@ -50,7 +50,8 @@ fiji_cell() {
   printf '%s' "$value"
 }
 
-# Prints the data rows of one `## <section>` table as cells joined by tabs.
+# Prints the data rows of one `## <section>` table as cells joined by tabs, an empty cell as `-` so that
+# reading a row back with a tab IFS, which merges consecutive tabs, keeps every cell in its column.
 fiji_table() {
   local section=$1 line in_section=false cell out first
   local -a cells
@@ -71,6 +72,7 @@ fiji_table() {
     first=true
     for cell in "${cells[@]}"; do
       cell=$(fiji_cell "$cell")
+      [ -n "$cell" ] || cell=-
       if [ "$first" = true ]; then out=$cell; first=false; else out="$out	$cell"; fi
     done
     case "$out" in
