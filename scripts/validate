@@ -172,6 +172,12 @@ EOF_REFS
 
 grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver-change skill lacks Jira Mutation Allowlist"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '**Already rebased:** this branch contains the landing commit (`--branch <artifacts.branch> --expect-base <landing-commit>` exits `0`).' "$SKILLS_ROOT/fiji-deliver-change/references/stacked-pull-requests.md" >/dev/null || \
+  fiji_die "stacked retargeting no longer requires the child to contain the landing commit"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`git merge-base --is-ancestor "$(git merge-base <artifacts.branch> <old-base-tip>)" <landing-commit>^1` exits `1`' "$SKILLS_ROOT/fiji-deliver-change/references/stacked-pull-requests.md" >/dev/null || \
+  fiji_die "stacked retargeting accepts a merge commit of a parent rewritten after the child was cut"
 
 [ -x "$CONTRACT_ROOT/scripts/verify-git-evidence" ] || \
   fiji_die "verify-git-evidence script is missing or not executable"
