@@ -142,6 +142,9 @@ if [ -n "$latest_release" ]; then
   [ -z "$stale_pins" ] || \
     fiji_die "README.md install pins do not match the latest release v$latest_release: $stale_pins"
 fi
+# The release commit must carry the README pin that scripts/release prepare moves.
+grep -F 'git add VERSION .apm/skills/fiji-orchestrate-development/assets/VERSION apm.yml CHANGELOG.md README.md' "$ROOT/.github/workflows/release.yml" >/dev/null || \
+  fiji_die "the release workflow does not commit the README install pin that prepare moves"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'The exception is a conditional approval that names exactly what to do first ("fix X, then approve"): once the rework does exactly that and nothing else, it also approves, in the same session, the checkpoints that rework reaches before returning to the one you approved. A new session always asks again.' "$ROOT/README.md" >/dev/null || \
   fiji_die "README.md misstates when an approval carries to a later checkpoint"
