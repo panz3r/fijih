@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- `verify-git-evidence` fails with an error when it cannot read a worktree's status (for example, a corrupt index), instead of reporting the worktree as clean ([#164](https://github.com/panz3r/fijih/issues/164)).
+
 ## [0.6.0] - 2026-10-31
 
 ### Added

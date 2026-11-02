@@ -235,4 +235,16 @@ expect_exit 2 "head mismatch with an unreadable work item"
 expect_field work_item_keys unavailable "head mismatch with an unreadable work item"
 rm "$REPO/items/uncommitted.md"
 
-printf 'PASS: verify-git-evidence default mode, named branches, expectations, and work-item keys\n'
+# A worktree status that cannot be read is an error, never a clean worktree; the real index stays unchanged.
+printf 'not an index\n' > "$TEMPORARY_ROOT/bad-index"
+index_before=$(cksum < "$REPO/.git/index")
+for args in "--target $REPO" "--target $REPO --branch main" "--target $REPO --branch stacked"; do
+  # shellcheck disable=SC2086 # the arguments are split on purpose
+  OUTPUT=$(GIT_INDEX_FILE="$TEMPORARY_ROOT/bad-index" "$SCRIPT" $args --expect-head HEAD 2>&1) && EXIT_CODE=0 || EXIT_CODE=$?
+  expect_exit 1 "unreadable worktree status ($args)"
+  expect_field worktree_clean ABSENT "unreadable worktree status ($args)"
+  expect_field expect_head ABSENT "unreadable worktree status ($args)"
+done
+[ "$(cksum < "$REPO/.git/index")" = "$index_before" ] || fail "unreadable worktree status: the real index changed"
+
+printf 'PASS: verify-git-evidence default mode, named branches, expectations, work-item keys, and unreadable status\n'
