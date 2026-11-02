@@ -522,8 +522,15 @@ for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review f
     fiji_die "$skill may add a second frontmatter line for a key it changes"
 done
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'at `jira-handoff`, put the drafted comment or the no-handoff-needed rationale verbatim, as it will be posted or recorded, before those decisions' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- 'At `jira-handoff`, put the drafted comment or the no-handoff-needed rationale here verbatim, as it will be posted or recorded.' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "jira-handoff may show a summary instead of the comment to be posted"
+# A checkpoint presentation is one decision card, its sections in a fixed order (#158).
+card_order=$(grep -oE '^[1-5]\. \*\*(Decision|What happens next|What changed|Questions|Options):\*\*' "$CONTRACT_ROOT/SKILL.md" | sed -E 's/^[1-5]\. \*\*([^:]*):.*/\1/' | paste -sd '|' -)
+[ "$card_order" = 'Decision|What happens next|What changed|Questions|Options' ] || \
+  fiji_die "the checkpoint decision card sections are missing or out of order: $card_order"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Show these at every presentation, even when unchanged: failed or deferred checks, the result'"'"'s `risks` (residual risks included; with no result from this session, the risks the work item records), and any commits a result listed under' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the decision card may drop failed checks, risks, or held commits"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'Read the whole `Jira handoff draft` entry first, continuing with offset and limit to its end, never from a search excerpt' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "jira-handoff verification may check a partly read draft"
@@ -1794,7 +1801,8 @@ grep -F 'made exactly as named once a recorded user decision grants it' \
 grep -F 'Ask under `risks` for permission to make each write as named' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "plan leaves permission for outside writes to implementation"
-grep -F 'Also list each write to a system outside the repository that a task names' \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'At `plan-approval`, also list in a table each write to a system outside the repository that a task names' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "plan-approval does not ask about outside writes"
 grep -F 'An approval that leaves one unanswered grants no write: before passing it on, ask only that question.' \
@@ -1945,9 +1953,9 @@ grep -F 'Never call the tool to probe it: whether a phase agent may use it is se
   "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "capability preflight does not record the tool a planned check needs"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'At `plan-approval`, also list each planned manual, live-app, or end-to-end check task with what runs it' \
+grep -F 'At every presentation of `plan-approval`, including one after a targeted repair, list in a table each planned manual, live-app, or end-to-end check task with what runs it' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
-  fiji_die "orchestrator does not ask about planned checks at plan approval"
+  fiji_die "orchestrator does not ask about planned checks at every plan-approval presentation (#154)"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'At `plan-approval`, an answer to the planned-check question (Output in [SKILL.md](../SKILL.md)) changes no task' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \

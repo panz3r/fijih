@@ -7,6 +7,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Changed
 
 - The README opens with a quick start (install, `/fiji-setup-project`, restart when setup asks, first run), pins the install example to the latest release, which each release now moves and `scripts/validate` checks, and states correctly when a conditional approval also approves later checkpoints in the same session ([#156](https://github.com/panz3r/fijih/issues/156)).
+- Every checkpoint is presented as a fixed decision card (Decision, What happens next, What changed, Questions, Options), keeping failed or deferred checks, risks, held commits, and the Jira handoff text visible, and `plan-approval` asks the per-task defer-or-keep question at every presentation, including one after a targeted repair ([#158](https://github.com/panz3r/fijih/issues/158), [#154](https://github.com/panz3r/fijih/issues/154)).
 
 ### Fixed
 
