@@ -573,6 +573,11 @@ grep -F 'A pending `local-qa-review` with no Finalize result validated in this s
 grep -F "Finalize's \`evidence.discrepancies\` or \`evidence.follow_ups\` is non-empty" "$OPT_IN" >/dev/null || \
   fiji_die "an automatic local-qa-review may publish Finalize discrepancies the user never saw"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'shows a **Skipped `local-qa-review`** bullet: first under What changed at a checkpoint, and right after the pause type and local branch line in a report' "$OPT_IN" >/dev/null || \
+  fiji_die "the checkpoint after an automatic local-qa-review may drop what it skipped"
+grep -F 'Dispatch Delivery with exactly this decision, adding nothing to it' "$OPT_IN" >/dev/null || \
+  fiji_die "the automatic local-qa-review decision may drift from its fixed text"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'or `local-qa-review` approved automatically in this session' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "Resume Routing does not continue after an automatic local-qa-review"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
