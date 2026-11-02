@@ -173,8 +173,8 @@ EOF_REFS
 grep -F '## Jira Mutation Allowlist' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver-change skill lacks Jira Mutation Allowlist"
 
-[ -s "$CONTRACT_ROOT/scripts/verify-git-evidence" ] || \
-  fiji_die "verify-git-evidence script is missing"
+[ -x "$CONTRACT_ROOT/scripts/verify-git-evidence" ] || \
+  fiji_die "verify-git-evidence script is missing or not executable"
 VALIDATE_PHASE_RESULT="$CONTRACT_ROOT/scripts/validate-phase-result"
 [ -x "$VALIDATE_PHASE_RESULT" ] || \
   fiji_die "validate-phase-result script is missing or not executable"
