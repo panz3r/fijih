@@ -7,7 +7,7 @@ FIJIₕ runs Preflight, then five sequential stages that each end at exactly one
 | Preflight | `fiji-orchestrate-development` | `preflight` | `preflight-complete` | Automatic unless blocked | No |
 | Plan | `fiji-draft-work-item` | `plan` | `plan-complete` | `plan-approval` (required) | Yes |
 | Implementation | `fiji-implement-work-item` | `implementation` | `implementation-complete` | `implementation-approval` (on risk) | Yes |
-| Local QA review | `fiji-quality-review` then `fiji-finalize-work-item` | `qa-review` | `qa-reviewed` | `local-qa-review` (required) | **No** |
+| Local QA review | `fiji-quality-review` then `fiji-finalize-work-item` | `qa-review` | `qa-reviewed` | `local-qa-review` (required; on risk with Publish consent, per [opt-in-checkpoints.md](opt-in-checkpoints.md)) | **No** |
 | Automated review | `fiji-deliver-change` (Delivery subphase) then `fiji-address-pr-review` (Copilot findings) | `automated-review` | `ready-for-review` | `ready-for-review` (required) | Yes |
 | Remote reviews and handoff | `fiji-deliver-change` (+ `fiji-address-pr-review` interrupt) | `remote-review` | `ready` | `jira-handoff` (required) | Yes |
 
@@ -28,17 +28,18 @@ Read each only when its case applies:
 - [worktrees.md](worktrees.md): the project's `AGENTS.md` sets work-item worktrees, the user asks to run the work item in a separate worktree, or `git worktree list --porcelain` (run once at Activation) lists a linked worktree; read it before Preflight.
 - [base-merge-review.md](base-merge-review.md): a blocked Post-cleanup reverification asks to merge a moved base that will conflict, or the branch tip is an unpushed merge on top of the cleanup commit.
 - [review-readiness.md](review-readiness.md): you are about to present `plan-approval`; it previews the reviewers and approval rule Ready-for-review will use.
+- [opt-in-checkpoints.md](opt-in-checkpoints.md): you are about to present `plan-approval`, or you validated, in a session where the user granted Publish consent, a Finalize result that sets `local-qa-review`, or you are about to present a checkpoint or report after an automatic `local-qa-review`.
 - [model-routing.md](model-routing.md): Preflight's `find-ai-models` printed a path; read it then, before recording model routing, and apply it to every phase invocation.
 
 ## The Verify Rule
 
-The orchestrator verifies immediately before each presentation of a checkpoint whose Verify column says Yes, whenever the branch tip, or the phase result whose claims the checkpoint presents, differs from what was last verified for it. An `automatic` transition or a completed phase or subphase never triggers verification on its own. Local QA review is the one `required` checkpoint without it, because `fiji-quality-review` is already an independent adversarial review. Interrupts verify only when [Risk Escalation](#risk-escalation) makes their checkpoint `required`. What gets checked: Checkpoint Verification in [phase-contract.md](phase-contract.md).
+The orchestrator verifies immediately before each presentation of a checkpoint whose Verify column says Yes, whenever the branch tip, or the phase result whose claims the checkpoint presents, differs from what was last verified for it. An `automatic` transition or a completed phase or subphase never triggers verification on its own. Local QA review is the one `required` checkpoint without it, because `fiji-quality-review` is already an independent adversarial review (an automatic `local-qa-review` runs its own checks, in [opt-in-checkpoints.md](opt-in-checkpoints.md)). Interrupts verify only when [Risk Escalation](#risk-escalation) makes their checkpoint `required`. What gets checked: Checkpoint Verification in [phase-contract.md](phase-contract.md).
 
 ## Risk Escalation
 
 An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcome` is not `success` (other than a result blocked only by `hold`, per Push Rights in [phase-contract.md](phase-contract.md)), its `risks` array is non-empty, Source reconciliation reports a `conflicting` or `scope-removing` difference, or Review remediation leaves a `clarification-required` finding. The project's `AGENTS.md` may add triggers. Otherwise the interrupt resumes the suspended stage automatically, routed by Resume Routing in [resume.md](resume.md) (row 6a sends an open `Plan amendment pending:` entry to Plan first).
 
-`implementation-approval` is the one stage checkpoint that is `on-risk`. Right after validating an Implementation result in this session, verify it per the Verify Rule. It becomes `required`, and is presented as usual, when any of these holds:
+`implementation-approval` is the one stage checkpoint that is always `on-risk`; `local-qa-review` is `on-risk` only with Publish consent ([opt-in-checkpoints.md](opt-in-checkpoints.md)). Right after validating an Implementation result in this session, verify it per the Verify Rule. It becomes `required`, and is presented as usual, when any of these holds:
 
 - the result's `outcome` is not `success`;
 - its `evidence.user_questions` is non-empty: a decision or assumption for the user, or a planned check that did not fully run;

@@ -557,6 +557,30 @@ grep -F -- '- **Pause**: when the item is blocked or waiting, its pause type' "$
   fiji_die "fiji-help does not report the pause type"
 grep -F -- '- **Branch**: the local branch line' "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
   fiji_die "fiji-help does not report the local branch line"
+# local-qa-review is on-risk only with the user's own Publish consent, verified first (#160).
+OPT_IN="$CONTRACT_ROOT/references/opt-in-checkpoints.md"
+[ -s "$OPT_IN" ] || fiji_die "the opt-in checkpoints reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A plain approval grants nothing and asks no extra question: `local-qa-review` stays required.' "$OPT_IN" >/dev/null || \
+  fiji_die "a plain plan approval may grant Publish consent"
+grep -F 'but only the user'"'"'s own words grant it: an unconditional yes to the Publish choice.' "$OPT_IN" >/dev/null || \
+  fiji_die "AGENTS.md or a conditional approval may grant Publish consent"
+grep -F 'Before approving automatically, verify, although the stage table'"'"'s Verify column says No for this checkpoint:' "$OPT_IN" >/dev/null || \
+  fiji_die "an automatic local-qa-review may skip verification"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A pending `local-qa-review` with no Finalize result validated in this session, such as on resume, is always presented.' "$OPT_IN" >/dev/null || \
+  fiji_die "a resumed local-qa-review may be approved automatically"
+grep -F "Finalize's \`evidence.discrepancies\` or \`evidence.follow_ups\` is non-empty" "$OPT_IN" >/dev/null || \
+  fiji_die "an automatic local-qa-review may publish Finalize discrepancies the user never saw"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or `local-qa-review` approved automatically in this session' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "Resume Routing does not continue after an automatic local-qa-review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'and `local-qa-review` when Automatic `local-qa-review` in [opt-in-checkpoints.md](opt-in-checkpoints.md) does.' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "Checkpoint Approval does not admit the automatic local-qa-review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or the `automatic (...)` decision exactly as the invocation passes it when the orchestrator approved it automatically' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery cannot record an automatic local-qa-review"
 # A checkpoint presentation is one decision card, its sections in a fixed order (#158).
 card_order=$(grep -oE '^[1-5]\. \*\*(Decision|What happens next|What changed|Questions|Options):\*\*' "$CONTRACT_ROOT/SKILL.md" | sed -E 's/^[1-5]\. \*\*([^:]*):.*/\1/' | paste -sd '|' -)
 [ "$card_order" = 'Decision|What happens next|What changed|Questions|Options' ] || \

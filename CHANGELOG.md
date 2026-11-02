@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in **Publish** consent at `plan-approval`: when Local QA then passes cleanly (gate `pass`, no findings, risks, questions, or scope change, and the branch verified), the orchestrator approves `local-qa-review` automatically and starts Delivery, and `ready-for-review` shows what it would have; a plain approval grants nothing, `AGENTS.md` can only preset the choice or keep the checkpoint required, and the consent ends with the session or a scope or base change ([#160](https://github.com/panz3r/fijih/issues/160)).
+
 ### Changed
 
 - The README opens with a quick start (install, `/fiji-setup-project`, restart when setup asks, first run), pins the install example to the latest release, which each release now moves and `scripts/validate` checks, and states correctly when a conditional approval also approves later checkpoints in the same session ([#156](https://github.com/panz3r/fijih/issues/156)).
