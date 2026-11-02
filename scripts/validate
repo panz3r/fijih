@@ -542,12 +542,27 @@ grep -F 'request review from every member of the owning team except the pull req
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '- [review-readiness.md](review-readiness.md): you are about to present `plan-approval`' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle.md does not list the remote-review readiness reference"
+# Every stop is labelled by what it needs, with the local branch state (#159).
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'exactly one of `decision needed`, `waiting on someone else`, `configuration missing`, or `repair needed`, chosen by what unblocks the stop, first match wins:' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle.md does not define the pause types"
+grep -F -- 'say that running the command before then does not produce it, and report what is awaited rather than missing evidence.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a waiting report may read as a failure"
+grep -F -- 'With no upstream, say so and that this clone cannot show what has been pushed' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the local branch line may present local tracking counts as fetched remote state"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'with its pause type (Definitions in [references/lifecycle.md](references/lifecycle.md)), show the local branch line, and, for a block, report the blocking gate,' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "a blocked or waiting report may omit its pause type or branch line"
+grep -F -- '- **Pause**: when the item is blocked or waiting, its pause type' "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "fiji-help does not report the pause type"
+grep -F -- '- **Branch**: the local branch line' "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "fiji-help does not report the local branch line"
 # A checkpoint presentation is one decision card, its sections in a fixed order (#158).
 card_order=$(grep -oE '^[1-5]\. \*\*(Decision|What happens next|What changed|Questions|Options):\*\*' "$CONTRACT_ROOT/SKILL.md" | sed -E 's/^[1-5]\. \*\*([^:]*):.*/\1/' | paste -sd '|' -)
 [ "$card_order" = 'Decision|What happens next|What changed|Questions|Options' ] || \
   fiji_die "the checkpoint decision card sections are missing or out of order: $card_order"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Show these at every presentation, even when unchanged: failed or deferred checks, the result'"'"'s `risks` (residual risks included; with no result from this session, the risks the work item records), and any commits a result listed under' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- 'Show these at every presentation, even when unchanged: the local branch line (Definitions in [references/lifecycle.md](references/lifecycle.md)), failed or deferred checks, the result'"'"'s `risks` (residual risks included; with no result from this session, the risks the work item records), and any commits a result listed under' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the decision card may drop failed checks, risks, or held commits"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'Read the whole `Jira handoff draft` entry first, continuing with offset and limit to its end, never from a search excerpt' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
