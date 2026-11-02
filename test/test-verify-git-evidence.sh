@@ -277,6 +277,16 @@ run_verify --target "$STACK" --branch child --expect-base "$LANDING"
 expect_exit 2 "stale child: the child lacks the landing commit"
 run_verify --target "$STACK" --branch child --expect-base "$PARENT_NEW"
 expect_exit 2 "stale child: the child lacks the rewritten parent's tip, so the rewrite names the old parent commit"
+# The repair's newest parent commit comes from the local parent branch, which may hold commits never pushed.
+git -C "$STACK" checkout -q parent; commit_file parent unpushed; git -C "$STACK" checkout -q child
+git -C "$STACK" reset -q --hard parent; commit_file child c
+[ "$(git -C "$STACK" merge-base child parent)" = "$(git -C "$STACK" rev-parse parent)" ] || \
+  fail "stale child: the merge base with the local parent branch should be the newest parent commit"
+[ "$(git -C "$STACK" cherry "$PARENT_NEW" child | head -2 | cut -c1)" = "$(printf -- '-\n+')" ] || \
+  fail "stale child: git cherry should mark the pushed parent commit - and the unpushed one +"
+# A parent branch rebased in place gives a merge base the new base already has, so the repair falls back to the list.
+git -C "$STACK" merge-base --is-ancestor "$(git -C "$STACK" merge-base child parent-new)" main || \
+  fail "stale child: the merge base with a rebased parent branch should be in the new base"
 # Control: the child rebased onto the new base contains the landing commit.
 git -C "$STACK" checkout -q -b child-rebased child
 git -C "$STACK" rebase -q --onto main parent child-rebased
