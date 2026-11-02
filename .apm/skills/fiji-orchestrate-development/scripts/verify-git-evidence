@@ -42,7 +42,10 @@ fiji_require_command git
 git -C "$TARGET" rev-parse --git-dir >/dev/null 2>&1 || fiji_die "target is not a git repository: $TARGET"
 
 fiji_worktree_clean() {
-  if [ -z "$(git -C "$1" --no-optional-locks status --porcelain)" ]; then
+  local status
+  # A status that cannot be read is not evidence of a clean worktree.
+  status=$(git -C "$1" --no-optional-locks status --porcelain) || fiji_die "cannot read the worktree status: $1"
+  if [ -z "$status" ]; then
     printf 'true'
   else
     printf 'false'
