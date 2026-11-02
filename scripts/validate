@@ -1806,6 +1806,13 @@ grep -F 'A task that changes no file outside the work item, such as one that onl
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation does not record where a checks-only task ran"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When an entry still lands after its task'"'"'s change commit, add `(commit <short hash>)` below its first line, naming the commit that made the change' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation may leave a task's late Implementation Record entry without its change commit"
+grep -F 'Each task whose checkbox a commit since your first work-item commit checked off has evidence Finalize can match' \
+  "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implementation does not check that Finalize can match each task's evidence"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'or an `Approved: plan-approval — <decision>` or `Approved: implementation-approval — <decision>` entry' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation blocks on a check the user deferred at plan approval"
