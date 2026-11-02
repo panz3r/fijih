@@ -16,10 +16,10 @@ Consent holds for this work item for the rest of this session, through re-entrie
 
 ## Automatic `local-qa-review`
 
-Right after validating the Finalize result that sets `lifecycle.checkpoint: local-qa-review` in this session, the checkpoint stays `required`, and is presented as usual, when any of these holds. The covered results are every Implementation, Quality review, and Finalize result validated since `plan-approval` in this session, earlier `quality-fail`, `ci-fail`, and `user-request` rounds included.
+Right after validating the Finalize result that sets `lifecycle.checkpoint: local-qa-review` in this session, the checkpoint stays `required`, and is presented as usual, when any of these holds. The covered results are every Implementation, Quality review, and Finalize result validated in this session since the last presentation of a stage checkpoint (`plan-approval`, `implementation-approval`, or `local-qa-review`, such as one that asked for rework); interrupt checkpoints, blocked reports, and automatic approvals do not reset it, and automatic re-entries such as `quality-fail` and `ci-fail` stay covered: what the user has seen at a presented checkpoint is not a trigger again, and what they have not seen always is.
 
 - Publish consent is missing or void, or the project's `AGENTS.md` keeps `local-qa-review` required;
-- you no longer have, in this session's context, the user's Publish words verbatim or every covered result (for example after context compaction): Change Log entries never stand in for either;
+- you no longer have, in this session's context, the user's Publish words verbatim, which stage checkpoint was last presented, or every covered result (for example after context compaction): Change Log entries never stand in for either;
 - a covered result is not `success`, or Result Validation or this section's checks find any discrepancy;
 - the committed Quality Gate is not `pass`, or a covered Quality review result has a `fail` gate or non-empty `evidence.findings`;
 - a covered result has non-empty `risks`, `evidence.user_questions`, or `evidence.declined_requests`, Finalize's `evidence.discrepancies` or `evidence.follow_ups` is non-empty, or a covered result adds a `Scope change:` entry;
