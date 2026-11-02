@@ -62,6 +62,10 @@ release prepare 0.9.0 2026-10-06
 [ "$(cat "$COPY/VERSION")" = "0.9.0" ] || fail "prepare did not set VERSION"
 [ "$(cat "$COPY/.apm/skills/fiji-orchestrate-development/assets/VERSION")" = "0.9.0" ] || fail "prepare did not set the shipped version marker"
 grep -Fxq 'version: 0.9.0' "$COPY/apm.yml" || fail "prepare did not set the apm.yml version"
+grep -Fq 'apm install panz3r/fijih#v0.9.0' "$COPY/README.md" || fail "prepare did not move the README install pin"
+if grep -Eq 'apm install [^ #]+#v0\.[0-8]\.' "$COPY/README.md"; then
+  fail "prepare left an older README install pin"
+fi
 grep -Fxq '## [0.9.0] - 2026-10-06' "$COPY/CHANGELOG.md" || fail "prepare did not rename the Unreleased heading"
 if grep -Fxq '## [Unreleased]' "$COPY/CHANGELOG.md"; then
   fail "prepare left an Unreleased heading"

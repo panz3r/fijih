@@ -103,6 +103,10 @@ fiji_prepare() {
       END { if (!linked) { print ""; print link } }
     '
   fiji_set_version "$version"
+  # The README's install examples pin the latest release.
+  if [ -f "$ROOT/README.md" ]; then
+    fiji_rewrite "$ROOT/README.md" sed -E "s/(apm install [^ #]+#v)[0-9]+\.[0-9]+\.[0-9]+/\1$version/g"
+  fi
 }
 
 fiji_notes() {
