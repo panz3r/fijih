@@ -27,6 +27,7 @@ Read each only when its case applies:
 - [legacy-work-items.md](legacy-work-items.md): the work item has no `lifecycle.transition`.
 - [worktrees.md](worktrees.md): the project's `AGENTS.md` sets work-item worktrees, the user asks to run the work item in a separate worktree, or `git worktree list --porcelain` (run once at Activation) lists a linked worktree; read it before Preflight.
 - [base-merge-review.md](base-merge-review.md): a blocked Post-cleanup reverification asks to merge a moved base that will conflict, or the branch tip is an unpushed merge on top of the cleanup commit.
+- [review-readiness.md](review-readiness.md): you are about to present `plan-approval`; it previews the reviewers and approval rule Ready-for-review will use.
 - [model-routing.md](model-routing.md): Preflight's `find-ai-models` printed a path; read it then, before recording model routing, and apply it to every phase invocation.
 
 ## The Verify Rule

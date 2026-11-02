@@ -527,6 +527,21 @@ done
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'At `jira-handoff`, put the drafted comment or the no-handoff-needed rationale here verbatim, as it will be posted or recorded.' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "jira-handoff may show a summary instead of the comment to be posted"
+# plan-approval previews remote-review readiness without blocking local stages (#157).
+[ -s "$CONTRACT_ROOT/references/review-readiness.md" ] || fiji_die "the remote-review readiness reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'At `plan-approval`, also show the remote-review readiness block ([references/review-readiness.md](references/review-readiness.md)).' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "plan-approval does not show remote-review readiness"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'then present the checkpoint as usual, because it does not block Plan, Implementation, or Local QA.' "$CONTRACT_ROOT/references/review-readiness.md" >/dev/null || \
+  fiji_die "an unresolved review mapping may block the local stages"
+grep -F 'CODEOWNERS entries and frequent reviewers may be named only as candidates, never as the resolved team, QA Engineer, or reviewers.' "$CONTRACT_ROOT/references/review-readiness.md" >/dev/null || \
+  fiji_die "remote-review readiness may treat CODEOWNERS as the reviewer authority"
+grep -F 'request review from every member of the owning team except the pull request author, always including its QA Engineer' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Ready-for-review's reviewer set changed; update references/review-readiness.md, which mirrors it"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [review-readiness.md](review-readiness.md): you are about to present `plan-approval`' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle.md does not list the remote-review readiness reference"
 # A checkpoint presentation is one decision card, its sections in a fixed order (#158).
 card_order=$(grep -oE '^[1-5]\. \*\*(Decision|What happens next|What changed|Questions|Options):\*\*' "$CONTRACT_ROOT/SKILL.md" | sed -E 's/^[1-5]\. \*\*([^:]*):.*/\1/' | paste -sd '|' -)
 [ "$card_order" = 'Decision|What happens next|What changed|Questions|Options' ] || \
