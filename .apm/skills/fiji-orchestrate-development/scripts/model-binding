@@ -16,6 +16,7 @@ RUNTIME=''
 SKILL=''
 SUBPHASE=''
 RETRY=false
+USAGE='usage: model-binding --target <project-root> --runtime <apm-target> --skill <skill> [--subphase targeted-repair|scoped-review|delivery-ci|handoff-draft|post-cleanup-reverification|base-sync-resolve] [--retry]'
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --target|--runtime|--skill|--subphase)
@@ -31,12 +32,13 @@ while [ "$#" -gt 0 ]; do
       shift 2
       ;;
     --retry) RETRY=true; shift ;;
-    *) fiji_die "unknown argument: $1" ;;
+    -h|--help) fiji_die "$USAGE" ;;
+    *) fiji_die "unknown argument: $1; $USAGE" ;;
   esac
 done
 
 if [ -z "$TARGET" ] || [ -z "$RUNTIME" ] || [ -z "$SKILL" ]; then
-  fiji_die "usage: model-binding --target <project-root> --runtime <apm-target> --skill <skill> [--subphase targeted-repair|scoped-review|delivery-ci|handoff-draft|post-cleanup-reverification|base-sync-resolve] [--retry]"
+  fiji_die "$USAGE"
 fi
 
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)

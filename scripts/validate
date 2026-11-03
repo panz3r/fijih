@@ -198,6 +198,19 @@ VALIDATE_PHASE_RESULT="$CONTRACT_ROOT/scripts/validate-phase-result"
 [ -x "$VALIDATE_PHASE_RESULT" ] || \
   fiji_die "validate-phase-result script is missing or not executable"
 
+# Each bundled script answers --help and an unknown argument with its usage and a non-zero exit (#189).
+for script in validate-phase-result model-binding verify-git-evidence find-ai-models; do
+  for arg in --help --no-such-flag; do
+    if out=$("$CONTRACT_ROOT/scripts/$script" "$arg" 2>&1); then
+      fiji_die "$script $arg exits 0"
+    fi
+    case "$out" in
+      *"usage: $script "*) ;;
+      *) fiji_die "$script $arg prints no usage" ;;
+    esac
+  done
+done
+
 [ -s "$CONTRACT_ROOT/references/scope-change.md" ] || fiji_die "orchestrator scope change reference is missing"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| Implementation | `fiji-implement-work-item` | `implementation` | `implementation-complete` | `implementation-approval` (on risk) | Yes |' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \

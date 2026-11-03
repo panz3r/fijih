@@ -15,6 +15,7 @@ BRANCH=''
 EXPECT_HEAD=''
 EXPECT_BASE=''
 WORK_ITEM=''
+USAGE='usage: verify-git-evidence --target <project-root> [--branch <name>] [--expect-head <commit>] [--expect-base <commit>] [--work-item <path>]'
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --target|--branch|--expect-head|--expect-base|--work-item)
@@ -30,11 +31,12 @@ while [ "$#" -gt 0 ]; do
       esac
       shift 2
       ;;
-    *) fiji_die "unknown argument: $1" ;;
+    -h|--help) fiji_die "$USAGE" ;;
+    *) fiji_die "unknown argument: $1; $USAGE" ;;
   esac
 done
 
-[ -n "$TARGET" ] || fiji_die "usage: verify-git-evidence --target <project-root> [--branch <name>] [--expect-head <commit>] [--expect-base <commit>] [--work-item <path>]"
+[ -n "$TARGET" ] || fiji_die "$USAGE"
 [ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
 TARGET=$(CDPATH='' cd -- "$TARGET" && pwd)
 
