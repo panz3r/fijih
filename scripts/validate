@@ -649,6 +649,9 @@ grep -F -- 'To check a command'"'"'s status, such as `validate-phase-result`, ru
 grep -F -- 'never through a command substitution (`$(…)` or backticks), even of a listed command' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may wrap commands in a command substitution"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'summarise a pull request'"'"'s checks with `gh pr view <n> --json statusCheckRollup` and a `jq` filter' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the orchestrator has no listed way to summarise check states"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'a command substitution is off the list even when its command is listed, and is named as `$(…)` with its command name' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective misses command substitutions in the orchestrator's shell calls"
 for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change fiji-address-pr-review fiji-reconcile-source; do
