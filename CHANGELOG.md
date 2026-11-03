@@ -4,6 +4,11 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Running the orchestrator again in the session that presented a checkpoint evaluates Resume Routing from the top, so a change since then (a sibling pull request merged, source drift, new reviews) is acted on instead of the checkpoint being re-presented from memory ([#176](https://github.com/panz3r/fijih/issues/176)).
+- Before acting on a decision given in a new turn, including an approval, the orchestrator reads the Jira issue's changes since the plan's source revision, so drift is reconciled before Implementation starts instead of after its commits ([#151](https://github.com/panz3r/fijih/issues/151)).
+
 ## [0.7.0] - 2026-11-03
 
 ### Added
