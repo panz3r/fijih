@@ -60,7 +60,7 @@ Before approving automatically, run the Ready-for-review row of Checkpoint Verif
 
 When no trigger holds and every check passes, approve it:
 
-1. Print one line: `ready-for-review approved automatically (Notify consent); Ready-for-review will mark pull request #<n> ready and request <reviewers>.`
+1. Print one line: `ready-for-review approved automatically (Notify consent); Ready-for-review will <mark pull request #<n> ready and request <reviewers> | re-request <reviewers> on ready pull request #<n> | request no review on ready pull request #<n> (<reason>)>, plus re-request <dismissed reviewers>, if any.`
 2. Dispatch Ready-for-review with exactly this decision, adding nothing to it: `automatic (no risk triggers; Notify consent at plan-approval: "<the user's words>"; verified at <tip>)`.
 3. When Ready-for-review returns, print one line naming the reviewers the pull request's `review_requested` events show (read-only GitHub call), and any that differ from those the Notify consent was granted for.
 
