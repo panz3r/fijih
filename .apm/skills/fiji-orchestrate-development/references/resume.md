@@ -30,7 +30,7 @@ A checkpoint is pending while `lifecycle.checkpoint` names it; after Cleanup, `b
 
 ## Resume Routing
 
-Evaluate the rows top to bottom; the first row whose observed state matches decides the action. C is `lifecycle.checkpoint`, T is `lifecycle.transition`, and "phase" is `lifecycle.phase`. A review T is `review-requested`, `review-remediated`, or `handoff-drafted`. Source drift, human review being clear, and pending or awaiting human-reviewer findings are defined in [Definitions in lifecycle.md](lifecycle.md#definitions).
+Evaluate the rows top to bottom; the first row whose observed state matches decides the action. C is `lifecycle.checkpoint`, T is `lifecycle.transition`, and "phase" is `lifecycle.phase`. A review T is `review-requested`, `review-remediated`, or `handoff-drafted`. Source drift, human review being clear, and pending or awaiting human-reviewer findings are defined in [Definitions in lifecycle.md](lifecycle.md#definitions). Row 4's Source drift is decided by a read-only Jira read of the issue's changelog and comments since `source.revision`. When routing reaches row 4 with its phase and checkpoint conditions holding, make that read first unless one was made after both the user's latest message and the latest phase result: on resume, and for every decision the user gives, an approval included, so drift routes to row 4 before any phase is dispatched or `model-binding` runs. When the read fails, retry it once, then block (row 22), since drift is unverifiable.
 
 | # | Observed state | Action |
 |---|---|---|

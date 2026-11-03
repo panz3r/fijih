@@ -49,7 +49,7 @@ An interrupt's `on-risk` checkpoint becomes `required` when the result's `outcom
 
 A discrepancy that verification finds is not one of these triggers: Checkpoint Verification in [phase-contract.md](phase-contract.md) rejects the result, which blocks or returns to `fiji-implement-work-item` for a targeted repair.
 
-When none of these holds, it is approved automatically, with the decision `automatic (no risk triggers)`, and Local QA review starts without presenting it. The `local-qa-review` presentation that follows also shows what `implementation-approval` would have: the tasks completed, the commits, the validations (a pre-existing failure labelled as such, with its base commit), and the result's residual `risks`, which alone never make the checkpoint `required`. A pending `implementation-approval` with no Implementation result validated in this session, such as on resume, is always presented.
+When none of these holds, it is approved automatically, with the decision `automatic (no risk triggers)`, and Local QA review starts without presenting it, routed by Resume Routing in [resume.md](resume.md) (row 4's source-drift read comes first). The `local-qa-review` presentation that follows also shows what `implementation-approval` would have: the tasks completed, the commits, the validations (a pre-existing failure labelled as such, with its base commit), and the result's residual `risks`, which alone never make the checkpoint `required`. A pending `implementation-approval` with no Implementation result validated in this session, such as on resume, is always presented.
 
 ## Definitions
 
