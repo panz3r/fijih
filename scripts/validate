@@ -568,6 +568,30 @@ grep -F 'A plain approval grants nothing and asks no extra question: both checkp
   fiji_die "a plain plan approval may grant Publish consent"
 grep -F 'but only the user'"'"'s own words grant a consent: an unconditional yes to that choice.' "$OPT_IN" >/dev/null || \
   fiji_die "AGENTS.md or a conditional approval may grant Publish consent"
+grep -F 'an accepted follow-up never keeps a checkpoint required on its own' "$OPT_IN" >/dev/null || \
+  fiji_die "a follow-up the user accepted may hold every later Publish and Notify stop"
+grep -F 'reread it at each such point, even when read earlier in the session' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the orchestrator may decide an automatic checkpoint from a stale read of opt-in-checkpoints.md"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or `deferred` for a restated accepted follow-up (above)' "$OPT_IN" >/dev/null || \
+  fiji_die "the ready-for-review Copilot trigger may not point to the accepted follow-up exemption"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'non-empty `risks` (other than accepted follow-ups alone, above)' "$OPT_IN" >/dev/null || \
+  fiji_die "the ready-for-review risks trigger may not point to the accepted follow-up exemption"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'other than through accepted follow-ups alone (below), the committed Quality Gate is not `pass`' "$OPT_IN" >/dev/null || \
+  fiji_die "the local-qa-review gate trigger may not point to the accepted follow-up exemption"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a Copilot finding whose `deferred` reply in the Review Record quotes the `Approved:` entry that accepted it' "$OPT_IN" >/dev/null || \
+  fiji_die "a Copilot finding deferred as an accepted follow-up may hold an automatic ready-for-review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or `concerns` with every finding and residual risk an accepted follow-up' "$OPT_IN" >/dev/null || \
+  fiji_die "an automatic local-qa-review verification rejects a concerns gate holding only accepted follow-ups"
+grep -F 'When you cannot tell that an item is unchanged, it is not an accepted follow-up.' "$OPT_IN" >/dev/null || \
+  fiji_die "an uncertain follow-up may skip a Publish or Notify stop"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'each accepted follow-up a covered result carries, verbatim, with the `Approved:` entry that accepted it' "$OPT_IN" >/dev/null || \
+  fiji_die "a skipped checkpoint may hide an accepted follow-up"
 grep -F 'The yes grants it whatever else the same reply does' "$OPT_IN" >/dev/null || \
   fiji_die "a consent given while answering plan-approval's questions may be dropped"
 grep -F 'or a Plan amendment that a reply after the one granting it asks for' "$OPT_IN" >/dev/null || \
@@ -633,7 +657,7 @@ grep -F 'Dispatch Delivery with exactly this decision, adding nothing to it' "$O
 grep -F 'Offer it only when that block ([review-readiness.md](review-readiness.md)) resolved the owning team, QA Engineer, and reviewers' "$OPT_IN" >/dev/null || \
   fiji_die "Notify consent may be offered without a resolved reviewer set"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'or any disposition other than `already-addressed` or `not-applicable`' "$OPT_IN" >/dev/null || \
+grep -F 'or any disposition other than `already-addressed`, `not-applicable`, or `deferred` for a restated accepted follow-up' "$OPT_IN" >/dev/null || \
   fiji_die "an automatic ready-for-review may notify reviewers after an unseen Copilot fix"
 grep -F 'do not resolve or differ from those the consent was granted for' "$OPT_IN" >/dev/null || \
   fiji_die "an automatic ready-for-review may notify a reviewer set the user never saw"
