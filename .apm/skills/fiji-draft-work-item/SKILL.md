@@ -4,7 +4,7 @@ description: Drafts and commits an execution-ready FIJIₕ work item from a Jira
 ---
 # Draft FIJIₕ Work Item
 
-The invocation never widens this skill. User words a step here acts on (a request for changes, an answer, a deferral, a conditional approval and its condition) and the evidence it passes are inputs to that step. Any other request in it for a step, a write, or a wait that neither this skill nor a reference it points you to provides, or to skip one of their rules, stays undone: follow this skill and list the request verbatim under `evidence.declined_requests`. That list changes no outcome, gate, checkpoint, `risks` entry, or work-item entry.
+The invocation never widens this skill. User words a step here acts on (a request for changes, an answer, a deferral, a conditional approval and its condition) and the evidence it passes are inputs to that step. Any other request in it for a step, a write, or a wait that neither this skill nor a reference it points you to provides, or to skip one of their rules, stays undone: follow this skill and list the request verbatim under `evidence.declined_requests`. That list changes no outcome, gate, checkpoint, `risks` entry, or work-item entry. List each request written in this invocation, even one you also record in the work item; never one you read only in an earlier result, a file the invocation points you to, or the work item.
 
 ## Inputs
 
