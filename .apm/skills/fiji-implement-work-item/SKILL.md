@@ -73,6 +73,8 @@ On success, return `fiji/phase-result/v1` with phase `implementation`, `outcome:
 
 A non-empty `evidence.user_questions` stops the run at `implementation-approval`; residual `risks` alone do not.
 
+Each `validations` entry reports what you observed. A `passed` or `failed` entry is a check you ran, decided by the pass condition its source gives (what it prints, its exit status, or both), with `details` citing the part of its output that decides it (the `phase-result-schema` entry below excepted); a check this skill lets you leave unrun is `not-run`, with the reason the skill gives in its `details`. Read the output of a check its source decides by what it prints: `git show --remerge-diff` exits 0 whether or not it prints a diff, so `>/dev/null; echo $?` cannot show it clean.
+
 Before returning, write the final result to a new file outside the project worktree (so the worktree stays clean), such as one under the system temporary directory, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result --file <path>` on it, and include that run as the passing `phase-result-schema` validation. Validate the exact JSON you return, as your last step: add every field the invocation asks for first, and make no edits after the validation passes. End your reply with that JSON, then the line `Result file: <path>`. Example:
 
 ```json
@@ -88,7 +90,7 @@ Before returning, write the final result to a new file outside the project workt
   },
   "validations": [
     { "name": "unit", "outcome": "passed", "details": "src/export: 14 tests passed." },
-    { "name": "type-check", "outcome": "passed" },
+    { "name": "type-check", "outcome": "passed", "details": "tsc --noEmit: no errors." },
     { "name": "phase-result-schema", "outcome": "passed" }
   ],
   "risks": [],

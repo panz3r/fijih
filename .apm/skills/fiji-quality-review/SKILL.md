@@ -25,6 +25,8 @@ Return `fiji/phase-result/v1` with phase `qa-review`, `outcome: success`, and tr
 
 When you cannot finish (the HEAD state above, an unreadable work item or branch diff, or a failed work-item commit), return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. You cannot ask the user directly: put any question the user must answer in `risks`. Blocked results leave `lifecycle.transition` as found.
 
+Each `validations` entry reports what you observed. A `passed` or `failed` entry is a check you ran, decided by the pass condition its source gives (what it prints, its exit status, or both), with `details` citing the part of its output that decides it (the `phase-result-schema` entry below excepted); a check this skill lets you leave unrun is `not-run`, with the reason the skill gives in its `details`. Read the output of a check its source decides by what it prints: `git show --remerge-diff` exits 0 whether or not it prints a diff, so `>/dev/null; echo $?` cannot show it clean.
+
 Before returning, write the final result to a new file outside the project worktree (so the worktree stays clean), such as one under the system temporary directory, run `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/validate-phase-result --file <path>` on it, and include that run as the passing `phase-result-schema` validation. Validate the exact JSON you return, as your last step: add every field the invocation asks for first, and make no edits after the validation passes. End your reply with that JSON, then the line `Result file: <path>`. Example:
 
 ```json
