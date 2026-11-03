@@ -573,6 +573,12 @@ grep -F 'A pending `local-qa-review` with no Finalize result validated in this s
 grep -F "Finalize's \`evidence.discrepancies\` or \`evidence.follow_ups\` is non-empty" "$OPT_IN" >/dev/null || \
   fiji_die "an automatic local-qa-review may publish Finalize discrepancies the user never saw"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A covered `success` Implementation result'"'"'s `risks` hold only notes that need no action from the user, so, as under Risk Escalation' "$OPT_IN" >/dev/null || \
+  fiji_die "Implementation's no-action notes may keep every Publish run stopping at local-qa-review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'every covered Implementation result'"'"'s `risks`, verbatim' "$OPT_IN" >/dev/null || \
+  fiji_die "an automatic local-qa-review may hide Implementation's notes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'shows a **Skipped `local-qa-review`** bullet: first under What changed at a checkpoint, and right after the pause type and local branch line in a report' "$OPT_IN" >/dev/null || \
   fiji_die "the checkpoint after an automatic local-qa-review may drop what it skipped"
 grep -F 'Dispatch Delivery with exactly this decision, adding nothing to it' "$OPT_IN" >/dev/null || \
