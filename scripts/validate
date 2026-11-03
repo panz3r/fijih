@@ -399,8 +399,11 @@ grep -F -- 'When those commits change only non-product files (' "$SKILLS_ROOT/fi
 grep -F -- 're-request Copilot review on the new head only when a product file changed since the branch tip presented at the checkpoint that asked for the rework' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Delivery re-requests Copilot review for rework that changed no product file"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- '`--subphase scoped-review` for a `fiji-quality-review` scoped re-review' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+grep -F -- '`--subphase scoped-review` for a `fiji-quality-review` non-product re-review' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the spawn step does not bind a non-product re-review at standard"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'the flag only selects the model: that review has no subphase and sets its own scope, so its brief names no subphase and no review width' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the orchestrator may pass the routing flag to the quality review as a subphase"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'no result since then reports a risk or user question that the presentation the user answered did not show' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "a conditional approval fails on risks the user already saw"
@@ -433,7 +436,7 @@ grep -F -- 'including a conditional approval whose rework has not yet run' "$CON
   fiji_die "row 7 can take a conditional approval before its rework runs"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'a `user-request` re-review whose commits since the work item'"'"'s latest `Reviewed head` change only non-product files' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
-  fiji_die "the scoped re-review tier uses a different range than the review itself"
+  fiji_die "the non-product re-review tier uses a different range than the review itself"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'no later `Approved: plan-approval` or `Approved: scope change` entry (a pending Plan amendment)' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "a Plan repair misreads a pending amendment after source reconciliation"
@@ -585,6 +588,8 @@ grep -F 'every covered result'"'"'s declined requests, verbatim, each labelled a
   fiji_die "an automatic checkpoint may hide a declined orchestrator directive"
 grep -F 'Before each dispatch, reread the brief and remove any sentence that directs the phase beyond these inputs' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "the orchestrator may dispatch a brief with its own directives"
+grep -F 'so it names neither the row nor how wide a review is' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "the orchestrator may tell the quality review how wide to review from its routing case"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'An entry that quotes words of the user'"'"'s you passed in that invocation is a **user-declined request**' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "a declined user request may be shown as an orchestration error"
@@ -1312,7 +1317,7 @@ grep -F 'and every approval it states matches the pull request'"'"'s counted app
   "$SKILLS_ROOT/fiji-orchestrate-development/references/phase-contract.md" >/dev/null || \
   fiji_die "Jira handoff verification does not check the approvals the draft states"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'after both the user'"'"'s latest answer or message and the previous spawn, so the first spawn after the user answers, a targeted repair of any phase, and a follow-on subphase of the skill just spawned each get their own run; never reuse an earlier run'"'"'s output, even for the same skill, flags, and tier, such as a full re-review after a `quality-fail` re-entry' \
+grep -F -- 'after both the user'"'"'s latest answer or message and the previous spawn, so the first spawn after the user answers, a targeted repair of any phase, and a follow-on subphase of the skill just spawned each get their own run; never reuse an earlier run'"'"'s output, even for the same skill, flags, and tier, such as a second review after a `quality-fail` re-entry' \
   "$SKILLS_ROOT/fiji-orchestrate-development/SKILL.md" >/dev/null || \
   fiji_die "orchestrator reuses one spawn's model binding for another"
 grep -F 'Make that run, in its own shell call, the last command before its spawn, after any validation or verification of the previous result and any command that decides its flags, so no other command runs between a spawn and its own run' \
