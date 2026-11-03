@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Delivery, Ready-for-review, and Review remediation request reviews with one named call per surface (`gh pr edit --add-reviewer @copilot` for Copilot and the REST `requested_reviewers` POST for people on `gh`) and count a request as made only from the timeline (a `review_requested` event, or Copilot's review), so a call that errors but still requests the reviewer is no longer reported as a risk ([#203](https://github.com/panz3r/fijih/issues/203)).
+
 ## [0.7.0] - 2026-11-03
 
 ### Added
