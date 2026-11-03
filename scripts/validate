@@ -409,7 +409,7 @@ grep -F -- '- **Non-product files** are the work item, ignore and allow lists' "
   fiji_die "lifecycle does not define non-product files"
 grep -F -- 'When those commits change only non-product files (' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "quality review gives a non-product rework a full review"
-grep -F -- 're-request Copilot review on the new head only when a product file changed since the branch tip presented at the checkpoint that asked for the rework' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+grep -F -- 're-request Copilot review on the new head only when a product file changed since the presented tip (the branch tip presented at the checkpoint that asked for the rework' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Delivery re-requests Copilot review for rework that changed no product file"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '`--subphase scoped-review` for a `fiji-quality-review` non-product re-review' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
@@ -634,7 +634,7 @@ grep -F 'so it names neither the row nor how wide a review is' "$CONTRACT_ROOT/r
 grep -F 'When only non-product files changed, or either decision asked for no re-request, request no review' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Ready-for-review may re-request human review after a rework that changed no product file"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'also re-request review from each human reviewer whose approval was dismissed after that tip was presented' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+grep -F 'also re-request review from each human reviewer whose approval was dismissed after the presented tip was presented' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Ready-for-review may leave a dismissed approval with no re-request"
 grep -F 'When it named no one, no re-request is expected and none is checked.' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "the Jira handoff check may block on re-requests that were not due"
@@ -651,6 +651,22 @@ grep -F 'that both answers open findings (accepting, deferring, or declining one
   fiji_die "a review-remediation answer may be sent to the rework and asked again"
 grep -F 'unless one was made after both the user'"'"'s latest message and the latest phase result' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "an approval in a new turn may dispatch a phase before checking for source drift"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the Quality Gate is stale when `git log --no-merges --format= --name-only <its Reviewed head>..<branch tip>` lists a product file' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a Review remediation fix may reach the Jira handoff with a stale Quality Gate"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When the Quality Gate is stale (Review-fix re-review in [lifecycle.md](lifecycle.md)), `fiji-quality-review` as a review-fix re-review' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "no routing row starts a review-fix re-review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or the invocation says this is a review-fix re-review, scope the review' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "a review-fix re-review may review the whole branch"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a `quality-fail` re-entry whose gate commit, named in the latest `Re-entry <n>: quality-fail` Change Log entry, sets `lifecycle.phase: remote-review`' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Delivery may treat a quality-fail rework of a ready pull request as a first delivery"
+grep -F 'A decision that asks only for a Local QA re-review is neither an approval nor more work' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a Local QA re-review request at a checkpoint may start a no-op rework"
+grep -F 'In an earlier phase, run nothing for the request' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a Local QA re-review request before remote review may start a premature handoff"
 grep -F 'Do this from row 1 on every invocation and for every decision the user gives (step 4)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the decision path may skip the source-drift read"
 grep -F 'so never re-present or act on a checkpoint from memory; row 4'"'"'s source-drift read runs before step 5' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
@@ -761,7 +777,7 @@ grep -F 'every section this list does not name, the Quality Gate included, stays
 grep -F -- 'write each input as its source gives it (the user'"'"'s words verbatim, evidence as read, and subphases, contexts, and transitions by the names the skill uses), and add no directive beyond them' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase-contract lets a brief widen or waive the owning skill"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'whose latest review'"'"'s `commit_id` is the branch tip presented at the checkpoint that asked for the rework, or an ancestor of it, has a `review_requested` event after that review' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+grep -F -- 'whose latest review'"'"'s `commit_id` is `<presented tip>` or an ancestor of it has a `review_requested` event after that review' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "Ready-for-review verification skips the re-requests a rework owes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'present each entry at the next checkpoint or report, never as the phase'"'"'s risk' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
