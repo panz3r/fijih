@@ -9,4 +9,4 @@ Check these cases in this order and apply the first that matches, then apply the
 3. Answer to a blocked question: When the entry's reference is an answer to a blocked result's question, apply the answer to the tasks it affects instead: append, rewrite, or remove each one, referencing that entry, then work the new and rewritten tasks. On a resumed run where tasks referencing that entry already exist, work their unchecked ones instead of applying the answer again.
 4. Default: Append the requested changes as new tasks referencing the `Re-entry` entry in your first commit, and work only those (then the stale-statement sweep, as SKILL.md describes). On a resumed run where tasks referencing that entry already exist, work their unchecked ones instead of appending them again.
 
-- In every case: If the work item holds a Jira handoff draft, mark it stale by prefixing its text with `Stale — superseded by re-entry <attempt>` in your first commit.
+- In every case: If the work item holds a Jira handoff draft, mark it stale by prefixing its text (the first line below its `Jira handoff draft:` label) with `Stale — superseded by re-entry <attempt>` in your first commit.

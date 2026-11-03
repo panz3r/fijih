@@ -611,7 +611,7 @@ card_order=$(grep -oE '^[1-5]\. \*\*(Decision|What happens next|What changed|Que
 grep -F -- 'Show these at every presentation, even when unchanged: the local branch line (Definitions in [references/lifecycle.md](references/lifecycle.md)), failed or deferred checks, the result'"'"'s `risks` (residual risks included; with no result from this session, the risks the work item records), and any commits a result listed under' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the decision card may drop failed checks, risks, or held commits"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Read the whole `Jira handoff draft` entry first, continuing with offset and limit to its end, never from a search excerpt' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+grep -F -- 'Read the whole `Jira handoff draft` entry first, continuing with offset and limit to its end (the end of the Review Record section), never from a search excerpt' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "jira-handoff verification may check a partly read draft"
 grep -F -- 'A base tip that is not local is unavailable evidence, never a missing commit' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator reads an unfetched base tip as a missing commit"
@@ -867,7 +867,7 @@ grep -F -- '| Jira context handoff Record | `hold`: Cleanup, which follows it wi
 grep -F -- 'push it together with every held commit (the Jira handoff Record'"'"'s and any earlier work-item-only one), so the run ends with one push' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "Cleanup does not push the held Jira handoff Record commit"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'A Record whose `Jira handoff draft` is marked stale (its text begins `Stale —`) returns `handoff-drafted` with Draft'"'"'s writes and no `Approved:` entry' \
+grep -F -- 'A Record whose `Jira handoff draft` is marked stale (its first line, or its text without the `Jira handoff draft:` label, begins `Stale —`) returns `handoff-drafted` with Draft'"'"'s writes and no `Approved:` entry' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract records an approval for a stale handoff draft"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -1260,7 +1260,7 @@ grep -F 'it shows no source drift since the recorded source revision' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "plan-approval verification compares raw Jira timestamps"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'keeping any text the user supplied verbatim, so it holds exactly the text you post' \
+grep -F 'keeping any text the user supplied verbatim, so its text below the label is exactly the text step 4 posts below the marker line' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "handoff Record posts edits the work item draft does not hold"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -1345,7 +1345,7 @@ grep -F 'a measuring run on your final head still in progress after 15 minutes (
   "$SKILLS_ROOT/fiji-address-pr-review/references/ci-verified-criteria.md" >/dev/null || \
   fiji_die "Copilot pass has no stop condition for a measuring run still in progress"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'as the `Jira handoff draft` entry, replacing any earlier one, including one marked stale' \
+grep -F -- 'as the `Jira handoff draft` entry, removing any earlier one, including one marked stale' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "handoff Draft can leave a stale draft next to the new one"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -2303,14 +2303,28 @@ grep -F 'so exactly one marked comment remains' \
 grep -F -- 'Leave out any statement none of them supports' \
   "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
   fiji_die "handoff comment may state claims no source supports"
-grep -F -- 'Record re-derives nothing: it posts the approved entry with the user'"'"'s requested edits applied as the user requested them, keeping any text the user supplied verbatim' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Record re-derives nothing: it posts the approved entry'"'"'s text, without its `Jira handoff draft:` label and below the marker line, with the user'"'"'s requested edits applied as the user requested them, keeping any text the user supplied verbatim' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
   fiji_die "the Jira handoff Record may drop or rewrite edits the user approved"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'one per human reviewer: that reviewer'"'"'s latest review that is not `COMMENTED`, counted only when it is `APPROVED`' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "the orchestrator may count approvals per review, not per reviewer"
-grep -F -- 'marks it stale by prefixing its text with' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'marks it stale by prefixing its text (the first line below its `Jira handoff draft:` label) with' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill marks a handoff draft stale where the deliver skill does not look"
-grep -F -- 'mark it stale by prefixing its text with' "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'The entry is the line `Jira handoff draft:` followed, from the next line to the end of the Review Record section, by exactly the text to post below the marker line Record adds' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "the handoff draft entry has no fixed shape separating its label from the comment"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'The comment'"'"'s body is the marker line `FIJI-CONTEXT:<work-item-id>:<workflow-version>`' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "the Jira handoff Record may post a comment without its marker"
+grep -F -- 'its first line is exactly the marker and the rest is the text step 4 posted' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "the Jira handoff Record may accept a read-back that lost its marker"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'followed by a blank line and the entry'"'"'s text without its `Jira handoff draft:` label' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "the Jira handoff Record may post the draft entry label"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'mark it stale by prefixing its text (the first line below its `Jira handoff draft:` label) with' "$SKILLS_ROOT/fiji-implement-work-item/references/user-request.md" >/dev/null || \
   fiji_die "implement skill marks a handoff draft stale where the deliver skill does not look"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'whose second parent `origin/<base>` contains' \
