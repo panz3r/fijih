@@ -652,8 +652,11 @@ grep -F 'that both answers open findings (accepting, deferring, or declining one
 grep -F 'unless one was made after both the user'"'"'s latest message and the latest phase result' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "an approval in a new turn may dispatch a phase before checking for source drift"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'the Quality Gate is stale when `git log --no-merges --format= --name-only <its Reviewed head>..<branch tip>` lists a product file' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F 'the Quality Gate is stale when `git log --no-merges --format= --name-only <branch tip> ^<Reviewed head> ^<approval commit>` lists a product file' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "a Review remediation fix may reach the Jira handoff with a stale Quality Gate"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Copilot-pass fixes come before that approval, which presented them, so they never make the gate stale' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "Copilot-pass fixes may trigger a review-fix re-review on every run"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'When the Quality Gate is stale (Review-fix re-review in [lifecycle.md](lifecycle.md)), `fiji-quality-review` as a review-fix re-review' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "no routing row starts a review-fix re-review"
