@@ -661,6 +661,14 @@ for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review f
   grep -F -- 'List each request written in this invocation, even one you also record in the work item; never one you read only in an earlier result, a file the invocation points you to, or the work item.' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "$skill may repeat a declined request from an earlier result"
 done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'every task you add, in step 3 or 4 or in a reference this skill points you to, goes after the last task of the `## Tasks and Subtasks` section' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Implementation may add tasks outside Tasks and Subtasks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'after the last task of the `## Tasks and Subtasks` section, above the heading that follows it' "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "a Plan amendment may add its tasks outside Tasks and Subtasks"
+grep -F 'every section this list does not name, the Quality Gate included, stays as it is' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "review remediation may write notes into sections it does not own"
 grep -F -- 'write each input as its source gives it (the user'"'"'s words verbatim, evidence as read, and subphases, contexts, and transitions by the names the skill uses), and add no directive beyond them' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase-contract lets a brief widen or waive the owning skill"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
