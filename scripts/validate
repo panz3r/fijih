@@ -638,8 +638,25 @@ grep -F 'also re-request review from each human reviewer whose approval was dism
   fiji_die "Ready-for-review may leave a dismissed approval with no re-request"
 grep -F 'When it named no one, no re-request is expected and none is checked.' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "the Jira handoff check may block on re-requests that were not due"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+for skill in fiji-deliver-change fiji-address-pr-review; do
+  grep -F 'A request is made only when, after the call, the pull request timeline shows a `review_requested` event for that reviewer or, for Copilot, a Copilot review submitted after the call.' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill may report a review request it never confirmed"
+  grep -F 'A call that failed but left that evidence is a success: report it exactly as a call that succeeded.' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill may report a landed review request as a risk"
+  grep -F "not \`gh pr edit --add-reviewer <login>\`" "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill may request a human with a call that errors for users"
+done
 grep -F 'that both answers open findings (accepting, deferring, or declining one, or answering its question) and asks for more work is split' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "a review-remediation answer may be sent to the rework and asked again"
+grep -F 'unless one was made after both the user'"'"'s latest message and the latest phase result' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "an approval in a new turn may dispatch a phase before checking for source drift"
+grep -F 'Do this from row 1 on every invocation and for every decision the user gives (step 4)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the decision path may skip the source-drift read"
+grep -F 'so never re-present or act on a checkpoint from memory; row 4'"'"'s source-drift read runs before step 5' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "a repeated invocation may re-present a checkpoint without Resume Routing"
+grep -F "(row 4's source-drift read comes first)" "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "an automatic implementation-approval may start Local QA without the source-drift read"
 grep -F 'leave out exactly these parts: a Publish or Notify answer' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "a repair or re-entry may receive user words it can only decline"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text

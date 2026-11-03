@@ -7,6 +7,9 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Fixed
 
 - Every phase reports under `validations` only checks it ran, with results taken from output it read, never from an exit status after discarding the output; a Base Sync push had reported a clean remerge diff it never looked at ([#153](https://github.com/panz3r/fijih/issues/153)).
+- Running the orchestrator again in the session that presented a checkpoint evaluates Resume Routing from the top, so a change since then (a sibling pull request merged, source drift, new reviews) is acted on instead of the checkpoint being re-presented from memory ([#176](https://github.com/panz3r/fijih/issues/176)).
+- Before acting on a decision given in a new turn, including an approval, the orchestrator reads the Jira issue's changes since the plan's source revision, so drift is reconciled before Implementation starts instead of after its commits ([#151](https://github.com/panz3r/fijih/issues/151)).
+- Delivery, Ready-for-review, and Review remediation request reviews with one named call per surface (`gh pr edit --add-reviewer @copilot` for Copilot and the REST `requested_reviewers` POST for people on `gh`) and count a request as made only from the timeline (a `review_requested` event, or Copilot's review), so a call that errors but still requests the reviewer is no longer reported as a risk ([#203](https://github.com/panz3r/fijih/issues/203)).
 
 ## [0.7.0] - 2026-11-03
 
