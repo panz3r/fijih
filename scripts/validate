@@ -568,6 +568,16 @@ grep -F 'A plain approval grants nothing and asks no extra question: both checkp
   fiji_die "a plain plan approval may grant Publish consent"
 grep -F 'but only the user'"'"'s own words grant a consent: an unconditional yes to that choice.' "$OPT_IN" >/dev/null || \
   fiji_die "AGENTS.md or a conditional approval may grant Publish consent"
+grep -F 'an accepted follow-up never keeps a checkpoint required on its own' "$OPT_IN" >/dev/null || \
+  fiji_die "a follow-up the user accepted may hold every later Publish and Notify stop"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or `concerns` with every finding and residual risk an accepted follow-up' "$OPT_IN" >/dev/null || \
+  fiji_die "an automatic local-qa-review verification rejects a concerns gate holding only accepted follow-ups"
+grep -F 'When you cannot tell that an item is unchanged, it is not an accepted follow-up.' "$OPT_IN" >/dev/null || \
+  fiji_die "an uncertain follow-up may skip a Publish or Notify stop"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'each accepted follow-up a covered result carries, verbatim, with the `Approved:` entry that accepted it' "$OPT_IN" >/dev/null || \
+  fiji_die "a skipped checkpoint may hide an accepted follow-up"
 grep -F 'The yes grants it whatever else the same reply does' "$OPT_IN" >/dev/null || \
   fiji_die "a consent given while answering plan-approval's questions may be dropped"
 grep -F 'or a Plan amendment that a reply after the one granting it asks for' "$OPT_IN" >/dev/null || \
