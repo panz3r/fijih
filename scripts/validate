@@ -221,7 +221,7 @@ grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the projec
 grep -F -- 'A validation the user already decided to defer stays `not-run`, with their decision verbatim' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement does not record the user's deferral of a validation"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'and every planned check that ran only in part (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why (one that could not run at all blocks, as above)' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+grep -F -- 'and every check that ran only in part (a Testing Strategy check, or a manual, live-app, or end-to-end task, even one checked off), with why (one that could not run at all blocks, as above)' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement may hide a planned check that did not run among residual risks"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI is deferred the same way, not missing, when its record names the workflow job that runs it on the pull request' \
@@ -597,6 +597,20 @@ grep -F 'also re-request review from each human reviewer whose approval was dism
   fiji_die "Ready-for-review may leave a dismissed approval with no re-request"
 grep -F 'When it named no one, no re-request is expected and none is checked.' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "the Jira handoff check may block on re-requests that were not due"
+grep -F 'is a request for more work that Implementation runs and records; you and Review remediation never run it.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a check the user asks for at remote review has no owner"
+grep -F 'With no checkpoint pending, such as while waiting on human review, run nothing' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the orchestrator may run a check the user asks for while waiting on review"
+grep -F 'never drive a browser or a running app, and outside files and git use only the read-only Jira, GitHub, and Figma calls these instructions name' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the orchestrator may drive a browser or a running app"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A manual, live-app, or end-to-end check task, planned or added by a `user-request` re-entry or a targeted repair' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Implementation may skip a check task the user asked for after Plan"
+grep -F 'or with a request for such a check that also reports its result' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "a check result the user reports with a request may not reach Implementation"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Always include the result of each manual, live-app, or end-to-end check task that a `user-request` re-entry or a targeted repair added' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
+  fiji_die "the Jira handoff may leave out a check the user asked for"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'An entry that quotes words of the user'"'"'s you passed in that invocation is a **user-declined request**' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "a declined user request may be shown as an orchestration error"
@@ -656,6 +670,9 @@ grep -F -- 'To check a command'"'"'s status, such as `validate-phase-result`, ru
 grep -F -- 'never through a command substitution (`$(…)` or backticks), even of a listed command' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator may wrap commands in a command substitution"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'summarise a pull request'"'"'s checks with `gh pr view <n> --json statusCheckRollup` and a `jq` filter' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the orchestrator has no listed way to summarise check states"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'a command substitution is off the list even when its command is listed, and is named as `$(…)` with its command name' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective misses command substitutions in the orchestrator's shell calls"
 for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change fiji-address-pr-review fiji-reconcile-source; do
@@ -665,6 +682,14 @@ for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review f
   grep -F -- 'List each request written in this invocation, even one you also record in the work item; never one you read only in an earlier result, a file the invocation points you to, or the work item.' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "$skill may repeat a declined request from an earlier result"
 done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'every task you add, in step 3 or 4 or in a reference this skill points you to, goes after the last task of the `## Tasks and Subtasks` section' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Implementation may add tasks outside Tasks and Subtasks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'after the last task of the `## Tasks and Subtasks` section, above the heading that follows it' "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "a Plan amendment may add its tasks outside Tasks and Subtasks"
+grep -F 'every section this list does not name, the Quality Gate included, stays as it is' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "review remediation may write notes into sections it does not own"
 grep -F -- 'write each input as its source gives it (the user'"'"'s words verbatim, evidence as read, and subphases, contexts, and transitions by the names the skill uses), and add no directive beyond them' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase-contract lets a brief widen or waive the owning skill"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -1900,7 +1925,7 @@ grep -F 'or an `Approved: plan-approval — <decision>` or `Approved: implementa
 grep -F 'followed by ` (answering: <question>)` for each planned-check or outside-write question the invocation says it answers' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation records a plan-approval deferral without the check it answers"
-grep -F 'A planned manual, live-app, or end-to-end check task the user decided to defer (below) is not run' \
+grep -F 'that the user decided to defer (below) is not run: record it as below.' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation runs a check the user deferred"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
