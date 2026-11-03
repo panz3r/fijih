@@ -17,7 +17,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
-- The posted Jira handoff comment no longer starts with the work item's internal `Jira handoff draft:` label: the draft entry keeps the label on its own line as the Review Record's last entry, Record posts only the text below it (also for drafts an earlier version wrote), and every stale prefix goes on that text ([#171](https://github.com/panz3r/fijih/issues/171)).
+- The posted Jira handoff comment no longer starts with the work item's internal `Jira handoff draft:` label: the draft entry keeps the label on its own line as the Review Record's last entry, Record posts the `FIJI-CONTEXT` marker line, then only the text below the label (also for drafts an earlier version wrote), and checks the read-back has both, and every stale prefix goes on that text ([#171](https://github.com/panz3r/fijih/issues/171)).
 - Implementation cites a task's change commit in its Implementation Record entry when the entry lands in a later commit, and checks before returning that Finalize can match every task it checked off, so a rework round no longer leaves a Finalize discrepancy that stops the run at `local-qa-review` ([#184](https://github.com/panz3r/fijih/issues/184)).
 - `verify-git-evidence` fails with an error when it cannot read a worktree's status (for example, a corrupt index), instead of reporting the worktree as clean ([#164](https://github.com/panz3r/fijih/issues/164)).
 - Model routing reads an empty cell in an `AI-MODELS.md` tier row as that column's own empty value, so the runtimes after it no longer shift one column left and pick another runtime's model ([#163](https://github.com/panz3r/fijih/issues/163)).
