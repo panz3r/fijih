@@ -625,6 +625,13 @@ grep -F 'also re-request review from each human reviewer whose approval was dism
   fiji_die "Ready-for-review may leave a dismissed approval with no re-request"
 grep -F 'When it named no one, no re-request is expected and none is checked.' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "the Jira handoff check may block on re-requests that were not due"
+grep -F 'that both answers open findings (accepting, deferring, or declining one, or answering its question) and asks for more work is split' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a review-remediation answer may be sent to the rework and asked again"
+grep -F 'leave out exactly these parts: a Publish or Notify answer' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "a repair or re-entry may receive user words it can only decline"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a `review-remediation` answer kept in this session (Checkpoint Approval) for a finding that is still unresolved' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "no routing row delivers a kept review-remediation answer"
 grep -F 'is a request for more work that Implementation runs and records; you and Review remediation never run it.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "a check the user asks for at remote review has no owner"
 grep -F 'With no checkpoint pending, such as while waiting on human review, run nothing' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
@@ -2278,7 +2285,7 @@ grep -F 'counting a form only when at least one issue sharing it is by an author
   "$SKILLS_ROOT/fiji-prepare-jira-issue/SKILL.md" >/dev/null || \
   fiji_die "prepare-jira-issue skill lets the target's own author set the format"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'or a decision Resume Routing row 7 passes on at `source-reconciliation` or `review-remediation`, the checkpoint name and the user'"'"'s decision verbatim' \
+grep -F 'or a `review-remediation` answer row 19 passes on, the checkpoint name and the user'"'"'s decision verbatim' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase contract drops a non-approving decision that resume routing passes on"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
