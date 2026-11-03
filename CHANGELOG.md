@@ -18,6 +18,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- The bundled scripts (`validate-phase-result`, `model-binding`, `verify-git-evidence`, `find-ai-models`) print their usage on `--help` and with an unknown argument, and exit non-zero, so a wrong flag no longer costs guesses ([#189](https://github.com/panz3r/fijih/issues/189)).
 - With Publish or Notify consent, a finding or risk you accepted as a follow-up at a presented checkpoint no longer keeps later `local-qa-review` or `ready-for-review` stops required when a phase restates it or a scoped re-review carries it into a `concerns` gate; the next stop lists it instead ([#199](https://github.com/panz3r/fijih/issues/199)).
 - A `review-remediation` reply that answers a finding and asks for more work is split: the rework gets only the request, and the finding's answer waits for the Review remediation run after it, so it is no longer declined, does not hold a Publish stop, and is not asked for again; repairs and re-entries also stop receiving Publish or Notify answers ([#197](https://github.com/panz3r/fijih/issues/197)).
 - An unconditional Publish or Notify yes now counts when the same reply answers `plan-approval`'s questions or approves it conditionally; before, a reply whose answers changed a criterion dropped both consents ([#196](https://github.com/panz3r/fijih/issues/196)).

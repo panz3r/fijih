@@ -11,6 +11,7 @@ fiji_die() {
 }
 
 TARGET=''
+USAGE='usage: find-ai-models --target <project-root>'
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --target)
@@ -20,11 +21,12 @@ while [ "$#" -gt 0 ]; do
       TARGET=$2
       shift 2
       ;;
-    *) fiji_die "unknown argument: $1" ;;
+    -h|--help) fiji_die "$USAGE" ;;
+    *) fiji_die "unknown argument: $1; $USAGE" ;;
   esac
 done
 
-[ -n "$TARGET" ] || fiji_die "usage: find-ai-models --target <project-root>"
+[ -n "$TARGET" ] || fiji_die "$USAGE"
 [ -d "$TARGET" ] || fiji_die "target directory does not exist: $TARGET"
 TARGET=$(CDPATH='' cd -- "$TARGET" && pwd)
 

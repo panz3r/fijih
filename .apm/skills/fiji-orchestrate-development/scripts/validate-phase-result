@@ -12,6 +12,7 @@ fiji_require_command() {
 
 FILE=''
 CHECK=0
+USAGE='usage: validate-phase-result --check | validate-phase-result [--file <path>] (without --file, reads the result from standard input)'
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --file)
@@ -23,7 +24,8 @@ while [ "$#" -gt 0 ]; do
       CHECK=1
       shift
       ;;
-    *) fiji_die "unknown argument: $1" ;;
+    -h|--help) fiji_die "$USAGE" ;;
+    *) fiji_die "unknown argument: $1; $USAGE" ;;
   esac
 done
 
