@@ -729,6 +729,9 @@ for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review f
     fiji_die "$skill follows a brief that widens or waives its rules"
   grep -F -- 'List each request written in this invocation, even one you also record in the work item; never one you read only in an earlier result, a file the invocation points you to, or the work item.' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "$skill may repeat a declined request from an earlier result"
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F -- 'Each `validations` entry reports what you observed. A `passed` or `failed` entry is a check you ran, decided by the pass condition its source gives' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill may report a validation it never observed"
 done
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'every task you add, in step 3 or 4 or in a reference this skill points you to, goes after the last task of the `## Tasks and Subtasks` section' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \

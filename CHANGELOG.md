@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Every phase reports under `validations` only checks it ran, with results taken from output it read, never from an exit status after discarding the output; a Base Sync push had reported a clean remerge diff it never looked at ([#153](https://github.com/panz3r/fijih/issues/153)).
+
 ## [0.7.0] - 2026-11-03
 
 ### Added
