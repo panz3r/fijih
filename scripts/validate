@@ -568,6 +568,10 @@ grep -F 'A plain approval grants nothing and asks no extra question: both checkp
   fiji_die "a plain plan approval may grant Publish consent"
 grep -F 'but only the user'"'"'s own words grant a consent: an unconditional yes to that choice.' "$OPT_IN" >/dev/null || \
   fiji_die "AGENTS.md or a conditional approval may grant Publish consent"
+grep -F 'The yes grants it whatever else the same reply does' "$OPT_IN" >/dev/null || \
+  fiji_die "a consent given while answering plan-approval's questions may be dropped"
+grep -F 'or a Plan amendment that a reply after the one granting it asks for' "$OPT_IN" >/dev/null || \
+  fiji_die "a scope change in the reply granting a consent may void it"
 grep -F 'Before approving automatically, verify, although the stage table'"'"'s Verify column says No for this checkpoint:' "$OPT_IN" >/dev/null || \
   fiji_die "an automatic local-qa-review may skip verification"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
