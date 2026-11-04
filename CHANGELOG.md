@@ -4,6 +4,11 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- The orchestrator's always-read rules agree on verifying an Implementation result before an automatic `implementation-approval`, on acting without waiting when routing passes a pending checkpoint, on routing a verified cleanup through rows 1–2, on not presenting `local-qa-review` after Finalize when Publish consent approves it, and on source drift suspending only Plan, a pending Plan amendment, or Implementation ([#226](https://github.com/panz3r/fijih/issues/226)).
+- Orchestrator wording: `Approved:` entries are described as records, the build version is reread before every phase spawn even without model routing, Quality review's `implementation-approval` entry is written only after that approval, and a review fix commit is defined ([#227](https://github.com/panz3r/fijih/issues/227)).
+
 ## [0.8.2] - 2026-11-04
 
 ### Fixed
