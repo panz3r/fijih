@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Quality review records an edge case that no entry point (route, CLI, UI, scheduled job, or what a package makes importable outside the repository) can reach as a Quality Gate note, with its repro and the callers it traced. A note never changes the gate, so a clean Local QA with Publish consent now goes straight to Delivery; notes are shown at the checkpoint and stay out of follow-ups and the Jira handoff ([#221](https://github.com/panz3r/fijih/issues/221)).
+
 ## [0.8.1] - 2026-11-04
 
 ### Fixed
