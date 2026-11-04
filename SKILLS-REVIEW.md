@@ -98,6 +98,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 - **Work-item-only `not-run` (#218):** Risk Escalation accepts a `not-run` whose details name the commit where it passed and say only the work-item file changed since and the validation does not read it; Checkpoint Verification checks it with `git diff --name-only` and the passing evidence. Review: C (6/10), the pass claim went unchecked; B (8.5/10) with a wording mismatch, then fixed.
 - **Declined Publish answers are the orchestrator's error (#213):** phase-contract.md says every phase keeps a `plan-approval` Publish or Notify answer and class correction without declining them, and classifies a declined entry quoting one as an orchestration error, not a user-declined request. Review: C (6/10), the exception first sat apart from the classification it changed; confirmation A (9/10).
 - **Quality Gate notes shown (#221):** the decision card shows notes at `local-qa-review`, the Skipped `local-qa-review` bullet and the `jira-handoff` presentation after a review-fix re-review include them, each labelled as not affecting the gate. Review: C (6.5/10); confirmation A (9/10).
+- **Routing contradictions resolved (#226, #227):** the Verify Rule names its Implementation exception; Execution step 4 waits only when routing presents a checkpoint; a verified cleanup routes by rows 1–2; row 14 routes from row 1 after Finalize; source drift suspends only Plan, a pending Plan amendment, or Implementation (later drift: #230). Wording: `Approved:` entries are records, the build is reread before every spawn, Quality review's `implementation-approval` entry only after that approval, and a review fix commit is defined. Review: sweep C (6.5/10); change C (5/10), all P1s in a late-drift rule that was then split out to #230; confirmation B (8.5/10), its P2 applied.
 
 ### fiji-draft-work-item: B
 
@@ -236,6 +237,7 @@ Graded in the 0.5.0 cycle twice: after post-cleanup reverification moved to deci
 - **Handoff deferred scope (#217):** jira-handoff-comment.md says the Jira issue's own out-of-scope list is not deferred scope, matching Finalize. Review: P3 in #217's first round, applied.
 - **Orchestrator-only parts of `plan-approval` (#213):** the shared non-widening rule now keeps a Publish or Notify answer and an effort-class correction in a `plan-approval` decision in the recorded `Approved:` entry, without acting on or declining them; both are glossed so the phase recognises them without reading the orchestrator's files. Review: C (6/10), the first wording covered every checkpoint and would have silently dropped such words elsewhere; confirmation A (9/10).
 - **Notes stay out of the Jira handoff (#221):** they neither warrant a comment nor appear in one. Review: P3 in the first round, applied.
+- **Review fix commit defined (#227):** a Copilot pass or Review remediation commit that fixes a finding. Review: no findings on this file.
 
 ### fiji-address-pr-review: A
 
@@ -256,6 +258,7 @@ Graded in the 0.5.0 cycle after review-body findings were added (earlier rounds 
 - **Review Requests (#203):** the same section as `fiji-deliver-change`, word for word, which step 5's re-request points to; a request that really failed goes under `risks`, and the Copilot pass blocks instead of waiting for a re-review never requested. Reviewed with the deliver-change change: C, then A (9/10).
 - **Open findings:** none; the last round's principle note (step 6 said "push" before "hold") was fixed after the grade.
 - **Orchestrator-only parts of `plan-approval` (#213):** the shared non-widening rule now keeps a Publish or Notify answer and an effort-class correction in a `plan-approval` decision in the recorded `Approved:` entry, without acting on or declining them; both are glossed so the phase recognises them without reading the orchestrator's files. Review: C (6/10), the first wording covered every checkpoint and would have silently dropped such words elsewhere; confirmation A (9/10).
+- **Review fix commit defined (#227):** a Copilot pass or Review remediation commit that fixes a finding. Review: no findings on this file.
 
 ### fiji-retrospective: A
 

@@ -967,7 +967,7 @@ grep -F 'If verified, leave the work item deleted and route by Resume Routing ro
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'never triggers verification on its own, except that an Implementation result validated in this session is verified before Risk Escalation decides `implementation-approval`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "the Verify Rule skips verification before an automatic implementation-approval"
-grep -F 'From Local QA review on, no rule reads Jira for drift yet' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F 'From Local QA review on, no rule reads Jira for drift until a re-entry or a Plan amendment brings the work item back under row 4' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "lifecycle claims drift suspends every stage, which the interrupt does not accept"
 grep -F 'When the selected row instead dispatches a phase, or acts on an approval given automatically (row 7), act without waiting although a checkpoint is pending.' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the orchestrator waits at a checkpoint that routing passes automatically"
