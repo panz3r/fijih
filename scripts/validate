@@ -2303,6 +2303,33 @@ for fixture in "$ROOT"/test/fixtures/phase-results/invalid-*.json; do
 done
 [ "$invalid_fixtures" -gt 0 ] || fiji_die "no invalid phase-result fixtures found"
 
+# Effort class (#52).
+[ -x "$CONTRACT_ROOT/scripts/estimate-effort" ] || fiji_die "estimate-effort is missing or not executable"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`find-ai-models`, `model-binding`, and `estimate-effort` scripts;' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the orchestrator may not run estimate-effort"
+grep -F 'recorded for routing calibration, it changes no model yet. Say "class light", "class standard", or "class deep" to correct it.' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "plan-approval may show the effort class as binding a model, or without a way to correct it"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the script never returns a class below its `implementation_tier`' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "a Plan amendment may lower the effort class"
+grep -F 'It is void in a later session or after context compaction, like a Publish consent' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
+  fiji_die "a class correction may outlive its session"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'a class correction (Effort Class in [model-routing.md](model-routing.md))' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "a class correction may reach a phase as a request it declines"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'also check the `routing` block per Effort Class in [model-routing.md](model-routing.md)' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume may accept a routing block that disagrees with the Change Log"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`Routed: implementation — <class> (score <score>; source <source>; binding <binding>)`' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Implementation may not record the effort class"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '`evidence.effort_estimate` as' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Plan may return no effort estimate"
+jq -e '(.required | index("routing")) == null and .properties.routing != null' "$CONTRACT_ROOT/assets/schemas/work-item.schema.json" >/dev/null || \
+  fiji_die "work-item schema must keep routing optional"
+
 WORK_ITEM_FIXTURE="$ROOT/test/fixtures/work-items/active.md"
 [ -s "$WORK_ITEM_FIXTURE" ] || fiji_die "active work-item fixture is missing"
 for required_line in \

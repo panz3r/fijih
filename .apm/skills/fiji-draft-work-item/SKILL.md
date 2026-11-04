@@ -69,7 +69,7 @@ An earlier work item for this Jira issue exists when the invocation's active wor
 
 ## Result
 
-Return `fiji/phase-result/v1` with phase `plan`, transition `plan-complete`, the work-item path under `artifacts.changed_files` and `evidence.work_item_path`, the commit SHA, the branch and `source_revision` under `evidence` (plus `evidence.recorded_defaults` from a Targeted Repair), validations performed, risks, and `next_recommended_phase: implementation`; Plan approval stays with the user at the `plan-approval` checkpoint.
+Return `fiji/phase-result/v1` with phase `plan`, transition `plan-complete`, the work-item path under `artifacts.changed_files` and `evidence.work_item_path`, the commit SHA, the branch and `source_revision` under `evidence` (plus `evidence.recorded_defaults` from a Targeted Repair), when the invocation's routing mode is not `off`, `evidence.effort_estimate` as `{ "class": "light" | "standard" | "deep", "rationale": "<one line>" }` (your judgment of how hard Implementation is: `light` for a contained change in known code, `standard` for ordinary engineering judgment, `deep` for ambiguous scope or a cross-cutting change), validations performed, risks, and `next_recommended_phase: implementation`; Plan approval stays with the user at the `plan-approval` checkpoint.
 
 When you cannot finish, return `outcome: blocked` with `transition` set to the invocation's expected blocked transition (or `null`), `next_recommended_phase: null`, the blocking condition in `summary` and `risks`, and every commit already made under `artifacts.commits`. A block after step 4 first discards the uncommitted work-item file (restore it from the branch, or delete it when the branch has no copy), so the worktree stays clean and no half-finished draft can be presented for approval. You cannot ask the user directly: put any question the user must answer in `risks`. Blocked results leave `lifecycle.transition` as found.
 
@@ -95,7 +95,8 @@ Before returning, write the final result to a new file outside the project workt
   "evidence": {
     "work_item_path": "_plans/fiji-work-items/PROJ-123.md",
     "branch": "proj-123-export-csv",
-    "source_revision": "2026-09-20T10:00:00.000+0000"
+    "source_revision": "2026-09-20T10:00:00.000+0000",
+    "effort_estimate": { "class": "standard", "rationale": "One endpoint and its UI in known code, with one open product decision." }
   },
   "next_recommended_phase": "implementation"
 }

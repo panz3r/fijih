@@ -94,6 +94,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
   - P3: ci-evidence.md's answer routes send both branches to the measuring phase in one long sentence.
   - P3: a conditional approval that fails on a blocked result has no stated report.
   - Deduplication: the Description refresh rule is stated in more than one always-read file (the read-only `gh` list is now only in SKILL.md).
+- **Effort class (#52):** while routing is not `off`, `plan-approval` shows a class from the new read-only `estimate-effort` script (rubric over tasks, criteria, CI-measured criteria, operational requirements, testing work, Figma, and Plan's risks and estimate; a recorded `routing` block is a floor). The user can correct it for the session, and it is passed to Implementation for calibration only; resume checks the block against the `Routed:` line. First round C (6.5/10: the orchestrator's command list barred the script, a correction was lost across re-presentations and sessions, and nothing recorded the class after an Amendment record), then A (9/10).
 
 ### fiji-draft-work-item: B
 
@@ -113,6 +114,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 - **Open findings:**
   - Explicit prerequisites: the presented risks are kept by wording, but the repair invocation does not carry them, so they are rebuilt from the work item.
   - Grouping: the sources of repair questions are listed in more than one place.
+- **Effort estimate (#52):** while routing is not `off`, the Plan result carries `evidence.effort_estimate` (class and one-line rationale), which can raise the rubric's class but never lower it. Reviewed with the orchestrator change: First round C (6.5/10: the orchestrator's command list barred the script, a correction was lost across re-presentations and sessions, and nothing recorded the class after an Amendment record), then A (9/10).
 
 ### fiji-reconcile-source: B
 
@@ -151,6 +153,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
 - **Check tasks added after Plan (#173):** the defer, block, and reported-result rules for manual, live-app, and end-to-end check tasks now cover tasks a `user-request` re-entry or targeted repair adds, and a result the user reports with the request is quoted like one reported after a block. Reviewed with the orchestrator change.
 - **Added tasks land in Tasks and Subtasks (#172):** the Entry Gate paragraph, read by every invocation class, says every task the phase adds (Targeted repair, re-entry, scope change, or a reference) goes after the last task of `## Tasks and Subtasks`. A `user-request` re-entry had appended its tasks to the end of Operational Requirements. Reviewed C (6/10; P1: the rule sat in step 4, which a Targeted repair and most scope changes skip); fixed. Confirmation round A (9/10).
 - **Validations report what was observed (#153):** a shared paragraph before the result paragraph says a `passed` or `failed` entry is a check the phase ran, decided by the pass condition its source gives, with `details` citing the deciding output, and a check the skill lets it leave unrun is `not-run` with the skill's reason; `git show --remerge-diff` is named as a check decided by what it prints. A Base Sync push had reported a clean remerge diff from `>/dev/null; echo $?`. Reviewed C (5/10; P1: "record no check you did not run" contradicted the required `not-run` entries); fixed with the P2s (pass condition, placement). Confirmation round A (9/10); its P3 (examples lacking `details`) was fixed.
+- **Records the effort class (#52):** the first commit after an approved `plan-approval` that passed a class writes the `routing` frontmatter block and a `Routed: implementation` Change Log line; a class correction is not a declined request. Reviewed with the orchestrator change: First round C (6.5/10: the orchestrator's command list barred the script, a correction was lost across re-presentations and sessions, and nothing recorded the class after an Amendment record), then A (9/10).
 
 ### fiji-quality-review: B
 

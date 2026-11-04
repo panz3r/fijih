@@ -17,7 +17,7 @@ In every shell call:
 
 Your only terminal commands are:
 
-- the bundled read-only `validate-phase-result`, `verify-git-evidence`, `find-ai-models`, and `model-binding` scripts;
+- the bundled read-only `validate-phase-result`, `verify-git-evidence`, `find-ai-models`, `model-binding`, and `estimate-effort` scripts;
 - when Capability Preflight records `gh` as GitHub's surface, the read-only `gh` calls `gh pr view`, `gh api` GET requests (with `--method GET` whenever a `-f` or `-F` field is passed), and read-only GraphQL queries, and no other `gh` subcommand: probe GitHub with a `gh api` GET of the repository, never `gh auth status`; summarise a pull request's checks with `gh pr view <n> --json statusCheckRollup` and a `jq` filter, such as `--jq '[.statusCheckRollup[] | if (.conclusion // "") != "" then .conclusion else .state // .status end] | group_by(.) | map({(.[0]): length}) | add'` for the count per state, never with `gh pr checks` or with `awk`, `sort`, `uniq`, or `wc`; a count only summarises, and required checks are read and listed as Checkpoint Verification in [references/phase-contract.md](references/phase-contract.md) says;
 - the read-only `git log`, `git show` (including `--remerge-diff`, which writes nothing), `git --no-optional-locks status` (plain `git status` can rewrite the index), `git rev-parse`, `git rev-list`, `git merge-base` (including `--is-ancestor`), `git diff` between commits (two- or three-dot, including `--name-only` and `--stat`), `git ls-files`, `git remote -v`, `git ls-remote`, `git branch --list`, `git branch --show-current`, and `git worktree list --porcelain`, each optionally with `-C <work-item worktree path>`, none with `--output` or any other option that writes a file.
 
