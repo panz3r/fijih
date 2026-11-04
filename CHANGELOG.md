@@ -7,6 +7,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Added
 
 - With an `AI-MODELS.md`, `plan-approval` shows an effort class (`light`, `standard`, or `deep`) computed by the new `estimate-effort` script, which you can correct. Implementation records it in an optional `routing` block in the work item and a `Routed: implementation` Change Log line, for calibration only: it changes no model yet ([#52](https://github.com/panz3r/fijih/issues/52)).
+- `/fiji-retrospective` reviews a run's recorded effort class against its Local QA gates and re-entries, says whether it looks right in hindsight, and offers a likely miss as a redacted calibration comment on panz3r/fijih. `/fiji-help` shows the recorded class, and `/fiji-setup-project` says what `shadow` mode records ([#53](https://github.com/panz3r/fijih/issues/53)).
 
 ### Fixed
 

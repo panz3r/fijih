@@ -19,6 +19,7 @@ Follow [resume.md]({project-root}/.agents/skills/fiji-orchestrate-development/re
 
 - **Work item**: its path and `source.key`, or none plus the cleanup-evidence and committed-copy findings.
 - **Stage**: the locked FIJIₕ version, `lifecycle.phase`, `lifecycle.transition`, and the pending checkpoint (`lifecycle.checkpoint`, or `base-merge-review` when Resume Routing row 2 in resume.md finds an unpushed resolved merge) or the active interrupt.
+- **Routing**: only when the work item has a `routing` block: its `class` and `source`, and the score and `binding` from the latest `Routed: implementation` Change Log line, saying that in this version the class changes no model (Effort Class in [model-routing.md]({project-root}/.agents/skills/fiji-orchestrate-development/references/model-routing.md)). A mismatch between the two is a **Problem** that resume.md step 7 already routes.
 - **Pause**: when the item is blocked or waiting, its pause type and the items Definitions in lifecycle.md lists with it; at a pending checkpoint, `decision needed`.
 - **Branch**: the local branch line (Definitions in lifecycle.md).
 - **Problems**: each with its evidence, marked observed, or unknown when it cannot be verified read only, naming what would confirm it.
