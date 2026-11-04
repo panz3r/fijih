@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Finalize no longer lists a step FIJIₕ runs later, such as Delivery opening the pull request, as a follow-up, so Publish consent now skips a clean `local-qa-review` ([#210](https://github.com/panz3r/fijih/issues/210)).
+
 ## [0.7.1] - 2026-11-03
 
 ### Fixed
