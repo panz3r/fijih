@@ -656,6 +656,12 @@ grep -F 'the Quality Gate is stale when `git log --no-merges --format= --name-on
   fiji_die "a Review remediation fix may reach the Jira handoff with a stale Quality Gate"
 grep -F 'FIJIₕ'"'"'s own later steps (such as Delivery with its change intent and pull request' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "Finalize may list a later lifecycle step as a follow-up and stop a Publish run at local-qa-review"
+grep -F 'or the user'"'"'s answer to Plan'"'"'s question about an item the issue does not name, was never part of this change, so it is not a follow-up.' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize may list the source issue's out-of-scope items as follow-ups"
+grep -F 'an item the source issue asks for that the user, in words a Change Log entry quotes, moved out of this change or deferred' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize may drop a follow-up the user deferred at plan-approval"
+grep -F 'items the Jira issue itself lists as out of scope are not deferred scope.' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
+  fiji_die "the Jira handoff may repeat the issue's own out-of-scope list as deferred scope"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Copilot-pass fixes come before that approval, which presented them, so they never make the gate stale' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "Copilot-pass fixes may trigger a review-fix re-review on every run"
