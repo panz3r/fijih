@@ -130,7 +130,8 @@ done < "$WORK_ITEM"
 OPEN_RISKS=0
 PLAN_ESTIMATE=null
 if [ -n "$PLAN_RESULT" ]; then
-  OPEN_RISKS=$(jq -r '(.risks // []) | length' "$PLAN_RESULT") || fiji_die "plan result is not JSON: $PLAN_RESULT"
+  # Questions the user answers at plan-approval and write permissions are not risks.
+  OPEN_RISKS=$(jq -r '(.risks // []) | if type == "array" then . else error("risks is not an array") end | [.[] | select((type == "string" and test("^[[:space:]]*(Question|Permission):"; "i")) | not)] | length' "$PLAN_RESULT") || fiji_die "plan result is not JSON or its risks are not an array: $PLAN_RESULT"
   estimate=$(jq -r '.evidence.effort_estimate | if type == "object" then .class else . end // empty' "$PLAN_RESULT")
   case "$estimate" in
     '') ;;

@@ -7,9 +7,9 @@ Read this when the reviewed work item has a `routing` block or a `Routed: implem
 Read it from the work item's history, which still exists after cleanup deleted the file (`git log -p --all -- _plans/fiji-work-items/<id>.md`):
 
 - **Class:** the `routing` block's `class`, `source` (`rubric`, `plan`, or `user`), and `implementation_tier`.
-- **Score and binding:** the latest `Routed: implementation — <class> (score <score>; source <source>; binding <binding>)` Change Log line.
+- **Score and binding:** the latest `Routed: implementation — <class> (score <score>; source <source>; binding <binding>; signals <signals>)` Change Log line (older lines end after `binding`).
 - **Estimate:** the class the score alone gives (0–1 `light`, 2–4 `standard`, 5 or more `deep`). When `source` is `user`, the user overrode the estimate: name both classes. When `source` is `plan`, Plan's estimate raised it: name both and say so.
-- **Signals:** the work item as `plan-approval` scored it is the copy at the parent of the commit that added the latest `Routed: implementation` line. Write that copy (`git show <commit>^:<work-item path>`) to a new file outside the project, such as one under the system temporary directory, run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/estimate-effort --work-item <that file>`, and show its `signals`. Without a Plan result, `open_risks` reads 0 and `plan_estimate` null: say the recorded score may include up to one point for open risks and two for Plan's estimate that these signals do not show. When no such commit is found, say the signals are not available (the score still is).
+- **Signals:** when the latest `Routed: implementation` line has `signals`, show those: they are what `plan-approval` counted. Otherwise, the work item as `plan-approval` scored it is the copy at the parent of the commit that added the latest `Routed: implementation` line. Write that copy (`git show <commit>^:<work-item path>`) to a new file outside the project, such as one under the system temporary directory, run the bundled, read-only `{project-root}/.agents/skills/fiji-orchestrate-development/scripts/estimate-effort --work-item <that file>`, and show its `signals`. Without a Plan result, `open_risks` reads 0 and `plan_estimate` null: say the recorded score may include up to one point for open risks and two for Plan's estimate that these signals do not show. When no such commit is found, say the signals are not available (the score still is).
 - **Quality:** each gate `fiji-quality-review` recorded, in order, including a review-fix re-review's: the `gate:` value each commit to the work item sets under `quality` (the history above shows each one; `pending` is not a gate). A `fail` gate is followed by no Finalize, so the Change Log may not mention it.
 - **Re-entries:** the number of `Re-entry <attempt>: <reason> — <reference>` entries, and each reason (`quality-fail`, `ci-fail`, `user-request`, and so on).
 
@@ -18,7 +18,7 @@ Read it from the work item's history, which still exists after cleanup deleted t
 State in one line whether the class looks right in hindsight:
 
 - **Likely under-estimate:** a `light` class with at least one `fail` gate, or a `standard` class with two or more. Count `fail` gates, not re-entries: each `quality-fail` re-entry follows a `fail` gate already counted. A `ci-fail` re-entry counts as one `fail` gate.
-- **Possible over-estimate:** a `deep` class whose first gate was `pass` and that had no `quality-fail` or `ci-fail` re-entry.
+- **Possible over-estimate:** a `deep` class with no `fail` gate and no `quality-fail` or `ci-fail` re-entry. A `concerns` gate from `minor` findings or residual risks does not count against it.
 - **Consistent:** anything else. `user-request` re-entries never change the verdict.
 
 When the user overrode the estimate, say which of the two classes the outcome supports. With more than one `Routed: implementation` line (after a Plan amendment), judge the latest class on the gates and re-entries after the commit that added it, and name the earlier classes.
