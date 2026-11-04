@@ -704,7 +704,7 @@ grep -F 'or with a request for such a check that also reports its result' "$CONT
 grep -F 'Always include the result of each manual, live-app, or end-to-end check task that a `user-request` re-entry or a targeted repair added' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
   fiji_die "the Jira handoff may leave out a check the user asked for"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'An entry that quotes words of the user'"'"'s you passed in that invocation is a **user-declined request**' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+grep -F 'An entry that quotes words of the user'"'"'s you passed in that invocation, other than a Publish or Notify answer or a class correction from a `plan-approval` decision (bullet above), is a **user-declined request**' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "a declined user request may be shown as an orchestration error"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'shows a **Skipped `local-qa-review`** bullet: first under What changed at a checkpoint, and right after the pause type and local branch line in a report' "$OPT_IN" >/dev/null || \
@@ -773,6 +773,9 @@ for skill in fiji-draft-work-item fiji-implement-work-item fiji-quality-review f
     fiji_die "$skill follows a brief that widens or waives its rules"
   grep -F -- 'List each request written in this invocation, even one you also record in the work item; never one you read only in an earlier result, a file the invocation points you to, or the work item.' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "$skill may repeat a declined request from an earlier result"
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F -- 'In a `plan-approval` decision, a Publish or Notify answer (the user'"'"'s yes or no to letting the orchestrator push' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill declines a Publish or Notify answer or a class correction it was passed with the decision"
   # shellcheck disable=SC2016 # literal backticks are part of the searched text
   grep -F -- 'Each `validations` entry reports what you observed. A `passed` or `failed` entry is a check you ran, decided by the pass condition its source gives' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
     fiji_die "$skill may report a validation it never observed"
