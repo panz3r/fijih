@@ -654,6 +654,8 @@ grep -F 'unless one was made after both the user'"'"'s latest message and the la
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the Quality Gate is stale when `git log --no-merges --format= --name-only <branch tip> ^<Reviewed head> ^<approval commit>` lists a product file' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "a Review remediation fix may reach the Jira handoff with a stale Quality Gate"
+grep -F 'FIJIₕ'"'"'s own later steps (such as Delivery with its change intent and pull request' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Finalize may list a later lifecycle step as a follow-up and stop a Publish run at local-qa-review"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'Copilot-pass fixes come before that approval, which presented them, so they never make the gate stale' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "Copilot-pass fixes may trigger a review-fix re-review on every run"

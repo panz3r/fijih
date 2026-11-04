@@ -189,6 +189,7 @@ The key rules behind each grade are pinned by `grep -F` assertions in [scripts/v
   - P3: a changed criterion whose line is already `pending-ci` keeps its old measurement text.
   - P3: the scope line hands the Review Record to other skills, though both records may mark its handoff draft stale.
   - P3: the description and first line cover only the Local QA trigger.
+- **Follow-ups are work no FIJIₕ step will do (#210):** step 4 now excludes FIJIₕ's own later steps, limits on the phase, and the routine merge and release, and keeps deferred scope and pre-merge operational actions, after a run listed "Delivery … opens the pull request" as a follow-up and so stopped a Publish run at `local-qa-review`. First round B (7.5/10: a time-based line counted the merge and dropped pre-merge actions), then A (9/10).
 
 ### fiji-deliver-change: A
 
