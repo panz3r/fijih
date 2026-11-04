@@ -1,0 +1,204 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Prints a work item's effort class as one JSON object,
+# { "class", "score", "source", "signals" }, per Effort Class in
+# references/model-routing.md. A `routing` block already in the frontmatter is
+# a floor: the class never goes below its implementation_tier. Read-only.
+
+fiji_die() {
+  printf 'fiji: %s\n' "$*" >&2
+  exit 1
+}
+
+WORK_ITEM=''
+PLAN_RESULT=''
+USAGE='usage: estimate-effort --work-item <path> [--plan-result <path>]'
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --work-item|--plan-result)
+      if [ "$#" -lt 2 ] || [ -z "$2" ]; then
+        fiji_die "$1 requires a value"
+      fi
+      case "$1" in
+        --work-item) WORK_ITEM=$2 ;;
+        --plan-result) PLAN_RESULT=$2 ;;
+      esac
+      shift 2
+      ;;
+    -h|--help) fiji_die "$USAGE" ;;
+    *) fiji_die "unknown argument: $1; $USAGE" ;;
+  esac
+done
+
+[ -n "$WORK_ITEM" ] || fiji_die "$USAGE"
+[ -f "$WORK_ITEM" ] || fiji_die "work item not found: $WORK_ITEM"
+if [ -n "$PLAN_RESULT" ] && [ ! -f "$PLAN_RESULT" ]; then
+  fiji_die "plan result not found: $PLAN_RESULT"
+fi
+
+TASKS=0
+CRITERIA=0
+CI_CRITERIA=0
+OPERATIONAL=false
+OPERATIONAL_SEEN=false
+TESTING_WORK=false
+FIGMA=false
+FLOOR=''
+FLOOR_SOURCE=''
+
+# Walks the body once, after the frontmatter, outside fenced code blocks.
+section=''
+frontmatter=0
+fenced=false
+in_routing=false
+while IFS= read -r line || [ -n "$line" ]; do
+  line=${line%$'\r'}
+  if [ "$frontmatter" -lt 2 ]; then
+    if [ "$line" = '---' ]; then
+      frontmatter=$((frontmatter + 1))
+    elif [ "$frontmatter" -eq 1 ]; then
+      case "$line" in
+        'routing:'*) in_routing=true ;;
+        ' '*)
+          if [ "$in_routing" = true ]; then
+            case "$line" in
+              *'implementation_tier:'*) FLOOR=${line#*implementation_tier:}; FLOOR=${FLOOR//[ \"\']/} ;;
+              *'source:'*) FLOOR_SOURCE=${line#*source:}; FLOOR_SOURCE=${FLOOR_SOURCE//[ \"\']/} ;;
+            esac
+          fi
+          ;;
+        *) in_routing=false ;;
+      esac
+    fi
+    continue
+  fi
+  trimmed=$line
+  while [ "${trimmed# }" != "$trimmed" ]; do trimmed=${trimmed# }; done
+  case "$trimmed" in
+    '```'*)
+      if [ "$fenced" = true ]; then fenced=false; else fenced=true; fi
+      continue
+      ;;
+  esac
+  [ "$fenced" = false ] || continue
+  case "$line" in
+    '## '*)
+      section=${line#'## '}
+      while [ "${section% }" != "$section" ]; do section=${section% }; done
+      continue
+      ;;
+  esac
+  case "$section" in
+    'Acceptance Criteria')
+      if printf '%s\n' "$line" | grep -Eq '^[0-9]+\. '; then
+        CRITERIA=$((CRITERIA + 1))
+        case "$line" in
+          *'(verify: ci)'*) CI_CRITERIA=$((CI_CRITERIA + 1)) ;;
+        esac
+      fi
+      ;;
+    'Tasks and Subtasks')
+      case "$line" in
+        '- ['[' xX']'] '*) TASKS=$((TASKS + 1)) ;;
+      esac
+      ;;
+    'Operational Requirements')
+      if [ "$OPERATIONAL_SEEN" = false ] && [ -n "${line//[[:space:]]/}" ]; then
+        OPERATIONAL_SEEN=true
+        if ! printf '%s\n' "$line" | grep -Eiq '^[[:space:]]*[-*]?[[:space:]]*none([^[:alnum:]]|$)'; then
+          OPERATIONAL=true
+        fi
+      fi
+      ;;
+    'Testing Strategy')
+      if printf '%s\n' "$line" | grep -Eiq '(^|[^[:alnum:]])(migrations?|integration|end-to-end|e2e|design)([^[:alnum:]]|$)' &&
+        ! printf '%s\n' "$line" | grep -Eiq '^[[:space:]]*[-*]?[[:space:]]*(no|none)([^[:alnum:]]|$)|(^|[^[:alnum:]])(n/a|not needed|not required)([^[:alnum:]]|$)'; then
+        TESTING_WORK=true
+      fi
+      ;;
+    'Product Context')
+      case "$line" in
+        *figma.com/*) FIGMA=true ;;
+      esac
+      ;;
+  esac
+done < "$WORK_ITEM"
+
+[ "$frontmatter" -ge 2 ] || fiji_die "no frontmatter in $WORK_ITEM"
+
+OPEN_RISKS=0
+PLAN_ESTIMATE=null
+if [ -n "$PLAN_RESULT" ]; then
+  OPEN_RISKS=$(jq -r '(.risks // []) | length' "$PLAN_RESULT") || fiji_die "plan result is not JSON: $PLAN_RESULT"
+  estimate=$(jq -r '.evidence.effort_estimate | if type == "object" then .class else . end // empty' "$PLAN_RESULT")
+  case "$estimate" in
+    '') ;;
+    light|standard|deep) PLAN_ESTIMATE=$estimate ;;
+    *) fiji_die "evidence.effort_estimate is not light, standard, or deep: $estimate" ;;
+  esac
+fi
+
+SCORE=0
+if [ "$TASKS" -gt 8 ]; then SCORE=$((SCORE + 2)); elif [ "$TASKS" -ge 4 ]; then SCORE=$((SCORE + 1)); fi
+if [ "$CRITERIA" -gt 5 ]; then SCORE=$((SCORE + 2)); elif [ "$CRITERIA" -ge 3 ]; then SCORE=$((SCORE + 1)); fi
+[ "$CI_CRITERIA" -eq 0 ] || SCORE=$((SCORE + 1))
+[ "$OPERATIONAL" = false ] || SCORE=$((SCORE + 1))
+[ "$TESTING_WORK" = false ] || SCORE=$((SCORE + 1))
+[ "$FIGMA" = false ] || SCORE=$((SCORE + 1))
+[ "$OPEN_RISKS" -eq 0 ] || SCORE=$((SCORE + 1))
+case "$PLAN_ESTIMATE" in
+  deep) SCORE=$((SCORE + 2)) ;;
+  standard) SCORE=$((SCORE + 1)) ;;
+esac
+
+if [ "$SCORE" -ge 5 ]; then CLASS=deep; elif [ "$SCORE" -ge 2 ]; then CLASS=standard; else CLASS=light; fi
+
+# The Plan estimate raises the class, never lowers it.
+SOURCE=rubric
+rank() {
+  case "$1" in
+    light) printf 1 ;;
+    standard) printf 2 ;;
+    deep) printf 3 ;;
+    *) printf 0 ;;
+  esac
+}
+if [ "$(rank "$PLAN_ESTIMATE")" -gt "$(rank "$CLASS")" ]; then
+  CLASS=$PLAN_ESTIMATE
+  SOURCE=plan
+fi
+
+# A recorded tier is a floor, kept with its recorded source.
+case "$FLOOR" in
+  ''|light|standard|deep) ;;
+  *) fiji_die "routing.implementation_tier is not light, standard, or deep: $FLOOR" ;;
+esac
+RECORDED_FLOOR=null
+if [ -n "$FLOOR" ]; then
+  RECORDED_FLOOR=$FLOOR
+  if [ "$(rank "$FLOOR")" -gt "$(rank "$CLASS")" ]; then
+    CLASS=$FLOOR
+    SOURCE=${FLOOR_SOURCE:-rubric}
+  fi
+fi
+
+jq -cn \
+  --arg class "$CLASS" \
+  --argjson score "$SCORE" \
+  --arg source "$SOURCE" \
+  --argjson tasks "$TASKS" \
+  --argjson criteria "$CRITERIA" \
+  --argjson ci_criteria "$CI_CRITERIA" \
+  --argjson operational "$OPERATIONAL" \
+  --argjson testing "$TESTING_WORK" \
+  --argjson figma "$FIGMA" \
+  --argjson open_risks "$OPEN_RISKS" \
+  --arg plan_estimate "$PLAN_ESTIMATE" \
+  --arg recorded_floor "$RECORDED_FLOOR" \
+  '{class: $class, score: $score, source: $source, signals: {
+     tasks: $tasks, criteria: $criteria, ci_criteria: $ci_criteria,
+     operational_requirements: $operational, integration_or_migration_work: $testing,
+     figma: $figma, open_risks: $open_risks,
+     plan_estimate: (if $plan_estimate == "null" then null else $plan_estimate end),
+     recorded_floor: (if $recorded_floor == "null" then null else $recorded_floor end)}}'

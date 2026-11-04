@@ -85,6 +85,20 @@
         "pull_request": { "type": ["string", "null"] },
         "jira_context_comment_id": { "type": ["string", "null"] }
       }
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "source", "implementation_tier"],
+      "description": "Optional effort class recorded while model routing is on (Effort Class in references/model-routing.md); absent when routing is off or no class was recorded yet.",
+      "properties": {
+        "class": { "enum": ["light", "standard", "deep"] },
+        "source": { "enum": ["rubric", "plan", "user"] },
+        "implementation_tier": {
+          "enum": ["light", "standard", "deep"],
+          "description": "Effective Implementation tier; equals class in this version."
+        }
+      }
     }
   }
 }

@@ -19,6 +19,7 @@ bash test/test-release.sh
 bash test/test-verify-git-evidence.sh
 bash test/test-find-ai-models.sh
 bash test/test-model-binding.sh
+bash test/test-estimate-effort.sh
 bash test/test-apm-install.sh
 bash test/test-apm-mcp-upgrade.sh
 shellcheck scripts/validate scripts/release .apm/skills/fiji-orchestrate-development/scripts/* test/*.sh

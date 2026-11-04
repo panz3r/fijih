@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- With an `AI-MODELS.md`, `plan-approval` shows an effort class (`light`, `standard`, or `deep`) computed by the new `estimate-effort` script, which you can correct. Implementation records it in an optional `routing` block in the work item and a `Routed: implementation` Change Log line, for calibration only: it changes no model yet ([#52](https://github.com/panz3r/fijih/issues/52)).
+
 ## [0.7.1] - 2026-11-03
 
 ### Fixed
