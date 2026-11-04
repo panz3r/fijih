@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- The retrospective's routing review no longer reports a missing `Re-entry 1`: the first re-entry is numbered 2 because the first pass is attempt 1 ([#224](https://github.com/panz3r/fijih/issues/224)).
+
 ## [0.8.2] - 2026-11-04
 
 ### Fixed
