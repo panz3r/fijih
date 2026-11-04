@@ -1196,6 +1196,8 @@ grep -F 'A store counts as memory only when it stays outside the repository' "$S
   fiji_die "retrospective skill does not keep personal memory out of tracked files"
 grep -F 'references/routing-calibration.md' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective skill does not review a recorded effort class"
+grep -F 'so the first re-entry is numbered 2; count the entries, and report no gap for a missing' "$SKILLS_ROOT/fiji-retrospective/references/routing-calibration.md" >/dev/null || \
+  fiji_die "the retrospective reports the first re-entry's number 2 as a gap"
 grep -F 'Leave out task, criterion, and Change Log text.' "$SKILLS_ROOT/fiji-retrospective/references/routing-calibration.md" >/dev/null || \
   fiji_die "retrospective calibration data point may carry work-item text"
 grep -F 'A class never becomes a project learning' "$SKILLS_ROOT/fiji-retrospective/references/routing-calibration.md" >/dev/null || \
