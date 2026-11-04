@@ -502,10 +502,10 @@ grep -F -- 'or differs from it only by held work-item-only commits: `git log --f
 grep -F -- 'read locally because the tip may hold unpushed work-item-only commits' "$CONTRACT_ROOT/references/ci-evidence.md" >/dev/null || \
   fiji_die "the orchestrator compares runs to a tip GitHub cannot see"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'With `may_push: true`, push every unpushed commit only when one of them changes more than the work-item file or is a review fix commit, in Cleanup,' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+grep -F -- 'With `may_push: true`, push every unpushed commit only when one of them changes more than the work-item file or is a review fix commit (a Copilot pass or Review remediation commit that fixes a finding), in Cleanup,' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "fiji-deliver-change pushes work-item-only commits on their own"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'With `may_push: true`, push every unpushed commit only when one of them changes more than the work-item file or is a review fix commit, when the invocation says' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+grep -F -- 'With `may_push: true`, push every unpushed commit only when one of them changes more than the work-item file or is a review fix commit (a Copilot pass or Review remediation commit that fixes a finding), when the invocation says' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "fiji-address-pr-review pushes a result commit with no fix"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'Without `may_push: true`, commit the deletion, list every unpushed commit under `evidence.held_commits`, and return `outcome: blocked` as a hold-only block' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
@@ -987,9 +987,19 @@ grep -F 'Offer the optional wrap-up only when the run has ended' \
 grep -F 'except that a malformed result gets one format-only re-emit first' \
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "orchestrator blocks a malformed result without its format-only re-emit"
-grep -F 'route to post-cleanup reverification and leave the work item deleted' \
+grep -F 'If verified, leave the work item deleted and route by Resume Routing rows 1–2.' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
-  fiji_die "resume protocol restores a work item that cleanup deleted"
+  fiji_die "resume protocol restores a work item that cleanup deleted, or skips row 2 for it"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'never triggers verification on its own, except that an Implementation result validated in this session is verified before Risk Escalation decides `implementation-approval`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the Verify Rule skips verification before an automatic implementation-approval"
+grep -F 'From Local QA review on, no rule reads Jira for drift until a re-entry or a Plan amendment brings the work item back under row 4' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "lifecycle claims drift suspends every stage, which the interrupt does not accept"
+grep -F 'When the selected row instead dispatches a phase, or acts on an approval given automatically (row 7), act without waiting although a checkpoint is pending.' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the orchestrator waits at a checkpoint that routing passes automatically"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Run `fiji-finalize-work-item`, then route from row 1' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "row 14 always presents local-qa-review, ignoring Publish consent"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F '`fiji-deliver-change` Base Sync with that answer and that `evidence.base_moved`; after `base-synced`, Post-cleanup reverification; after `base-merge-resolved`, present `base-merge-review`' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
@@ -2209,7 +2219,7 @@ grep -F 'and `git worktree list --porcelain`, each optionally with `-C <work-ite
   "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the orchestrator cannot list worktrees"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'Before each phase'"'"'s `model-binding` run, Read that file again' \
+grep -F 'Before each phase spawn (before its `model-binding` run when there is one), Read that file again' \
   "$CONTRACT_ROOT/references/worktrees.md" >/dev/null || \
   fiji_die "a worktree run may switch FIJIh builds mid-run unnoticed"
 grep -F 'After the last task, sweep for statements the branch makes untrue.' \
