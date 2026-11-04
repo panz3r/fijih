@@ -370,13 +370,39 @@ grep -F -- 'or a conditional approval has approved C (its rework verified per Ch
   fiji_die "Resume Routing row 7 does not route a conditional approval that holds"
 grep -F -- 'and, for a conditional approval (Checkpoint Approval in [resume.md](resume.md)), that it is one.' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "a targeted repair is not told it carries a conditional approval"
-grep -F -- 'Ask everything in this first result: for each adjacent item that step 2'"'"'s context shows the change touches or would leave inconsistent but the issue does not name' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+grep -F -- 'asking everything in this first result so a targeted repair has nothing new to ask' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "Plan can leave adjacent scope questions to later repairs"
+grep -F -- 'A gap that already exists on the base and that the change neither touches nor worsens is not an adjacent item' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Plan asks about pre-existing gaps the change does not touch"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Ask, under `risks`, only about what the request or contradicted evidence leaves undecided' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+grep -F -- 'Prefix each `risks` entry by its kind: `Question:`' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Plan risks do not say which entries are questions, so the effort rubric counts them"
+grep -F -- 'Rules already in force that this change leaves as they are (existing required checks, review counts, merge methods) are not dependencies' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Plan records standing branch rules as Operational Requirements"
+grep -F -- 'keep the template'"'"'s None line unchanged as the section'"'"'s first line' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Plan may rewrite the Operational Requirements None line so the rubric reads it as a dependency"
+grep -F -- 'adding step 9'"'"'s prefix when it has none' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a Plan repair keeps unprefixed risks the rubric then counts"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Under `### Open questions`, mark each item the request answers' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a Plan repair leaves answered open questions at their old defaults"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'even when a class correction replaced that line' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "a class correction drops the signals from the Routed line"
+grep -F -- 'taking each open question at the default the plan states' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "Plan's effort estimate counts open questions a second time"
+grep -F -- 'None — this change needs no configuration outside the repository added, changed, or newly relied on.' "$CONTRACT_ROOT/assets/templates/work-item.md" >/dev/null || \
+  fiji_die "the work-item template's None line excludes every repository with a ruleset"
+grep -F -- '(Question|Permission):' "$CONTRACT_ROOT/scripts/estimate-effort" >/dev/null || \
+  fiji_die "estimate-effort counts Plan questions and permissions as open risks"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Ask, under `risks` with step 9'"'"'s prefixes, only about what the request or contradicted evidence leaves undecided' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "a Plan repair can ask new questions the request did not raise"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Keep under `risks`, unchanged, each risk the invocation passes (Inputs) that the repair does not resolve' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+grep -F -- 'A `concerns` gate from `minor` findings or residual risks does not count against it.' "$SKILLS_ROOT/fiji-retrospective/references/routing-calibration.md" >/dev/null || \
+  fiji_die "the retrospective cannot flag an over-estimated deep class once the critic reports concerns"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'Keep under `risks` each risk the invocation passes (Inputs) that the repair does not resolve (such as' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "a Plan repair turns non-blocking items into new questions"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| Narrowing | Only relaxes or removes criteria (`(verify: ci)` ones included)' "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
@@ -462,7 +488,7 @@ grep -F -- 'including a conditional approval whose rework has not yet run' "$CON
 grep -F -- 'a `user-request` re-review whose commits since the work item'"'"'s latest `Reviewed head` change only non-product files' "$CONTRACT_ROOT/references/model-routing.md" >/dev/null || \
   fiji_die "the non-product re-review tier uses a different range than the review itself"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'no later `Approved: plan-approval` or `Approved: scope change` entry (a pending Plan amendment)' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+grep -F -- '(a **pending Plan amendment**: the Change Log'"'"'s latest `Scope change:` entry has no later `Approved: plan-approval` or `Approved: scope change` entry)' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "a Plan repair misreads a pending amendment after source reconciliation"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '**Work-item-only commits wait.** From Delivery on, an invocation with `may_push: true` pushes only when an unpushed commit changes more than the work-item file' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
@@ -2034,7 +2060,8 @@ grep -F 'A block after step 4 first discards the uncommitted work-item file' \
 grep -F "A CI-only criterion first identified here goes back through step 3's check" \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill writes a CI-only criterion its step 3 never gated"
-grep -F 'list the URL in Product Context as unread and add a risk naming the design decisions that depend on it' \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'list the URL in Product Context as unread and add an `Unverified:` risk naming the design decisions that depend on it' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "draft skill has no fallback when Figma is unavailable"
 grep -F "the skill's entry rule (the first paragraph of its Procedure)" \
@@ -2092,7 +2119,7 @@ grep -F 'made exactly as named once a recorded user decision grants it' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implementation asks again for an outside write the plan approval granted"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'Ask under `risks` for permission to make each write as named' \
+grep -F 'Ask under `risks`, as `Permission: <write>`, for permission to make each write as named' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "plan leaves permission for outside writes to implementation"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -2386,7 +2413,7 @@ grep -F 'a class correction (Effort Class in [model-routing.md](model-routing.md
 grep -F 'also check the `routing` block per Effort Class in [model-routing.md](model-routing.md)' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume may accept a routing block that disagrees with the Change Log"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F '`Routed: implementation — <class> (score <score>; source <source>; binding <binding>)`' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+grep -F '`Routed: implementation — <class> (score <score>; source <source>; binding <binding>; signals <signals>)`' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "Implementation may not record the effort class"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F '`evidence.effort_estimate` as' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \

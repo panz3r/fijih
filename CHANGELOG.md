@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- The effort class no longer rates nearly every work item `deep`. Plan records an Operational Requirements entry only for configuration this change needs added, changed, or newly relied on, not rules already in force such as a required check. It marks its `risks` as `Question:`, `Permission:`, or `Unverified:`, and the rubric no longer counts questions or permissions as open risks. Plan asks only about adjacent items the change touches, and judges its own estimate at its stated defaults. The `Routed: implementation` line records the signals that scored, and the retrospective flags a `deep` item with no `fail` gate as a possible over-estimate ([#223](https://github.com/panz3r/fijih/issues/223)).
+
 ## [0.8.2] - 2026-11-04
 
 ### Fixed

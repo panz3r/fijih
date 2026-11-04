@@ -96,6 +96,15 @@ work_item 1 1 0 "$NONE" "$UNIT" 'Design: https://www.figma.com/file/abc'; expect
 work_item 1 1 0 "$NONE" "$UNIT" ''
 printf '{"risks":["Unclear owner."],"evidence":{}}' > "$PLAN"
 expect 'plan risks' .score 1 --plan-result "$PLAN"
+printf '{"risks":["Question: Include archived items? (default: no)","permission: toggle the flag in staging"],"evidence":{}}' > "$PLAN"
+expect 'questions and permissions are not open risks' .signals.open_risks 0 --plan-result "$PLAN"
+expect 'questions and permissions score nothing' .score 0 --plan-result "$PLAN"
+printf '{"risks":["Question: Include archived items? (default: no)","Unverified: Figma frame unread."],"evidence":{}}' > "$PLAN"
+expect 'unverified reads are open risks' .signals.open_risks 1 --plan-result "$PLAN"
+printf '{"risks":[{"note":"x"},null,"  Question: indented (default: no)"],"evidence":{}}' > "$PLAN"
+expect 'non-string risks count, indented questions do not' .signals.open_risks 2 --plan-result "$PLAN"
+printf '{"risks":"not a list","evidence":{}}' > "$PLAN"
+if "$SCRIPT" --work-item "$ITEM" --plan-result "$PLAN" 2>/dev/null; then fail 'non-array risks accepted'; fi
 printf '{"risks":[],"evidence":{"effort_estimate":{"class":"standard","rationale":"Two packages."}}}' > "$PLAN"
 expect 'plan estimate standard score' .score 1 --plan-result "$PLAN"
 expect 'plan estimate raises class' .class standard --plan-result "$PLAN"
