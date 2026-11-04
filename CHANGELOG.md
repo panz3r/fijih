@@ -7,6 +7,8 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Fixed
 
 - A targeted repair that changes only the work item no longer makes `implementation-approval` required by leaving its unchanged validations `not-run` without listing their input paths: naming the commit where each passed, and that only the work-item file changed since, now counts, and the orchestrator checks it with `git diff --name-only` ([#218](https://github.com/panz3r/fijih/issues/218)).
+- Finalize no longer lists what the source issue, or your answer to Plan's question about an adjacent item, puts out of scope as a follow-up, so a clean Local QA with Publish consent now goes straight to Delivery; work you postponed at `plan-approval` or later still counts ([#217](https://github.com/panz3r/fijih/issues/217)).
+- A Publish or Notify consent, or an effort-class correction, given together with the `plan-approval` decision is no longer declined by Implementation and reported as an orchestration error: every phase keeps those words in the decision it records and leaves them to the orchestrator ([#213](https://github.com/panz3r/fijih/issues/213)).
 
 ## [0.8.0] - 2026-11-04
 
