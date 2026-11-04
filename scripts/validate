@@ -665,6 +665,30 @@ grep -F 'unless one was made after both the user'"'"'s latest message and the la
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'the Quality Gate is stale when `git log --no-merges --format= --name-only <branch tip> ^<Reviewed head> ^<approval commit>` lists a product file' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "a Review remediation fix may reach the Jira handoff with a stale Quality Gate"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A behaviour you can reproduce only through a path no entry point reaches is a note, not a finding.' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review gates on edge cases no entry point reaches"
+grep -F 'published or not; an edge case an exported function of such a package can reach stays a finding' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review may hide a reachable edge case of a published package as a note"
+grep -F 'Notes never change the gate (step 5) and are never follow-ups.' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review notes may change the gate"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'notes under `evidence.notes` (`[]` when there are none)' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review may return notes where the orchestrator does not look"
+grep -F 'each followed back until it fixes the input or reaches an entry point' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review may call an edge case unreachable without following pass-through callers"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the Quality Gate, its `Notes` (labelled as not affecting the gate), and its reviewed head' "$CONTRACT_ROOT/references/opt-in-checkpoints.md" >/dev/null || \
+  fiji_die "a skipped local-qa-review may hide Quality Gate notes"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'shows that review'"'"'s gate, findings, notes (labelled as not affecting the gate), and `risks`' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "notes from a review-fix re-review are never presented"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'The Quality Gate'"'"'s `Notes` are neither risks nor follow-ups.' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
+  fiji_die "finalize may turn Quality Gate notes into follow-ups"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'The Quality Gate'"'"'s `Notes` are none of these: they neither warrant a comment nor appear in one.' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
+  fiji_die "the Jira handoff may carry Quality Gate notes"
 grep -F 'FIJIₕ'"'"'s own later steps (such as Delivery with its change intent and pull request' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
   fiji_die "Finalize may list a later lifecycle step as a follow-up and stop a Publish run at local-qa-review"
 grep -F 'or the user'"'"'s answer to Plan'"'"'s question about an item the issue does not name, was never part of this change, so it is not a follow-up.' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
@@ -753,8 +777,8 @@ card_order=$(grep -oE '^[1-5]\. \*\*(Decision|What happens next|What changed|Que
 [ "$card_order" = 'Decision|What happens next|What changed|Questions|Options' ] || \
   fiji_die "the checkpoint decision card sections are missing or out of order: $card_order"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Show these at every presentation, even when unchanged: the local branch line (Definitions in [references/lifecycle.md](references/lifecycle.md)), failed or deferred checks, the result'"'"'s `risks` (residual risks included; with no result from this session, the risks the work item records), and any commits a result listed under' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
-  fiji_die "the decision card may drop failed checks, risks, or held commits"
+grep -F -- 'Show these at every presentation, even when unchanged: the local branch line (Definitions in [references/lifecycle.md](references/lifecycle.md)), failed or deferred checks, the result'"'"'s `risks` (residual risks included; with no result from this session, the risks the work item records), at `local-qa-review` the Quality Gate'"'"'s notes (the latest Quality review result'"'"'s `evidence.notes`, or, with none from this session, the Quality Gate'"'"'s `Notes` in the work item), labelled as not affecting the gate, and any commits a result listed under' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
+  fiji_die "the decision card may drop failed checks, risks, Quality Gate notes, or held commits"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'Read the whole `Jira handoff draft` entry first, continuing with offset and limit to its end (the end of the Review Record section), never from a search excerpt' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "jira-handoff verification may check a partly read draft"
@@ -2413,7 +2437,7 @@ grep -F 'or a `review-remediation` answer row 19 passes on, the checkpoint name 
 grep -F 'or follows the user'"'"'s decision at the `review-remediation` checkpoint (an approval or any other decision)' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "address skill ignores a non-approving review-remediation decision"
-grep -F 'On a scoped review, carry forward each previous finding and residual risk outside the scope' \
+grep -F 'and each such note whose reachability evidence still holds there' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "a scoped quality re-review drops earlier findings and risks"
 grep -F 'Stage and commit only the work-item file. Before your first edit, when the work-item file has uncommitted changes' \
