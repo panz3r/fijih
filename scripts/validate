@@ -1786,9 +1786,26 @@ grep -F '`plan-approval` → Implementation (after a Plan amendment, the Amendme
 grep -F 'that adds or changes tasks but no criterion re-enters Implementation with reason' \
   "$CONTRACT_ROOT/references/scope-change.md" >/dev/null || \
   fiji_die "lifecycle has no route for an answer that changes only tasks"
-grep -F 'or the user'"'"'s answer to this phase'"'"'s own blocked question that changes tasks, grants or refuses a write a task names, or, as an approved scope change, changes acceptance criteria, and no re-entry reason) is not a re-entry' \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or the user'"'"'s answer to this phase'"'"'s own blocked question that changes tasks, grants or refuses a write a task names, or, as an approved scope change, changes acceptance criteria, including a request a `source-reconciliation` result declined while this phase was suspended, and no re-entry reason) is not a re-entry' \
   "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement skill counts its own answered question as a re-entry"
+grep -F 'A part of the decision that changes a criterion or task no pending difference names (such as relaxing another criterion) adopts nothing here' "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "reconciliation may apply an extra criterion change no Jira difference names"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or removes or relaxes a criterion that a Testing Strategy check or Operational Requirements entry names' "$SKILLS_ROOT/fiji-reconcile-source/references/after-approval.md" >/dev/null || \
+  fiji_die "a removal adopted by reconciliation strands a Testing Strategy check or Operational Requirements entry"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A user-declined request in that result that changes a criterion no pending difference named is then a scope change answering `source-reconciliation`' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a declined extra request at source-reconciliation has no route"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F '| 8 | C set other than `source-reconciliation`, and the user asked for more work' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "row 8 takes a source-reconciliation request it has no action for"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a `source-reconciliation` result in this session declined a request of the user'"'"'s that Checkpoint Approval makes a scope change' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "no routing row carries a declined source-reconciliation request while Implementation is suspended"
+grep -F 'and update each Testing Strategy check, check task, and Operational Requirements entry that names a criterion it removes or relaxes' "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
+  fiji_die "a Plan repair that removes a criterion leaves its checks stale"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'since the previous `Reviewed head` (the whole branch diff when there is none)' \
   "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
@@ -2499,7 +2516,8 @@ grep -F 'Otherwise the work item is new: route by Resume Routing row 3.' \
 grep -F 'any other value is contradictory state (row 22), reported with the found and installed values' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume accepts an unknown work-item schema or workflow version"
-grep -F 'with any other decision from the user in this session that row 8 does not take' \
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or C `source-reconciliation` with any decision from the user in this session, or C `review-remediation` with any other decision that row 8 does not take' \
   "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "resume routing loops on a non-approving reconciliation or remediation decision"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text

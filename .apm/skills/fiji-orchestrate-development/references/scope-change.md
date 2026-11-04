@@ -26,7 +26,7 @@ The writer depends on where the answer arrives. A scope change answered alongsid
 
 | The answer arrives | Narrowing | Inline |
 |---|---|---|
-| To a blocked Implementation result, or at `implementation-approval` | `fiji-implement-work-item`, as a targeted repair | `fiji-implement-work-item`, as a targeted repair |
+| To a blocked Implementation result, at `implementation-approval`, or declined by a `source-reconciliation` result while Implementation is suspended (Checkpoint Approval in [resume.md](resume.md)) | `fiji-implement-work-item`, as a targeted repair | `fiji-implement-work-item`, as a targeted repair |
 | At `local-qa-review`, `ready-for-review`, or `jira-handoff` | `fiji-finalize-work-item` Scope record, then present the same checkpoint again (at `jira-handoff`, after the Jira handoff Draft rewrites the draft it marked stale), unless a conditional approval has approved it (Checkpoint Approval in [resume.md](resume.md)) | Re-enter Implementation with reason `user-request` |
 | To a blocked Delivery, Copilot pass, or Review remediation result, or at `review-remediation` | `fiji-finalize-work-item` Scope record, then re-run Delivery, or re-invoke `fiji-address-pr-review` with the rest of the answer | Re-enter Implementation with reason `user-request` |
 
