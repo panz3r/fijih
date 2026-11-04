@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- A targeted repair that changes only the work item no longer makes `implementation-approval` required by leaving its unchanged validations `not-run` without listing their input paths: naming the commit where each passed, and that only the work-item file changed since, now counts, and the orchestrator checks it with `git diff --name-only` ([#218](https://github.com/panz3r/fijih/issues/218)).
+
 ## [0.8.0] - 2026-11-04
 
 ### Added

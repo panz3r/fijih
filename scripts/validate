@@ -228,6 +228,17 @@ grep -F -- '- its `evidence.user_questions` is non-empty: a decision or assumpti
 grep -F -- '- any of its `validations` is `failed`, unless its `details` name the base commit, each of its failures, and the evidence that the base commit gives each one too (a pre-existing failure, per `fiji-implement-work-item`), or `not-run` unless its `details`: quote the user'"'"'s decision to defer it; or name the Testing Strategy entry or project instruction that leaves it to CI and the workflow job that runs it on the pull request (A Check Left to CI in [ci-evidence.md](ci-evidence.md)); or name its inputs (paths or globs) and the commit since which none of them changed (one where it passed, or the base branch);' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "a deferred or CI-only validation stops implementation-approval again"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'say that only the work-item file changed since then and the validation does not read it (checked per Checkpoint Verification' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a work-item-only repair's unchanged validations stop implementation-approval"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- 'its `details` may instead name that commit and its result and say that only the work-item file changed since then and the validation does not read it.' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "implement skill makes a work-item-only repair list unchanged inputs as paths"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '`git diff --name-only <commit> <tip>` prints only `<work-item path>`, the validation does not read the work-item file (its command' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "the orchestrator does not verify a work-item-only not-run validation"
+grep -F -- 'A record may instead name the commit where it passed and say that only the work item changed since then' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
+  fiji_die "quality review may fail a work-item-only not-run validation as missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A validation that the work item'"'"'s Testing Strategy or the project'"'"'s instructions leave to CI also stays `not-run`, with that entry or instruction named in its `details`' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement does not record why a CI-only validation did not run"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -400,7 +411,7 @@ grep -F -- 'or name its inputs (paths or globs) and the commit since which none 
 grep -F -- 'A `not-run` validation whose `details` name its unchanged inputs: `git log --format=%h <commit>..<tip> -- <inputs>` prints no commit' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "implementation-approval accepts unchanged inputs without checking the diff"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'Record the same in the Implementation Record as `<validation>: not-run — inputs unchanged since <commit> (<paths or globs>)`.' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+grep -F -- 'Record the same in the Implementation Record as `<validation>: not-run — inputs unchanged since <commit> (<paths or globs>)`, or, for a work-item-only change, `<validation>: not-run — only the work item changed since <commit>, where it passed (<result cited>)`.' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "implement does not report a validation skipped for unchanged inputs"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'A validation recorded `not-run` because none of its inputs changed is not missing either: its earlier result stands.' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
