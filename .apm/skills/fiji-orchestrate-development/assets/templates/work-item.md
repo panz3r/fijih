@@ -46,7 +46,7 @@ so that I receive value.
 
 ## Operational Requirements
 
-None — delivery depends only on in-repository configuration.
+None — this change needs no configuration outside the repository added, changed, or newly relied on.
 
 ## File List
 
