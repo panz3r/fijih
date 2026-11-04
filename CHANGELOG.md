@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- At `source-reconciliation`, a decision that also asks to change a criterion or task no Jira difference names is no longer applied or dropped silently: reconciliation adopts only the Jira differences and declines the extra part, which the orchestrator then routes as a scope change. An approved removal of a criterion that a Testing Strategy check or Operational Requirements entry names now goes through a Plan amendment, so neither is left stale ([#225](https://github.com/panz3r/fijih/issues/225)).
+
 ## [0.8.2] - 2026-11-04
 
 ### Fixed
