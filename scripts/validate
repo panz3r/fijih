@@ -1114,6 +1114,26 @@ grep -F 'check each remaining specific term outside the items above against the 
   fiji_die "retrospective skill lacks the redaction allowlist check"
 grep -F 'A store counts as memory only when it stays outside the repository' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
   fiji_die "retrospective skill does not keep personal memory out of tracked files"
+grep -F 'references/routing-calibration.md' "$SKILLS_ROOT/fiji-retrospective/SKILL.md" >/dev/null || \
+  fiji_die "retrospective skill does not review a recorded effort class"
+grep -F 'Leave out task, criterion, and Change Log text.' "$SKILLS_ROOT/fiji-retrospective/references/routing-calibration.md" >/dev/null || \
+  fiji_die "retrospective calibration data point may carry work-item text"
+grep -F 'A class never becomes a project learning' "$SKILLS_ROOT/fiji-retrospective/references/routing-calibration.md" >/dev/null || \
+  fiji_die "retrospective may offer a threshold override FIJIₕ does not read"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Count `fail` gates, not re-entries' "$SKILLS_ROOT/fiji-retrospective/references/routing-calibration.md" >/dev/null || \
+  fiji_die "retrospective calibration verdict may count one failure twice"
+grep -F 'in an effort-class calibration data point, the fields Feedback in' "$SKILLS_ROOT/fiji-retrospective/references/feedback-issues.md" >/dev/null || \
+  fiji_die "feedback redaction strips the values a calibration data point needs"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Skills with `FIJIₕ routing: shadow` and no table' "$SKILLS_ROOT/fiji-setup-project/references/model-routing.md" >/dev/null || \
+  fiji_die "setup-project does not propose shadow routing by default"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Say in one more line what `shadow` does' "$SKILLS_ROOT/fiji-setup-project/references/model-routing.md" >/dev/null || \
+  fiji_die "setup-project does not say what shadow routing records"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- **Routing**: only when the work item has a `routing` block' "$SKILLS_ROOT/fiji-help/SKILL.md" >/dev/null || \
+  fiji_die "fiji-help does not report a recorded effort class"
 grep -F 'request review from every member of the owning team except the pull request author' \
   "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
   fiji_die "deliver skill does not request every owning-team member"

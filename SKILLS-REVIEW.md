@@ -250,6 +250,7 @@ Graded in the 0.5.0 cycle after review-body findings were added (earlier rounds 
 - **An `echo` of `$?` is off the list** (#118, reopened). The summary of the orchestrator's allowed commands names it explicitly.
 - **No duplicate follow-ups (#96):** the wrap-up names a follow-up already filed (a `deferred` disposition or a link on the Jira issue) instead of suggesting it again. Reviewed together: C (6/10: a follow-up filed while `jira-handoff` is pending missed the posted comment; a deferred review finding raised again was fixed), then B (8/10: an approval that edits the handoff draft re-entered Implementation), then A (9/10).
 - **#121 finding closed:** a phase result the orchestrator rejected because of the phase's own output is a FIJIₕ feedback candidate. Review: triaged against current text, then C (7/10: the check-status read named no allowed command; a kept decision survived a blocked retarget; setup called routing on when the file named no model), then A (9/10).
+- **Routing review (#53):** when the work item records an effort class, the retrospective reads it back from the work item's history per the new on-demand `references/routing-calibration.md`: class, source and estimate, the signals rebuilt from the copy `plan-approval` scored, each `quality.gate` value in order, and the re-entries, with a one-line verdict. A likely under- or over-estimate becomes a redacted calibration comment on the `Effort class calibration` issue, never a project learning, since thresholds are fixed; `feedback-issues.md` step 2 now keeps those values and counts. Review: C (6/10): the gate history came from Change Log text no skill writes, the verdict counted each failure twice, and redaction stripped the data point's numbers; confirmation A (9/10).
 
 ### fiji-help: A
 
@@ -259,6 +260,7 @@ Graded in the 0.5.0 cycle after review-body findings were added (earlier rounds 
 
 - **Reports `base-merge-review`** (#87). Stage names that checkpoint when an unpushed resolved merge follows Cleanup.
 - **Pause and Branch lines (#159):** help reports the pause type from Definitions in lifecycle.md and the local branch line, and detects a Copilot review request with no review after it at T `delivery-complete` as `waiting on someone else`. Reviewed with the orchestrator's #159 change: C (6/10), then A (9/10).
+- **Routing line (#53):** with a `routing` block, help reports the class, source, score and Implementation binding, and says the class changes no model in this version; a mismatch is left to resume.md step 7. Review: no findings on this file in either round.
 ### fiji-diagnostic: A
 
 - **Scope boundary.** Install, upgrade, and readiness belong to `fiji-setup-project`. This skill checks only that the install matches its lock.
@@ -274,6 +276,7 @@ Graded in the 0.5.0 cycle after review-body findings were added (earlier rounds 
   - P2: the model-routing status (`available`, `unavailable`, `off`) has no rule for when each applies and does not match the Output statuses or what the orchestrator's Preflight reports.
   - P3: no fallback when the reference files are not installed yet; no route for reading the target version's routing reference in an upgrade preview.
 - **#121 findings closed:** model routing reports `available`/`unavailable` under Environment and `off` under Conventions when `AI-MODELS.md` names no model for the runtime; the target version's routing reference is read through a remote route. Review: triaged against current text, then C (7/10: the check-status read named no allowed command; a kept decision survived a blocked retarget; setup called routing on when the file named no model), then A (9/10).
+- **Shadow explained (#53):** the routing proposal adds one line saying each phase still runs on its tier and `shadow` also records the effort class, which `/fiji-retrospective` reports on. Review: C (6/10) overall, where this line first said shadow changes no model; confirmation A (9/10).
 
 ### fiji-prepare-jira-issue: A
 
