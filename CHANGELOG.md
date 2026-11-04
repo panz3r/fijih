@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- A Publish or Notify consent, or an effort-class correction, given together with the `plan-approval` decision is no longer declined by Implementation and reported as an orchestration error: every phase keeps those words in the decision it records and leaves them to the orchestrator ([#213](https://github.com/panz3r/fijih/issues/213)).
+
 ## [0.8.0] - 2026-11-04
 
 ### Added
