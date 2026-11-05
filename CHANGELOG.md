@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Ready-for-review follows the project's review process. When `AGENTS.md` puts a step, such as a pre-review check, between marking the pull request ready and the first reviewer request, or has a check, a bot, or the author make that request, FIJIₕ marks the pull request ready, requests no one, and records the rule it followed. The waiting report then names the next step and who starts it. Re-requests after a fix stay FIJIₕ's, and projects without such a rule keep today's behaviour ([#240](https://github.com/panz3r/fijih/issues/240)).
+
 ## [0.9.0] - 2026-11-05
 
 ### Added

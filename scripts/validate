@@ -2498,6 +2498,29 @@ done
 grep -F 'never under the result'"'"'s `artifacts`. Before returning it, confirm each item' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
   fiji_die "the artifacts rule splits Implementation's success checklist from its lead-in"
 
+# The project's review process owns the first reviewer request when it says so (#240).
+[ -s "$SKILLS_ROOT/fiji-deliver-change/references/review-process.md" ] || fiji_die "the project review-process reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'follow `{project-root}/.agents/skills/fiji-deliver-change/references/review-process.md` for marking it ready and for the first request' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "Ready-for-review may request reviewers before the project's own review step"
+grep -F 'FIJIₕ runs none of the project'"'"'s steps and makes no first human request itself.' "$SKILLS_ROOT/fiji-deliver-change/references/review-process.md" >/dev/null || \
+  fiji_die "Ready-for-review may make a request the project's process owns"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'While the Change Log records `Review requests: by the project'"'"'s process` and the pull request timeline shows no `review_requested` event for a human reviewer or a team and no submitted human review, human review is not clear.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "human review may count as clear before the project's process requested anyone"
+grep -F 'show instead that Ready-for-review will request nobody' "$CONTRACT_ROOT/references/review-readiness.md" >/dev/null || \
+  fiji_die "the plan-approval preview may name reviewers the project's process requests"
+for f in "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" "$SKILLS_ROOT/fiji-deliver-change/references/review-process.md" "$CONTRACT_ROOT/references/review-readiness.md"; do
+  grep -F 'puts a step between marking the pull request ready and the first reviewer request, or has someone other than the delivery make that request' "$f" >/dev/null || \
+    fiji_die "$f words the project review-process trigger differently"
+done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a `Review requests: by the project'"'"'s process` Change Log entry with no `review_requested` event yet for a human reviewer or a team and no human review submitted' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "no routing row waits while the project's process has requested nobody"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'when the Change Log records `Review requests: by the project'"'"'s process` the pull request timeline shows a `review_requested` event for a human reviewer or a team, or a submitted human review' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "the Jira handoff may run before the project's process requested anyone"
+
 # Effort class (#52).
 [ -x "$CONTRACT_ROOT/scripts/estimate-effort" ] || fiji_die "estimate-effort is missing or not executable"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
