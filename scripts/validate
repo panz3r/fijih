@@ -689,7 +689,7 @@ grep -F 'that both answers open findings (accepting, deferring, or declining one
 grep -F 'unless one was made after both the user'"'"'s latest message and the latest phase result' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "an approval in a new turn may dispatch a phase before checking for source drift"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'the Quality Gate is stale when `git log --no-merges --format= --name-only <branch tip> ^<Reviewed head> ^<approval commit>` lists a product file' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F 'The Quality Gate is stale when `git log --no-merges --format= --name-only <branch tip> ^<Reviewed head> ^<approval commit>` lists a product file' "$CONTRACT_ROOT/references/review-fix-re-review.md" >/dev/null || \
   fiji_die "a Review remediation fix may reach the Jira handoff with a stale Quality Gate"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'A behaviour you can reproduce only through a path no entry point reaches is a note, not a finding.' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
@@ -707,7 +707,7 @@ grep -F 'each followed back until it fixes the input or reaches an entry point' 
 grep -F 'the Quality Gate, its `Notes` (labelled as not affecting the gate), and its reviewed head' "$CONTRACT_ROOT/references/opt-in-checkpoints.md" >/dev/null || \
   fiji_die "a skipped local-qa-review may hide Quality Gate notes"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'shows that review'"'"'s gate, findings, notes (labelled as not affecting the gate), and `risks`' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F 'shows that review'"'"'s gate, findings, notes (labelled as not affecting the gate), and `risks`' "$CONTRACT_ROOT/references/review-fix-re-review.md" >/dev/null || \
   fiji_die "notes from a review-fix re-review are never presented"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'The Quality Gate'"'"'s `Notes` are neither risks nor follow-ups.' "$SKILLS_ROOT/fiji-finalize-work-item/SKILL.md" >/dev/null || \
@@ -724,11 +724,14 @@ grep -F 'an item the source issue asks for that the user, in words a Change Log 
 grep -F 'items the Jira issue itself lists as out of scope are not deferred scope.' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
   fiji_die "the Jira handoff may repeat the issue's own out-of-scope list as deferred scope"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'Copilot-pass fixes come before that approval, which presented them, so they never make the gate stale' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F 'Copilot-pass fixes come before that approval, which presented them, so they never make the gate stale' "$CONTRACT_ROOT/references/review-fix-re-review.md" >/dev/null || \
   fiji_die "Copilot-pass fixes may trigger a review-fix re-review on every run"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'When the Quality Gate is stale (Review-fix re-review in [lifecycle.md](lifecycle.md)), `fiji-quality-review` as a review-fix re-review' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+grep -F 'When the Quality Gate is stale ([review-fix-re-review.md](review-fix-re-review.md)), `fiji-quality-review` as a review-fix re-review' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "no routing row starts a review-fix re-review"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When the user asked in this session for a Local QA re-review and the Quality Gate is stale ([review-fix-re-review.md](review-fix-re-review.md))' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "row 20 does not send a requested Local QA re-review to review-fix-re-review.md"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'or the invocation says this is a review-fix re-review, scope the review' "$SKILLS_ROOT/fiji-quality-review/SKILL.md" >/dev/null || \
   fiji_die "a review-fix re-review may review the whole branch"
@@ -737,8 +740,12 @@ grep -F 'or a `quality-fail` re-entry whose gate commit, named in the latest `Re
   fiji_die "Delivery may treat a quality-fail rework of a ready pull request as a first delivery"
 grep -F 'A decision that asks only for a Local QA re-review is neither an approval nor more work' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
   fiji_die "a Local QA re-review request at a checkpoint may start a no-op rework"
-grep -F 'In an earlier phase, run nothing for the request' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+grep -F 'In an earlier phase, run nothing for the request' "$CONTRACT_ROOT/references/review-fix-re-review.md" >/dev/null || \
   fiji_die "a Local QA re-review request before remote review may start a premature handoff"
+[ -s "$CONTRACT_ROOT/references/review-fix-re-review.md" ] || fiji_die "the review-fix re-review reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [review-fix-re-review.md](review-fix-re-review.md): phase `remote-review` with human review clear' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the orchestrator has no trigger to read the review-fix re-review rules"
 grep -F 'Do this from row 1 on every invocation and for every decision the user gives (step 4)' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the decision path may skip the source-drift read"
 grep -F 'so never re-present or act on a checkpoint from memory; row 4'"'"'s source-drift read runs before step 5' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
@@ -852,8 +859,10 @@ grep -F 'every section this list does not name, the Quality Gate included, stays
 grep -F -- 'write each input as its source gives it (the user'"'"'s words verbatim, evidence as read, and subphases, contexts, and transitions by the names the skill uses), and add no directive beyond them' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase-contract lets a brief widen or waive the owning skill"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F -- 'whose latest review'"'"'s `commit_id` is `<presented tip>` or an ancestor of it has a `review_requested` event after that review' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+grep -F -- 'whose latest review'"'"'s `commit_id` is `<presented tip>` or an ancestor of it has a `review_requested` event after that review' "$CONTRACT_ROOT/references/review-readiness.md" >/dev/null || \
   fiji_die "Ready-for-review verification skips the re-requests a rework owes"
+grep -F 'of a pull request already marked ready, apply the Re-request Check in [review-readiness.md](review-readiness.md).' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "Result Validation does not send a reworked ready pull request to the Re-request Check"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- 'present each entry at the next checkpoint or report, never as the phase'"'"'s risk' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
   fiji_die "phase-contract does not surface requests a phase declined"
@@ -1002,7 +1011,7 @@ grep -F 'Run `fiji-finalize-work-item`, then route from row 1' "$CONTRACT_ROOT/r
   fiji_die "row 14 always presents local-qa-review, ignoring Publish consent"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F '`fiji-deliver-change` Base Sync with that answer and that `evidence.base_moved`; after `base-synced`, Post-cleanup reverification; after `base-merge-resolved`, present `base-merge-review`' \
-  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  "$CONTRACT_ROOT/references/base-merge-review.md" >/dev/null || \
   fiji_die "resume protocol has no route to merge a base branch that moved after cleanup"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'On any other conflict, run `git merge --abort` and return `blocked`' \
@@ -1047,9 +1056,13 @@ grep -F 'The branch holds an unpushed resolved merge when any of them is a merge
   "$CONTRACT_ROOT/references/base-merge-review.md" >/dev/null || \
   fiji_die "orchestrator cannot tell a resolved merge from a clean one"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'when any commit it lacks is a resolved merge ([base-merge-review.md](base-merge-review.md)), `fiji-deliver-change` Base Sync push when the user approved it at `base-merge-review` in this session, and otherwise present that checkpoint' \
-  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+grep -F 'when any commit it lacks is a resolved merge (Resolved or Clean below), `fiji-deliver-change` Base Sync push when the user approved it at `base-merge-review` in this session, and otherwise present that checkpoint' \
+  "$CONTRACT_ROOT/references/base-merge-review.md" >/dev/null || \
   fiji_die "resume routing may push an unreviewed resolved merge"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a merge follows the cleanup commit on the tip'"'"'s first-parent chain, route by Routing After Cleanup in [base-merge-review.md](base-merge-review.md).' \
+  "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "resume row 2 does not route base-sync cases after cleanup to base-merge-review.md"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F -- '| `fiji-deliver-change` Base Sync push of a reviewed merge | One correction comment, exactly as approved at `base-merge-review` |' \
   "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \

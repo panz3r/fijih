@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- The orchestrator reads about 740 fewer words on every run: the review-fix re-review, the reviewer re-request check after a rework of a ready pull request, and the base-sync routing after Cleanup moved from its always-read files to on-demand references read only when those cases apply ([#228](https://github.com/panz3r/fijih/issues/228)).
+
 ## [0.8.3] - 2026-11-04
 
 ### Fixed

@@ -1,10 +1,14 @@
 # Base Merge Review
 
-Read this when a blocked Post-cleanup reverification asks to merge the moved base (`evidence.base_moved`) and reports that the merge will conflict, or when Resume Routing row 2 in [resume.md](resume.md) finds an unpushed merge on top of the cleanup commit.
+Read this when a blocked Post-cleanup reverification asks to merge the moved base (`evidence.base_moved`) and reports that the merge will conflict, or when Resume Routing row 2 in [resume.md](resume.md) routes by Routing After Cleanup below.
 
 ## Approval to Resolve
 
 Pass Base Sync the user's approval to resolve conflicts only when the user's answer asks for the conflicts to be resolved, in the user's words. An approval to merge that does not mention them lets Base Sync abort on the conflict, as its reference says. Never have conflicts resolved any other way, such as by a subagent outside Base Sync. Base Sync's resolve run binds its model with `--subphase base-sync-resolve` ([model-routing.md](model-routing.md)).
+
+## Routing After Cleanup
+
+For Resume Routing row 2 in [resume.md](resume.md), in this order: when the pull request head lacks the branch tip: when any commit it lacks is a resolved merge (Resolved or Clean below), `fiji-deliver-change` Base Sync push when the user approved it at `base-merge-review` in this session, and otherwise present that checkpoint; when every commit it lacks is the cleanup commit, a work-item-only commit before it, or a clean merge, Cleanup (push only); otherwise Post-cleanup reverification, which reports the extra commit. When the user approved in this session the merge a blocked Post-cleanup reverification asked about (its `evidence.base_moved`), `fiji-deliver-change` Base Sync with that answer and that `evidence.base_moved`; after `base-synced`, Post-cleanup reverification; after `base-merge-resolved`, present `base-merge-review`. When a Base Sync push in this session pushed the approved merge but returned blocked before posting the approved correction, run it again with the same approval and correction, which carry over to that run (it skips the push). Otherwise, when a resolved merge follows the cleanup commit on the tip's first-parent chain and no Description refresh ran for it in this session, `fiji-deliver-change` Description refresh first, then Post-cleanup reverification as row 2's Otherwise sentence says. When none of these applies, route by that sentence.
 
 ## Resolved or Clean
 
@@ -12,7 +16,7 @@ Take every commit the pull request head lacks (`git rev-list <head>..<tip>`). Th
 
 ## Checkpoint `base-merge-review`
 
-The work item is deleted, so this checkpoint is recorded nowhere: the unpushed resolved merge is its state, and a run in another session presents it again. Verify it per Checkpoint Verification in [phase-contract.md](phase-contract.md), then present:
+The work item is deleted, so this checkpoint is recorded nowhere: the unpushed resolved merge is its state, and a run in another session presents it again. Verify it per Checkpoint Verification in [phase-contract.md](phase-contract.md), immediately before each presentation: the branch tip equals the merge commit, clean where checked out (`verify-git-evidence --branch <branch> --expect-head <merge>`), and is a merge with exactly two parents whose first parent (`git rev-parse <merge>^1`) is the pull request's head (read-only GitHub call). With a Base Sync result from this session whose `artifacts.commits` names this merge, every file its remerge diff lists (`git show --remerge-diff --format= --name-only <merge>`) has a `resolved_conflicts` or `other_changes` entry, and every entry names such a file. Then present:
 
 - the merge commit and its remerge diff per file, with each `resolved_conflicts` and `other_changes` entry a Base Sync result from this session reports for this merge commit;
 - each validation that result reports and its outcome, decided by its last `(run <n>)` entry, so one that passed only on a re-run counts as passed for Checkpoint Verification and is presented with every failed run and its errors as a possible flaky test; when one failed (a blocked Resolve Conflicts result), present the failure and the command that drops the merge, and take no approval to push; when the merge came from another session or was amended since that result, say that its validations are unknown and that CI after the push is the only check;
