@@ -2,7 +2,7 @@
 
 All notable changes to FIJIₕ are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.8.5] - 2026-11-05
 
 ### Fixed
 
@@ -265,6 +265,7 @@ The first release. FIJIₕ takes a Jira issue through planning, implementation, 
 - After Plan is approved, an answer or a request for more work that changes the acceptance criteria has no route that updates them yet ([#36](https://github.com/panz3r/fijih/issues/36)).
 - The Jira MCP tools cannot download attachments, so FIJIₕ asks you to describe media it needs but cannot see.
 
+[0.8.5]: https://github.com/panz3r/fijih/releases/tag/v0.8.5
 [0.8.4]: https://github.com/panz3r/fijih/releases/tag/v0.8.4
 [0.8.3]: https://github.com/panz3r/fijih/releases/tag/v0.8.3
 [0.8.2]: https://github.com/panz3r/fijih/releases/tag/v0.8.2
