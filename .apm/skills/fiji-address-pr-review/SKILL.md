@@ -50,7 +50,7 @@ A request is made only when, after the call, the pull request timeline shows a `
 
 ## Result
 
-Return `fiji/phase-result/v1`. Put finding dispositions under `evidence.dispositions`, the pull request under `evidence.pull_request` as `{ "number", "url" }`, changed files and commits under `artifacts`, and unresolved risk under `risks`. A result with no fix commits is valid when no finding needed a fix.
+Return `fiji/phase-result/v1`. Put finding dispositions under `evidence.dispositions`, the pull request under `evidence.pull_request` as `{ "number", "url" }`, changed files and commits under `artifacts`, and unresolved risk under `risks`. A result with no fix commits is valid when no finding needed a fix. The result's `artifacts` holds only `changed_files` and `commits`: a work-item `artifacts.*` value, such as `branch` or `base_branch`, goes under `evidence` if the result reports it, never under the result's `artifacts`.
 
 | Context | `phase` | `transition` | `next_recommended_phase` | Work-item write on this result |
 |---|---|---|---|---|

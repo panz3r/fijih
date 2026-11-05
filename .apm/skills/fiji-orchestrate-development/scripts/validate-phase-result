@@ -46,7 +46,7 @@ def string_array: type == "array" and all(.[]; type == "string");
 def check_artifacts:
   if type != "object" then "artifacts must be an object"
   else
-    ((keys - ["changed_files", "commits"])[] | "unknown artifacts key: \(.)"),
+    ((keys - ["changed_files", "commits"])[] | "unknown artifacts key: \(.) (artifacts holds only changed_files and commits; report a work-item artifacts value under evidence)"),
     ((["changed_files", "commits"] - keys)[] | "missing artifacts key: \(.)"),
     (if has("changed_files") and ((.changed_files | string_array) | not)
       then "artifacts.changed_files must be an array of strings" else empty end),
