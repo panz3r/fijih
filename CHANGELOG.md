@@ -7,6 +7,7 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 ### Fixed
 
 - A human review whose findings are only in its body, with no review threads, is no longer taken as clear: the orchestrator, the Jira handoff, and Review remediation now read every page of the pull request's submitted reviews with their bodies, not only its threads ([#235](https://github.com/panz3r/fijih/issues/235)).
+- Phase agents no longer put work-item values such as `branch`, `base_branch`, or `jira_context_comment_id` in a result's `artifacts`, and `validate-phase-result` now says where such a value belongs, so these results no longer need a retry ([#236](https://github.com/panz3r/fijih/issues/236)).
 
 ## [0.8.4] - 2026-11-05
 

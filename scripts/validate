@@ -2441,6 +2441,16 @@ for fixture in "$ROOT"/test/fixtures/phase-results/invalid-*.json; do
   invalid_fixtures=$((invalid_fixtures + 1))
 done
 [ "$invalid_fixtures" -gt 0 ] || fiji_die "no invalid phase-result fixtures found"
+{ "$VALIDATE_PHASE_RESULT" --file "$ROOT/test/fixtures/phase-results/invalid-work-item-artifacts-key.json" 2>&1 || true; } | grep -F 'report a work-item artifacts value under evidence' >/dev/null || \
+  fiji_die "the validator does not say where a work-item artifacts value belongs"
+for skill in fiji-draft-work-item fiji-reconcile-source fiji-implement-work-item fiji-quality-review fiji-finalize-work-item fiji-deliver-change fiji-address-pr-review; do
+  # shellcheck disable=SC2016 # literal backticks are part of the searched text
+  grep -F 'The result'"'"'s `artifacts` holds only `changed_files` and `commits`: a work-item `artifacts.*` value, such as `branch`' "$SKILLS_ROOT/$skill/SKILL.md" >/dev/null || \
+    fiji_die "$skill may put a work-item artifacts value in its result's artifacts"
+done
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'never under the result'"'"'s `artifacts`. Before returning it, confirm each item' "$SKILLS_ROOT/fiji-implement-work-item/SKILL.md" >/dev/null || \
+  fiji_die "the artifacts rule splits Implementation's success checklist from its lead-in"
 
 # Effort class (#52).
 [ -x "$CONTRACT_ROOT/scripts/estimate-effort" ] || fiji_die "estimate-effort is missing or not executable"
