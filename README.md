@@ -9,7 +9,7 @@
 ## Quick Start
 
 1. Install [APM](https://microsoft.github.io/apm/) 0.28.0 or later and [`jq`](https://jqlang.org/).
-2. In your project, run `apm install panz3r/fijih#v0.8.3` (add `--target <target>` to pick a runtime; see [Install Into A Project](#install-into-a-project)).
+2. In your project, run `apm install panz3r/fijih#v0.8.4` (add `--target <target>` to pick a runtime; see [Install Into A Project](#install-into-a-project)).
 3. In your agent, run `/fiji-setup-project`: it checks Jira, GitHub, and the other things a run needs, and writes the project conventions FIJIₕ reads into `AGENTS.md` once you approve them.
 4. If setup reports `restart needed` for an MCP server it configured, restart your agent so its tools load.
 5. Run `/fiji-orchestrate-development PROJ-123` with a Jira issue key, and answer each checkpoint.
@@ -49,7 +49,7 @@ FIJIₕ phase agents validate their results with [`jq`](https://jqlang.org/), so
 
 ```sh
 cd /path/to/project
-apm install panz3r/fijih#v0.8.3
+apm install panz3r/fijih#v0.8.4
 ```
 
 APM deploys to the targets your `apm.yml` lists under `targets:`, or to the ones it detects in the project. Pass `--target <target>` to choose one, for example `claude`, `copilot`, or `codex`. Pick a target that configures MCP servers: a skills-only target such as `agent-skills` deploys the skills but no MCP configuration, so you would set up the servers below in your runtime yourself.
