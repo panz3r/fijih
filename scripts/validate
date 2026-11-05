@@ -1534,6 +1534,12 @@ grep -F 'A request or question in the body of a human reviewer'"'"'s `APPROVED` 
 grep -F 'and every request or question in the body of a human reviewer'"'"'s `APPROVED` or `COMMENTED` review that FIJIₕ has not yet answered in a conversation comment quoting it' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
   fiji_die "Review remediation ignores findings in an approving or commented review body"
+grep -F 'Find them, and the approvals below, in every page of the pull request'"'"'s submitted reviews with their bodies' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the orchestrator may decide human review is clear from review threads alone"
+grep -F 'Read every page of the pull request'"'"'s submitted reviews with their bodies, not only its review threads' "$SKILLS_ROOT/fiji-deliver-change/SKILL.md" >/dev/null || \
+  fiji_die "the Jira handoff may miss a review-body finding"
+grep -F 'reviews (every page, their bodies included: a review with findings only in its body has no thread)' "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
+  fiji_die "Review remediation may miss a review-body finding"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'a reply by the pull request author or by FIJIₕ that answers it makes the finding `already-addressed`, citing that comment' \
   "$SKILLS_ROOT/fiji-address-pr-review/SKILL.md" >/dev/null || \
