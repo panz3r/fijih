@@ -41,6 +41,8 @@ The orchestrator itself verifies claimed evidence directly before presenting a c
 
 Every phase records its result in the work item under `_plans/fiji-work-items/`: the current phase, the last transition it completed, and the checkpoint waiting for you. You can stop at any point and run the same command again. The orchestrator resumes from that recorded state, not from the chat history. An approval answers the checkpoint you gave it at, so a later checkpoint asks again. The exception is a conditional approval that names exactly what to do first ("fix X, then approve"): once the rework does exactly that and nothing else, it also approves, in the same session, the checkpoints that rework reaches before returning to the one you approved. A new session always asks again.
 
+A change to the Jira issue during Plan or Implementation suspends the run into source reconciliation. From Local QA review on, a Jira change stops nothing: the next checkpoint shows the changed fields and asks, for each, whether to adopt it now, keep it as a follow-up that the Jira handoff comment lists, or leave it out. Wording-only changes are adopted without asking.
+
 See [`references/lifecycle.md`](.apm/skills/fiji-orchestrate-development/references/lifecycle.md) for the full stage-by-stage contract.
 
 ## Install Into A Project

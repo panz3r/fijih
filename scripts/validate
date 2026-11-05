@@ -1002,8 +1002,54 @@ grep -F 'If verified, leave the work item deleted and route by Resume Routing ro
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
 grep -F 'never triggers verification on its own, except that an Implementation result validated in this session is verified before Risk Escalation decides `implementation-approval`.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
   fiji_die "the Verify Rule skips verification before an automatic implementation-approval"
-grep -F 'From Local QA review on, no rule reads Jira for drift until a re-entry or a Plan amendment brings the work item back under row 4' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
-  fiji_die "lifecycle claims drift suspends every stage, which the interrupt does not accept"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'From phase `qa-review` on, drift suspends nothing: read Jira for it before presenting `local-qa-review`, `ready-for-review`, `review-remediation`, or `jira-handoff`, before approving `ready-for-review` automatically' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "drift after Local QA review may go unread, or suspend the run (#230)"
+[ -s "$CONTRACT_ROOT/references/late-drift.md" ] || fiji_die "the late-drift reference is missing"
+[ -s "$SKILLS_ROOT/fiji-reconcile-source/references/late-drift.md" ] || fiji_die "reconcile-source's late-drift reference is missing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- [late-drift.md](late-drift.md): from phase `qa-review` on, a drift read finds source drift' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "the orchestrator has no trigger to read late-drift.md"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'present `jira-handoff` again with the block instead of posting' "$CONTRACT_ROOT/references/late-drift.md" >/dev/null || \
+  fiji_die "a Jira handoff may be posted over drift the user has not seen"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'goes through Answers in [late-drift.md](late-drift.md)' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a late-drift answer may be routed as a plain checkpoint decision"
+grep -F 'a drift read run now, or any since the last presented checkpoint, finds differences that no checkpoint has shown yet' "$CONTRACT_ROOT/references/opt-in-checkpoints.md" >/dev/null || \
+  fiji_die "Notify may approve ready-for-review over unshown Jira drift"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Every `Late drift kept:` Change Log entry appears in the draft' "$CONTRACT_ROOT/references/phase-contract.md" >/dev/null || \
+  fiji_die "jira-handoff verification does not check kept late drift"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or a `Late drift decision (<checkpoint>)` entry whose commit added or reopened a task, added no `Plan amendment pending:` entry, and has no later `Re-entry` entry' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "an adopted late change may be left unbuilt after a lost session"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'A `late:` Source reconciliation result is not an interrupt: Risk Escalation does not apply to it.' "$CONTRACT_ROOT/references/lifecycle.md" >/dev/null || \
+  fiji_die "a late drift report may escalate into a source-reconciliation stop"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Its `late: decision` invocation does not consume the rest of the decision' "$CONTRACT_ROOT/references/resume.md" >/dev/null || \
+  fiji_die "a late-drift answer may cancel the approval given with it"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'the `Approved: source-reconciliation` or `Late drift decision (<checkpoint>)` decision it passes' "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
+  fiji_die "a Plan amendment from late drift has no decision to quote"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'Do not use that step'"'"'s `Approved:`, `Rejected:`, checkpoint, or accepted-risk writes' "$SKILLS_ROOT/fiji-reconcile-source/references/late-drift.md" >/dev/null || \
+  fiji_die "a late adoption may write a source-reconciliation checkpoint"
+grep -F 'Run this when the issue you fetched shows no source drift after the revision passed' "$SKILLS_ROOT/fiji-reconcile-source/references/late-drift.md" >/dev/null || \
+  fiji_die "a late decision may be asked twice after an automation status change"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'When the invocation says `late: report` or `late: decision`, follow' "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "reconcile-source does not handle late drift"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'or one that matches a `Rejected:`, `Late drift kept:`, or `Late drift left out:` Change Log entry' "$SKILLS_ROOT/fiji-reconcile-source/SKILL.md" >/dev/null || \
+  fiji_die "a kept or left-out late change may be raised again as drift"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F -- '- you write no `lifecycle` field, and you report no `evidence.suspended_phase`' "$SKILLS_ROOT/fiji-reconcile-source/references/late-drift.md" >/dev/null || \
+  fiji_die "a late reconcile may change the lifecycle and derail routing"
+# shellcheck disable=SC2016 # literal backticks are part of the searched text
+grep -F 'List each `Late drift kept:` Change Log entry as a follow-up: a Jira change received after Local QA review that this pull request does not make' "$SKILLS_ROOT/fiji-deliver-change/references/jira-handoff-comment.md" >/dev/null || \
+  fiji_die "the Jira handoff may omit kept late drift"
 grep -F 'When the selected row instead dispatches a phase, or acts on an approval given automatically (row 7), act without waiting although a checkpoint is pending.' "$CONTRACT_ROOT/SKILL.md" >/dev/null || \
   fiji_die "the orchestrator waits at a checkpoint that routing passes automatically"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
@@ -2199,7 +2245,7 @@ grep -F 'and the entry ends `; makes: "<summary>", "<summary>"`, quoting each pe
   "$SKILLS_ROOT/fiji-draft-work-item/references/plan-amendment.md" >/dev/null || \
   fiji_die "a Plan amendment leaves its pending entries open"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text
-grep -F 'When the invocation passes `Plan amendment pending:` Change Log entries with an `Approved: source-reconciliation` decision' \
+grep -F 'When the invocation passes `Plan amendment pending:` Change Log entries with an `Approved: source-reconciliation` or `Late drift decision (<checkpoint>)` decision' \
   "$SKILLS_ROOT/fiji-draft-work-item/SKILL.md" >/dev/null || \
   fiji_die "plan has no entry route for pending amendments from source reconciliation"
 # shellcheck disable=SC2016 # literal backticks are part of the searched text

@@ -42,4 +42,4 @@ Step 6 of the Resume Protocol in [resume.md](resume.md) defines when the amendme
 
 ## Verifying an Amended Plan
 
-Beyond the Plan approval checklist in [phase-contract.md](phase-contract.md): pull request, check, review, and comment evidence still belongs to later checkpoints. After a Plan amendment, also: the Change Log's latest `Scope change:` entry quotes the user's words (after row 6a in [resume.md](resume.md), the `Approved: source-reconciliation` decision, with a `; makes:` list quoting every pending entry's summary), and every added or changed criterion maps to at least one task.
+Beyond the Plan approval checklist in [phase-contract.md](phase-contract.md): pull request, check, review, and comment evidence still belongs to later checkpoints. After a Plan amendment, also: the Change Log's latest `Scope change:` entry quotes the user's words (after row 6a in [resume.md](resume.md), the `Approved: source-reconciliation` or `Late drift decision` decision, with a `; makes:` list quoting every pending entry's summary), and every added or changed criterion maps to at least one task.
