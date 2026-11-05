@@ -4,6 +4,10 @@ All notable changes to FIJIₕ are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Jira changes made from Local QA review on are no longer missed: before each checkpoint and report, the orchestrator reads Jira for drift and shows what changed at the next checkpoint without stopping the run. You choose for each change whether to adopt it now (Implementation re-enters, or a Plan amendment runs), keep it as a follow-up that the Jira handoff comment lists, or leave it out; wording-only changes are adopted without asking. A `jira-handoff` approval is not posted over a change you have not seen ([#230](https://github.com/panz3r/fijih/issues/230)).
+
 ## [0.8.5] - 2026-11-05
 
 ### Fixed
